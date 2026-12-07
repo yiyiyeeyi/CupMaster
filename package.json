@@ -16,9 +16,12 @@
     "vision:normalize:cvat": "node scripts/vision/normalize-cvat.mjs",
     "vision:normalize:via": "node scripts/vision/finalize-first-party-annotations.mjs",
     "vision:validate:annotations": "node scripts/vision/finalize-first-party-annotations.mjs --validate-only",
-    "vision:validate": "node scripts/vision/validate-dataset.mjs"
+    "vision:validate": "node scripts/vision/validate-dataset.mjs",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "1.19.11",
     "better-auth": "1.7.28",
     "next": "16.2.10",
     "pg": "8.23.1",
@@ -37,6 +40,7 @@
     "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "wrangler": "4.171.1"
   }
 }
