@@ -431,3 +431,10 @@ yiyi 2026-11-25 決定 CupMaster 搬離 Supabase（免費版只能同時開 2 �
 - revision、`server-only`、`.env.local` 不入 git、`RUNTIME_REPOSITORY_MODE` 仍為 local，都確認。
 - 小問題（不擋合併，之後順手改）：`brews`、`suggested_plans` 的 `id` 是全域主鍵，B 若用到 A 已有的 id 會撞主鍵而回 `persistence_failed`，等於能探測別人的 id 是否存在。本機 id 是隨機產生，風險低；下次動 schema 時改成 `(user_id, id)` 複合主鍵，和 beans 一致。
 - 下一步由 yiyi 決定合併回 `feature/camera-brew-runtime`；Supabase CupMaster 專案在合併後再暫停。
+
+---
+## 2026-11-25 起改為並行分支（yiyi 同意）
+規則：`docs/collab/branches/README.md`。現在可開工：
+- Codex #1 → `docs/collab/branches/release.md`
+- Codex #2 → `docs/collab/branches/grind-schema.md`
+之後的 live-brew-v2、cup-review、grind-edit-settings 工單等 Claude 設計交了再放進 branches/。

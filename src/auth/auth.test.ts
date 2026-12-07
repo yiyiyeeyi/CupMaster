@@ -3,7 +3,7 @@ import type { AuthRepository, AuthStateListener } from "./auth-repository";
 import type { AppSession, AppUser, AuthEvent, AuthCredentials, AuthResult, AuthState, SignUpOutcome } from "./auth-types";
 import { AuthService } from "./auth-service";
 import { AuthSessionController } from "./auth-session-controller";
-import { authError, mapBetterAuthError } from "./auth-errors";
+import { authError, mapBetterAuthError, mapOAuthCallbackError } from "./auth-errors";
 import { getSafeNextRoute } from "./safe-next-route";
 import { authPageLayoutContract, getMeAuthViewModel, isLocalRoute } from "./auth-view-model";
 
@@ -14,6 +14,8 @@ class FakeAuthRepository implements AuthRepository {
   async getSession() { return this.failure ?? { ok: true as const, value: this.session }; }
   async getUser() { return { ok: true as const, value: this.session?.user ?? null }; }
   async signInWithEmail(credentials: AuthCredentials) { if (this.delaySignIn) await new Promise((resolve) => setTimeout(resolve, 5)); return credentials.email === "bad@example.test" ? { ok: false as const, error: authError("invalid_credentials") } : { ok: true as const, value: session }; }
+  googleCalls: string[] = [];
+  async signInWithGoogle(next: string) { this.googleCalls.push(next); return { ok: true as const, value: null }; }
   async signUpWithEmail(credentials: AuthCredentials): Promise<AuthResult<SignUpOutcome>> { return { ok: true, value: { user, session: credentials.email.startsWith("confirm") ? null : session, needsEmailConfirmation: credentials.email.startsWith("confirm") } }; }
   async resendSignupConfirmation(email: string) { this.resendCount++; this.lastResendEmail = email; if (this.delayResend) await new Promise((resolve) => setTimeout(resolve, 5)); return this.resendFailure ?? { ok: true as const, value: null }; }
   async signOut() { this.signOutCount++; return { ok: true as const, value: null }; }
@@ -80,4 +82,11 @@ describe("Cloud 2 auth", () => {
   it("has authenticated Me view model without sync claim", () => expect(getMeAuthViewModel({ status: "authenticated", user, session, error: null, notice: null, profileBootstrap: "ready" }).syncEnabled).toBe(false));
   it("has a 390px-safe layout contract", () => expect(authPageLayoutContract).toEqual(expect.objectContaining({ mobileWidthPx: 390, allowsHorizontalOverflow: false })));
   it("profile bootstrap failure keeps authenticated session", async () => { const repo = new FakeAuthRepository(); repo.session = session; const c = new AuthSessionController(() => repo, async () => ({ ok: false })); const o = observe(c); await c.start(); expect(o.latest()).toEqual(expect.objectContaining({ status: "authenticated", profileBootstrap: "error" })); });
+  it("starts Google sign-in through the service with the safe next route", async () => { const repo = new FakeAuthRepository(); const result = await new AuthService(repo).signInWithGoogle("/journal"); expect(result.ok).toBe(true); expect(repo.googleCalls).toEqual(["/journal"]); });
+  it("maps Google callback errors to friendly messages", () => {
+    expect(mapOAuthCallbackError(null)).toBeNull();
+    expect(mapOAuthCallbackError("account_not_linked")?.code).toBe("google_account_not_linked");
+    expect(mapOAuthCallbackError("oauth_provider_not_found")?.code).toBe("google_unavailable");
+    expect(mapOAuthCallbackError("access_denied")?.code).toBe("google_sign_in_failed");
+  });
 });

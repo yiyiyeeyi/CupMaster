@@ -33,6 +33,13 @@ export class BetterAuthRepository implements AuthRepository {
     return { ok: true, value: session };
   }
 
+  async signInWithGoogle(next: string): Promise<AuthResult<null>> {
+    const returnTo = `/auth?next=${encodeURIComponent(next)}`;
+    const { error } = await client.signIn.social({ provider: "google", callbackURL: returnTo, errorCallbackURL: returnTo });
+    if (error) return { ok: false, error: mapBetterAuthError(error) };
+    return { ok: true, value: null };
+  }
+
   async signUpWithEmail({ email, password, displayName }: AuthCredentials & { displayName?: string }): Promise<AuthResult<SignUpOutcome>> {
     const { data, error } = await client.signUp.email({ email, password, name: displayName ?? "" });
     if (error) return { ok: false, error: mapBetterAuthError(error) };

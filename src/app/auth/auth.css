@@ -11,3 +11,10 @@
 
 .auth-page .auth-form label { font-weight:300; color:var(--mute); }
 .auth-page .auth-form input { border-bottom-color:var(--ink); color:var(--ink); }
+
+/* Google sign-in (functional placeholder; restyle with the new auth page design) */
+.auth-page .auth-social { display:grid; gap:12px; margin-top:32px; }
+.auth-page .google-button { display:flex; align-items:center; justify-content:center; gap:10px; min-height:48px; width:100%; }
+.auth-page .auth-divider { display:flex; align-items:center; gap:12px; margin:8px 0 0; font-size:12px; color:var(--mute); }
+.auth-page .auth-divider::before, .auth-page .auth-divider::after { content:""; flex:1; border-top:.5px solid var(--rule); }
+.auth-page .auth-social + .auth-form { margin-top:16px; }
