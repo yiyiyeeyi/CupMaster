@@ -1,0 +1,372 @@
+<title>Live Brew v2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Noto+Serif+TC:wght@400;500&family=Noto+Sans+TC:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: live phone prototype on the left, spec notes on the right; state strip and motion table below. Phone colours follow CupMaster v17 Live Brew tokens. */
+:root{
+  --bg:#faf8f4; --ink:#211a16; --ink-2:#6f6259; --mute:#8f8177; --rule:#e3ddd3; --tile:#f1ede6; --accent:#8a3f24;
+  --live-bg:#3a302a; --live-bg-off:#211a16; --live-text:#f6f2ea; --live-warm:#e8c7a2; --live-sub:#cbbdad; --live-dim:#a8998b;
+  --serif-en:"Cormorant Garamond","Noto Serif TC",Georgia,serif;
+  --serif-zh:"Noto Serif TC","Cormorant Garamond",serif;
+  --sans:Inter,"Noto Sans TC",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1b1613;--ink:#f1ebe2;--ink-2:#c4b7aa;--mute:#9c8f83;--rule:#3a312b;--tile:#28211d;--accent:#d98a66;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1613;--ink:#f1ebe2;--ink-2:#c4b7aa;--mute:#9c8f83;--rule:#3a312b;--tile:#28211d;--accent:#d98a66;color-scheme:dark}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--sans);font-weight:300;font-variant-numeric:lining-nums tabular-nums;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:48px}
+header.top{display:flex;flex-direction:column;gap:6px;border-top:.5px solid var(--ink);padding-top:14px}
+.kick{font-size:10px;letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
+h1{font-family:var(--serif-en);font-weight:400;font-size:clamp(36px,6vw,52px);line-height:1;margin:0}
+.lede{max-width:62ch;color:var(--ink-2);font-size:14px;margin:0}
+.main{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:48px;align-items:start}
+@media (max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{display:flex;flex-direction:column;gap:14px;position:sticky;top:16px}
+@media (max-width:820px){.stage{position:static}}
+.controls{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:12px}
+.controls button{font:inherit;font-size:12px;background:transparent;color:var(--ink);border:0;border-bottom:1px solid transparent;padding:6px 0;cursor:pointer;color:var(--mute)}
+.controls button[aria-pressed="true"]{color:var(--ink);font-weight:500;border-bottom-color:var(--ink)}
+.controls button:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+.controls .sep{width:.5px;height:14px;background:var(--rule)}
+.scrub{width:100%;accent-color:var(--ink)}
+.notes{display:flex;flex-direction:column;gap:36px;min-width:0}
+.notes section{border-top:.5px solid var(--ink);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.notes h2{font-family:var(--serif-zh);font-weight:400;font-size:20px;margin:0}
+.notes p,.notes li{font-size:13px;color:var(--ink-2);margin:0}
+.notes ul,.notes ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.notes b{color:var(--ink);font-weight:500}
+.new{color:var(--accent);font-size:10px;letter-spacing:.18em;margin-right:6px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12px;min-width:560px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:.5px solid var(--rule);vertical-align:top}
+th{font-weight:400;color:var(--mute);font-size:10px;letter-spacing:.18em;border-bottom:.5px solid var(--ink)}
+td code,p code,li code{font-size:11px;background:var(--tile);padding:1px 4px}
+.strip{display:flex;flex-direction:column;gap:14px}
+.strip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:24px 18px}
+.mini{display:flex;flex-direction:column;gap:8px}
+.mini .cap{font-size:12px;color:var(--ink-2)}
+.mini .cap b{display:block;color:var(--ink);font-weight:500;font-size:13px}
+
+/* ---------- phone ---------- */
+.pw{width:100%;max-width:390px;aspect-ratio:390/844;position:relative;overflow:hidden;border-radius:28px;box-shadow:0 0 0 .5px var(--rule)}
+.phone{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;background:var(--live-bg);color:var(--live-text);font-family:var(--sans);font-weight:300;overflow:hidden}
+.phone.nocam{background:var(--live-bg-off)}
+.cam{position:absolute;inset:0}
+.cam .feed{position:absolute;left:50%;top:262px;width:260px;height:260px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 50% 50%, #4a3222 0 46%, #5a3d2a 47% 60%, transparent 61%),
+             radial-gradient(circle at 50% 50%, transparent 0 60%, #c9bcae 61% 64%, #a89a8b 65% 67%, transparent 68%);opacity:.9}
+.cam .feed::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 48% 52%, rgba(0,0,0,.08) 0 2px, transparent 2px 5px);mix-blend-mode:multiply}
+.cam .shade-t{position:absolute;left:0;right:0;top:0;height:130px;background:linear-gradient(rgba(18,14,12,.55),rgba(18,14,12,0))}
+.cam .shade-b{position:absolute;left:0;right:0;bottom:0;height:470px;background:linear-gradient(rgba(18,14,12,0),rgba(18,14,12,.8) 50%)}
+.cam .tag{position:absolute;left:0;right:0;top:404px;text-align:center;font-size:10px;letter-spacing:.16em;color:#8d7f72}
+.nocam .cam{display:none}
+.ghost{position:absolute;left:50%;top:262px;width:240px;height:240px;transform:translate(-50%,-50%);border-radius:50%;border:.8px solid rgba(246,242,234,.16);display:none}
+.nocam .ghost{display:block}
+.frame{position:absolute;left:50%;top:262px;width:292px;height:292px;transform:translate(-50%,-50%);transition:width .5s cubic-bezier(.2,.8,.2,1),height .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.frame i{position:absolute;width:22px;height:22px;border-color:rgba(246,242,234,.55);border-style:solid;border-width:0;transition:border-color .4s}
+.frame i:nth-child(1){left:0;top:0;border-left-width:1px;border-top-width:1px}
+.frame i:nth-child(2){right:0;top:0;border-right-width:1px;border-top-width:1px}
+.frame i:nth-child(3){left:0;bottom:0;border-left-width:1px;border-bottom-width:1px}
+.frame i:nth-child(4){right:0;bottom:0;border-right-width:1px;border-bottom-width:1px}
+.frame.locked{width:272px;height:272px}
+.frame.locked i{border-color:var(--live-warm)}
+.frame.quiet{opacity:.35}
+.nocam .frame{display:none}
+.framemsg{position:absolute;left:0;right:0;top:86px;text-align:center;font-size:12px;letter-spacing:.08em;color:var(--live-sub);transition:opacity .4s}
+.path{position:absolute;left:50%;top:262px;width:240px;height:240px;transform:translate(-50%,-50%)}
+.topbar{position:absolute;left:14px;right:14px;top:14px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
+.topbar .ic{width:44px;height:44px;display:grid;place-items:center;color:var(--live-text)}
+.topbar .mid{display:flex;flex-direction:column;align-items:center;gap:1px}
+.topbar .name{font-family:var(--serif-en);font-size:17px;font-weight:500;letter-spacing:.04em}
+.topbar .time{font-size:10px;letter-spacing:.2em;color:var(--live-sub)}
+.txt{position:absolute;left:30px;right:30px;bottom:206px;display:flex;flex-direction:column}
+.kicker{font-size:11px;letter-spacing:.24em;color:var(--live-warm);transition:opacity .25s}
+.big{font-family:var(--serif-en);font-weight:400;font-size:104px;line-height:.9;margin-top:10px;letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums;transform-origin:left 70%}
+.big small{font-size:36px;margin-left:4px}
+.big.cue{color:var(--live-warm)}
+.big.pulse{animation:pulse .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes pulse{0%{transform:scale(1.06)}100%{transform:scale(1)}}
+.big.word{font-family:var(--serif-zh);font-size:38px;line-height:1.25;margin-top:14px}
+.stageline{margin-top:10px;font-size:13px;letter-spacing:.04em;color:var(--live-warm);display:flex;gap:14px;min-height:20px}
+.stageline span+span{color:var(--live-sub)}
+.cueline{display:flex;align-items:center;gap:10px;margin-top:12px}
+.cueline .t{font-family:var(--serif-zh);font-size:17px}
+.sub{font-size:12px;color:var(--live-sub);margin-top:6px;padding-left:32px}
+.tl{position:absolute;left:30px;right:30px;bottom:156px;height:12px}
+.tl .seg{position:absolute;top:5px;height:2px;border-radius:1px;background:rgba(246,242,234,.22);overflow:hidden}
+.tl .seg .pour{position:absolute;left:0;top:0;bottom:0;background:rgba(246,242,234,.18)}
+.tl .seg .fill{position:absolute;left:0;top:0;bottom:0;background:var(--live-text)}
+.tl .seg.cur .fill{background:var(--live-warm)}
+.tl .head{position:absolute;top:0;width:1px;height:12px;background:var(--live-warm)}
+.next{position:absolute;left:30px;right:30px;bottom:124px;font-size:11px;letter-spacing:.08em;color:var(--live-dim);display:flex;justify-content:space-between}
+.next b{font-weight:400;color:var(--live-sub)}
+.ctr{position:absolute;left:0;right:0;bottom:34px;display:flex;justify-content:center;align-items:center;gap:40px}
+.ctr .s{width:48px;height:48px;border-radius:50%;border:.8px solid rgba(246,242,234,.35);display:grid;place-items:center}
+.ctr .p{width:68px;height:68px;border-radius:50%;background:var(--live-text);color:#211a16;display:grid;place-items:center}
+.ctr .wide{height:56px;padding:0 26px;border-radius:999px;background:var(--live-text);color:#211a16;font-size:15px;font-weight:500;display:grid;place-items:center;white-space:nowrap}
+.fade{animation:fadein .35s ease-out}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.big.pulse,.fade{animation:none}.frame{transition:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="kick">CupMaster · Live Brew v2 · 2026-11-25 · Claude</span>
+    <h1>Live Brew v2</h1>
+    <p class="lede">沖煮中畫面第二版。用 4:6 法（20g 粉、300g 水、5 段）實際跑一次。左邊手機會照真實秒數走，可以快轉、切鏡頭、拖時間軸。右邊是給 Codex 的規格，最下面是各狀態截圖與動效表。</p>
+  </header>
+
+  <div class="main">
+    <div class="stage">
+      <div class="pw" id="livewrap"><div class="phone" id="live"></div></div>
+      <div class="controls" role="toolbar" aria-label="原型控制">
+        <button id="b-play" aria-pressed="true">播放中</button>
+        <span class="sep"></span>
+        <button data-speed="1" aria-pressed="false">1×</button>
+        <button data-speed="4" aria-pressed="true">4×</button>
+        <button data-speed="10" aria-pressed="false">10×</button>
+        <span class="sep"></span>
+        <button id="b-cam" aria-pressed="true">鏡頭開</button>
+        <button id="b-restart" aria-pressed="false">從對位重來</button>
+      </div>
+      <input class="scrub" id="scrub" type="range" min="-6" max="230" step="0.5" value="-6" aria-label="時間軸（秒）">
+    </div>
+
+    <div class="notes">
+      <section>
+        <h2>這版改了什麼</h2>
+        <ul>
+          <li><span class="new">NEW</span><b>每段目標克數＋這段加多少。</b>大字仍是秤上要看到的累計克數（120g），下面一行補「這段 +60g」，新手不用心算。</li>
+          <li><span class="new">NEW</span><b>注水倒數。</b>注水時同一行顯示「注完 0:07」，讓人知道要倒多快。</li>
+          <li><span class="new">NEW</span><b>下一段倒數。</b>等待時大字換成倒數（0:32），下面寫「下一段注水至 180g」。最後 3 秒數字變暖色、每秒輕跳一下，語音同時說「3 秒後注水至 180 克」。</li>
+          <li><span class="new">NEW</span><b>注水點。</b>鏡頭畫面上直接畫出這一段的路線，亮點沿路線走，速度等於這段該有的注水速度。等待時路線淡掉，倒數最後 3 秒亮點出現在起點等你。</li>
+          <li><span class="new">NEW</span><b>鏡頭框。</b>開始前要把濾杯放進四角框內；對準後框收緊、變暖色，「對準了」淡出，按開始。沖煮中框變淡，只留角。</li>
+          <li><span class="new">NEW</span><b>時間軸照真實時間比例。</b>每段長度照該段秒數，段內較亮的一截是注水時間；暖色細線是現在的位置。</li>
+          <li>沿用：頂部列、文字層級、底部三顆鈕、等濾乾狀態、換水溫提示、無卡片浮字。</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>文字層（由上到下）</h2>
+        <ol>
+          <li>階段名 11px 暖色：「第 2 段 · 注水」／「等待 · 下一段」／「等濾乾」。</li>
+          <li>大字 104px Cormorant：注水時是累計克數；等待時是倒數 m:ss；等濾乾時是「等水位降到粉床」38px 中文襯線。</li>
+          <li><b>新增一行 13px</b>：暖色主資訊＋灰色補充。注水「這段 +60g」「注完 0:07」；等待「下一段注水至 180g」。</li>
+          <li>動作指引 17px 中文襯線＋注水方式圖示；灰色補充 12px。</li>
+          <li>時間軸、下一段列、控制鈕位置不變（bottom 156／124／34）。</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>資料需求</h2>
+        <p>每段需要：<code>startSeconds</code>（開始時間）、<code>pourSeconds</code>（注水要花幾秒，4:6 預設 10）、<code>targetWaterGrams</code>（累計）、<code>pourPath</code>（已有）。「這段 +g」由前一段累計相減。沒有 <code>pourSeconds</code> 的食譜不顯示「注完」倒數，注水點改成一圈一圈慢慢走、不設終點。</p>
+        <p>計時以 <code>performance.now()</code> 為準，暫停時全部凍結（含注水點）。「上一段／下一段」直接跳到該段開始時間。</p>
+      </section>
+
+      <section>
+        <h2>做之前要知道</h2>
+        <ul>
+          <li>沒有秤，所以不顯示即時重量；克數永遠是「目標」，不是量到的。</li>
+          <li>鏡頭對位只看濾杯有沒有在框內（之後可接偵測）；第一版用使用者按「開始」代表已對好，框的動畫照樣跑。</li>
+          <li>不開鏡頭：背景純深色，注水路線畫在一個淡圓（代表濾杯）上，其他完全一樣。</li>
+          <li>減少動態（reduced motion）：數字直接換、不滾動也不跳；注水點仍移動（它是資訊），但不留拖尾。</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <section class="strip">
+    <header class="top" style="gap:4px"><span class="kick">States</span><h2 style="font-family:var(--serif-zh);font-weight:400;font-size:24px;margin:0">各狀態</h2></header>
+    <div class="strip-grid" id="strip"></div>
+  </section>
+
+  <section class="strip notes">
+    <section>
+      <h2>動效表</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>名稱</th><th>什麼時候</th><th>做什麼</th><th>時間／曲線</th><th>減少動態</th></tr></thead>
+        <tbody>
+          <tr><td>框收緊</td><td>按「開始」或偵測到對準</td><td>292→272px，角變暖色，「對準了」淡出</td><td>500ms · cubic-bezier(.2,.8,.2,1)</td><td>直接換</td></tr>
+          <tr><td>框退場</td><td>計時開始 1 秒後</td><td>透明度 1→.35</td><td>400ms ease</td><td>直接換</td></tr>
+          <tr><td>克數滾動</td><td>進入新的一段</td><td>舊累計→新累計，數字逐步跳</td><td>600ms · easeOutCubic</td><td>直接換</td></tr>
+          <tr><td>預備跳動</td><td>下一段前 3、2、1 秒</td><td>倒數變暖色，每秒 scale 1.06→1</td><td>900ms · cubic-bezier(.2,.8,.2,1)；同時震動 10ms、語音</td><td>只變色</td></tr>
+          <tr><td>注水點</td><td>注水中</td><td>亮點沿路線走，已走過的路線變實線、後方 0.6 秒拖尾</td><td>線性，總長 = pourSeconds</td><td>無拖尾</td></tr>
+          <tr><td>文字換段</td><td>階段名、指引改變</td><td>淡入＋上移 6px</td><td>350ms ease-out</td><td>直接換</td></tr>
+          <tr><td>時間軸</td><td>一直</td><td>填色與暖色細線隨時間連續移動（不跳格）</td><td>每幀</td><td>每秒更新一次</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+  </section>
+</div>
+
+<script>
+(()=>{
+const R={name:'4:6 法',total:210,stages:[
+  {start:0,  pour:10,to:60, path:'spiral', cue:'從中心往外繞圈',  sub:'打濕所有咖啡粉，不要沖到濾紙'},
+  {start:45, pour:10,to:120,path:'spiral', cue:'從中心往外，緩慢繞圈',sub:'水柱細而穩，避開濾紙邊緣'},
+  {start:90, pour:10,to:180,path:'circle', cue:'中心小圈',        sub:'圈子不超過 50 元硬幣大'},
+  {start:135,pour:10,to:240,path:'center', cue:'中心定點注水',     sub:'壺嘴靠近粉層，水流垂直落下'},
+  {start:180,pour:10,to:300,path:'center', cue:'中心定點注水',     sub:'最後一段，倒完就等濾乾'}],drainEnd:214};
+const fmt=s=>{s=Math.max(0,Math.ceil(s-1e-6));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const fmtUp=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ICON={
+  spiral:'<svg width="22" height="22" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 17 m0 -2 a2 2 0 1 1 -2 2 a5 5 0 0 1 5 -5 a8 8 0 0 1 8 8 a11 11 0 0 1 -11 11 a13 13 0 0 1 -13 -13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  circle:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
+  center:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 3v11"/><path d="M8.5 10.5L12 14l3.5-3.5"/><circle cx="12" cy="19" r="2"/></svg>',
+  hourglass:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg>'};
+
+function model(t){
+  if(t<0) return {kind:'align',t};
+  const S=R.stages;
+  let i=S.length-1; while(i>0&&t<S[i].start)i--;
+  const s=S[i], prevTo=i?S[i-1].to:0, into=t-s.start;
+  if(into<s.pour) return {kind:'pour',t,i,s,add:s.to-prevTo,left:s.pour-into,u:into/s.pour};
+  if(i<S.length-1){const n=S[i+1],left=n.start-t;return {kind:left<=3?'precue':'wait',t,i,s,n,left};}
+  if(t<R.drainEnd) return {kind:'drain',t,i,s,since:t-(s.start+s.pour)};
+  return {kind:'done',t,i,s};
+}
+
+function pathPoint(kind,u){
+  const c=120;
+  if(kind==='spiral'){const a=u*Math.PI*2*3,r=8+u*64;return [c+Math.cos(a)*r,c+Math.sin(a)*r];}
+  if(kind==='circle'){const a=u*Math.PI*2*4;return [c+Math.cos(a)*22,c+Math.sin(a)*22];}
+  const a=u*Math.PI*2*6;return [c+Math.cos(a)*3,c+Math.sin(a)*3];
+}
+function drawPath(cv,m){
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==240*dpr){cv.width=240*dpr;cv.height=240*dpr;}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,240,240);
+  let kind,u=0,mode;
+  if(m.kind==='pour'){kind=m.s.path;u=m.u;mode='pour';}
+  else if(m.kind==='wait'||m.kind==='precue'){kind=m.n.path;mode=m.kind;}
+  else if(m.kind==='align'){kind=R.stages[0].path;mode='wait';}
+  else return;
+  const N=160;
+  g.lineCap='round';g.lineJoin='round';
+  if(kind==='center'){
+    g.strokeStyle='rgba(232,199,162,'+(mode==='pour'?.5:.22)+')';g.lineWidth=1;g.setLineDash([2,4]);
+    g.beginPath();g.arc(120,120,14,0,Math.PI*2);g.stroke();g.setLineDash([]);
+  }else{
+    g.strokeStyle='rgba(232,199,162,'+(mode==='pour'?.32:.18)+')';g.lineWidth=1;g.setLineDash([2,5]);
+    g.beginPath();for(let k=0;k<=N;k++){const p=pathPoint(kind,k/N);k?g.lineTo(...p):g.moveTo(...p);}g.stroke();g.setLineDash([]);
+  }
+  if(mode==='pour'){
+    if(kind!=='center'){
+      g.strokeStyle='rgba(246,242,234,.75)';g.lineWidth=1.4;g.beginPath();
+      const end=Math.floor(u*N);for(let k=0;k<=end;k++){const p=pathPoint(kind,k/N);k?g.lineTo(...p):g.moveTo(...p);}g.lineTo(...pathPoint(kind,u));g.stroke();
+      if(!reduce){const tail=.6/10;g.strokeStyle='rgba(232,199,162,.9)';g.lineWidth=3;g.beginPath();
+        for(let k=0;k<=12;k++){const v=Math.max(0,u-tail+tail*k/12);const p=pathPoint(kind,v);k?g.lineTo(...p):g.moveTo(...p);}g.stroke();}
+    }
+    const p=pathPoint(kind,u);
+    g.fillStyle='rgba(232,199,162,.25)';g.beginPath();g.arc(p[0],p[1],11,0,Math.PI*2);g.fill();
+    g.fillStyle='#e8c7a2';g.beginPath();g.arc(p[0],p[1],5,0,Math.PI*2);g.fill();
+  }else if(mode==='precue'){
+    const p=pathPoint(kind,0),ph=(m.left%1);
+    g.strokeStyle='rgba(232,199,162,'+(0.35+0.5*ph)+')';g.lineWidth=1;g.beginPath();g.arc(p[0],p[1],6+10*(1-ph),0,Math.PI*2);g.stroke();
+    g.fillStyle='#e8c7a2';g.beginPath();g.arc(p[0],p[1],5,0,Math.PI*2);g.fill();
+  }
+}
+
+const SEGS=R.stages.map((s,i)=>{const end=i<R.stages.length-1?R.stages[i+1].start:R.total;return {a:s.start,b:end,p:s.pour}});
+function phoneHTML(){
+  const segs=SEGS.map(sg=>{const L=sg.a/R.total*100,W=(sg.b-sg.a)/R.total*100,P=sg.p/(sg.b-sg.a)*100;
+    return `<span class="seg" style="left:calc(${L}% + 2px);width:calc(${W}% - 4px)"><span class="pour" style="width:${P}%"></span><span class="fill"></span></span>`}).join('');
+  return `<div class="cam"><div class="feed"></div><div class="shade-t"></div><div class="shade-b"></div><span class="tag">示意：俯拍鏡頭畫面</span></div>
+  <div class="ghost"></div>
+  <div class="frame"><i></i><i></i><i></i><i></i></div>
+  <canvas class="path" width="240" height="240" aria-hidden="true"></canvas>
+  <div class="framemsg"></div>
+  <div class="topbar"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <div class="mid"><span class="name">${R.name}</span><span class="time"></span></div>
+    <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span></div>
+  <div class="txt"><span class="kicker"></span><span class="big"></span><div class="stageline"></div><div class="cueline"><span class="ico"></span><span class="t"></span></div><span class="sub"></span></div>
+  <div class="tl">${segs}<span class="head"></span></div>
+  <div class="next"></div>
+  <div class="ctr"></div>`;
+}
+function mount(el){el.innerHTML=phoneHTML();const q=s=>el.querySelector(s);
+  return {el,cv:q('.path'),frame:q('.frame'),msg:q('.framemsg'),time:q('.time'),kicker:q('.kicker'),big:q('.big'),line:q('.stageline'),ico:q('.ico'),cue:q('.t'),sub:q('.sub'),segs:[...el.querySelectorAll('.seg')],head:q('.head'),next:q('.next'),ctr:q('.ctr'),last:{}};}
+
+const CTR_STD='<span class="s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></span><span class="p"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="3.5" height="14" rx="1"/><rect x="14" y="5" width="3.5" height="14" rx="1"/></svg></span><span class="s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></span>';
+const CTR_WIDE=label=>`<span class="s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></span><span class="wide">${label}</span><span class="s" style="visibility:hidden"></span>`;
+
+function setText(P,key,node,html,anim){if(P.last[key]===html)return;P.last[key]=html;node.innerHTML=html;if(anim&&!reduce){node.classList.remove('fade');void node.offsetWidth;node.classList.add('fade');}}
+
+function render(P,t,opt){
+  const m=model(t),live=opt.live,cam=opt.cam;
+  P.el.classList.toggle('nocam',!cam);
+  // frame
+  P.frame.classList.toggle('locked',m.kind!=='align'||t>-2);
+  P.frame.classList.toggle('quiet',m.kind!=='align'&&t>1);
+  P.msg.style.opacity=m.kind==='align'?1:0;
+  P.msg.textContent=t>-2?'對準了':'把濾杯放進框內';
+  drawPath(P.cv,m);
+  P.time.textContent=(m.kind==='align'?'0:00':fmtUp(t))+' / 3:30';
+  // timeline
+  SEGS.forEach((sg,k)=>{const f=Math.min(1,Math.max(0,(t-sg.a)/(sg.b-sg.a)));P.segs[k].querySelector('.fill').style.width=(f*100)+'%';P.segs[k].classList.toggle('cur',t>=sg.a&&t<sg.b);});
+  P.head.style.left=`calc(${Math.min(1,Math.max(0,t/R.total))*100}% )`;P.head.style.opacity=m.kind==='align'||m.kind==='done'?0:1;
+  let kicker='',big='',bigCls='big',line='',ico='',cue='',sub='',next='',ctr=CTR_STD,num=null;
+  const S=R.stages;
+  if(m.kind==='align'){kicker='開始前 · 對位';big=String(S[0].to);num=S[0].to;line='<span>第 1 段 +60g</span><span>共 5 段 · 3:30</span>';ico=ICON.spiral;cue='把濾杯放在框中間';sub='鏡頭從正上方往下拍，看得到整個粉層';next=`<span>接下來　第 1 段　注水至 60g</span>`;ctr=CTR_WIDE('開始沖煮');}
+  else if(m.kind==='pour'){kicker=`第 ${m.i+1} 段 · 注水`;num=m.s.to;line=`<span>這段 +${m.add}g</span><span>注完 ${fmt(m.left)}</span>`;ico=ICON[m.s.path];cue=m.s.cue;sub=m.s.sub;
+    const n=S[m.i+1];next=n?`<span>接下來　第 ${m.i+2} 段　注水至 ${n.to}g</span><b>${fmtUp(n.start)}</b>`:'<span>接下來　等濾乾</span>';}
+  else if(m.kind==='wait'||m.kind==='precue'){kicker=m.kind==='precue'?'準備 · 下一段':'等待 · 下一段';big=fmt(m.left);bigCls+=m.kind==='precue'?' cue':'';
+    line=`<span>下一段注水至 ${m.n.to}g</span><span>+${m.n.to-m.s.to}g</span>`;ico=m.kind==='precue'?ICON[m.n.path]:ICON.hourglass;cue=m.kind==='precue'?m.n.cue:'讓水慢慢往下流';sub=m.kind==='precue'?'壺先拿起來，對準亮點':'水位會降，粉床露出來是正常的';
+    next=`<span>接下來　第 ${m.i+2} 段　注水至 ${m.n.to}g</span><b>${fmtUp(m.n.start)}</b>`;}
+  else if(m.kind==='drain'){kicker='等濾乾';big='等水位<br>降到粉床';bigCls+=' word';line=`<span>已過 ${fmtUp(m.since)}</span><span>通常 20–40 秒</span>`;ico=ICON.hourglass;cue='不用再加水';sub='粗研磨會比較快';next='<span>接下來　完成</span>';ctr=CTR_WIDE('已濾乾，完成');}
+  else {kicker='完成';big=fmtUp(R.drainEnd);line='<span>300g · 1:15</span><span>配方 3:30</span>';ico='';cue='這杯沖好了';sub='趁熱喝一口，再幫它評分';next='';ctr=CTR_WIDE('看這一杯 →');}
+  setText(P,'k',P.kicker,kicker,live);
+  P.big.className=bigCls;
+  if(num!==null){
+    if(live&&!reduce&&P.last.num!==undefined&&P.last.num!==num&&P.last.numKind==='n'){P.roll={from:P.last.num,to:num,t0:performance.now()};}
+    P.last.num=num;P.last.numKind='n';
+    let shown=num;if(P.roll){const f=Math.min(1,(performance.now()-P.roll.t0)/600);const e=1-Math.pow(1-f,3);shown=Math.round(P.roll.from+(P.roll.to-P.roll.from)*e);if(f>=1)P.roll=null;}
+    P.big.innerHTML=shown+'<small>g</small>';P.last.big=null;
+  }else{
+    P.last.numKind=m.kind;
+    if(P.last.big!==big){P.big.innerHTML=big;if(m.kind==='precue'&&live&&!reduce){P.big.classList.remove('pulse');void P.big.offsetWidth;P.big.classList.add('pulse');}P.last.big=big;}
+  }
+  setText(P,'l',P.line,line,false);
+  setText(P,'i',P.ico,ico,false);
+  setText(P,'c',P.cue,cue,live);
+  setText(P,'s',P.sub,sub,live);
+  setText(P,'n',P.next,next,false);
+  setText(P,'ctr',P.ctr,ctr,false);
+}
+
+function fit(wrap){const ph=wrap.firstElementChild;const s=wrap.clientWidth/390;ph.style.transform=`scale(${s})`;}
+
+// live
+const LW=document.getElementById('livewrap'),LP=mount(document.getElementById('live'));
+let t=-6,speed=4,playing=true,cam=true,lastNow=performance.now();
+const scrub=document.getElementById('scrub');
+function frame(now){const dt=(now-lastNow)/1000;lastNow=now;if(playing){t+=dt*speed;if(t>230)t=-6;scrub.value=t;}render(LP,t,{live:true,cam});requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+scrub.addEventListener('input',()=>{t=parseFloat(scrub.value);});
+const bPlay=document.getElementById('b-play');
+bPlay.onclick=()=>{playing=!playing;bPlay.textContent=playing?'播放中':'已暫停';bPlay.setAttribute('aria-pressed',playing);};
+document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{speed=+b.dataset.speed;document.querySelectorAll('[data-speed]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+const bCam=document.getElementById('b-cam');
+bCam.onclick=()=>{cam=!cam;bCam.textContent=cam?'鏡頭開':'鏡頭關';bCam.setAttribute('aria-pressed',cam);};
+document.getElementById('b-restart').onclick=()=>{t=-6;};
+
+// strip
+const STATES=[
+  {t:-4,cam:true,title:'0 · 對位',d:'濾杯放進框內，角是白色'},
+  {t:-1,cam:true,title:'0b · 對準了',d:'框收緊變暖色，按開始'},
+  {t:4,cam:true,title:'1 · 第 1 段注水',d:'+60g，注完倒數，亮點繞圈'},
+  {t:28,cam:true,title:'2 · 等待',d:'大字變倒數，路線淡掉'},
+  {t:42.6,cam:true,title:'3 · 預備（最後 3 秒）',d:'倒數變暖色、每秒跳，亮點在起點等'},
+  {t:50,cam:true,title:'4 · 第 2 段注水',d:'克數從 60 滾到 120'},
+  {t:94,cam:false,title:'5 · 不開鏡頭',d:'純深色底，路線畫在淡圓上'},
+  {t:200,cam:true,title:'6 · 等濾乾',d:'沿用 v1，補「已過」與範圍'},
+  {t:220,cam:true,title:'7 · 完成',d:'總時間、比例，接「這一杯」'}];
+const strip=document.getElementById('strip');const minis=[];
+STATES.forEach(s=>{const box=document.createElement('div');box.className='mini';
+  box.innerHTML=`<div class="pw"><div class="phone"></div></div><div class="cap"><b>${s.title}</b>${s.d}</div>`;strip.appendChild(box);
+  const P=mount(box.querySelector('.phone'));render(P,s.t,{live:false,cam:s.cam});minis.push(box.querySelector('.pw'));});
+const all=[LW,...minis];const ro=new ResizeObserver(()=>all.forEach(fit));all.forEach(w=>ro.observe(w));all.forEach(fit);
+})();
+</script>

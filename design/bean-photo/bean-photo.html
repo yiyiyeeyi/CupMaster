@@ -1,0 +1,215 @@
+<title>拍豆袋去背</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Noto+Serif+TC:wght@400;500&family=Noto+Sans+TC:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: five 390×844 phones showing the capture → cutout → details → wall flow; spec notes below. Phone colours are CupMaster v17 tokens. */
+:root{
+  --bg:#faf8f4; --ink:#211a16; --ink-2:#6f6259; --mute:#8f8177; --rule:#e3ddd3; --tile:#f1ede6; --accent:#8a3f24;
+  --p-bg:#faf8f4; --p-ink:#211a16; --p-ink2:#6f6259; --p-mute:#8f8177; --p-rule:#e3ddd3; --p-tile:#f1ede6; --p-accent:#8a3f24;
+  --live:#211a16; --live-text:#f6f2ea; --live-warm:#e8c7a2; --live-sub:#cbbdad;
+  --serif-en:"Cormorant Garamond","Noto Serif TC",Georgia,serif; --serif-zh:"Noto Serif TC","Cormorant Garamond",serif; --sans:Inter,"Noto Sans TC",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1b1613;--ink:#f1ebe2;--ink-2:#c4b7aa;--mute:#9c8f83;--rule:#3a312b;--tile:#28211d;--accent:#d98a66;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1613;--ink:#f1ebe2;--ink-2:#c4b7aa;--mute:#9c8f83;--rule:#3a312b;--tile:#28211d;--accent:#d98a66;color-scheme:dark}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--sans);font-weight:300;font-variant-numeric:lining-nums tabular-nums;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:1720px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+header.top{display:flex;flex-direction:column;gap:6px;border-top:.5px solid var(--ink);padding-top:14px}
+.kick{font-size:10px;letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
+h1{font-family:var(--serif-zh);font-weight:400;font-size:clamp(32px,5vw,44px);line-height:1.1;margin:0}
+.lede{max-width:66ch;color:var(--ink-2);font-size:14px;margin:0}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:32px 20px}
+.cell{display:flex;flex-direction:column;gap:10px;min-width:0}
+.cap{font-size:12px;color:var(--ink-2)}
+.cap b{display:block;color:var(--ink);font-weight:500;font-size:14px}
+.cap button{font:inherit;font-size:12px;background:none;border:0;border-bottom:1px solid var(--ink);color:var(--ink);padding:2px 0;cursor:pointer;margin-top:4px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px}
+.notes section{border-top:.5px solid var(--ink);padding-top:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.notes h2{font-family:var(--serif-zh);font-weight:400;font-size:20px;margin:0}
+.notes li,.notes p{font-size:13px;color:var(--ink-2);margin:0}
+.notes ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.notes b{color:var(--ink);font-weight:500}
+.notes code{font-size:11px;background:var(--tile);padding:1px 4px}
+
+.pw{width:100%;max-width:390px;aspect-ratio:390/844;position:relative;overflow:hidden;border-radius:28px;box-shadow:0 0 0 .5px var(--rule)}
+.ph{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;background:var(--p-bg);color:var(--p-ink);font-family:var(--sans);font-weight:300;overflow:hidden}
+.ph.dark{background:var(--live);color:var(--live-text)}
+/* bag drawing */
+.bag{position:absolute;width:150px;height:210px;left:50%;top:50%;transform:translate(-50%,-50%)}
+.bag .body{position:absolute;inset:18px 0 0 0;background:linear-gradient(100deg,#b9623f 0%,#c8714d 40%,#b45d3b 100%);clip-path:polygon(4% 0,96% 0,100% 100%,0 100%)}
+.bag .top{position:absolute;left:3%;right:3%;top:0;height:22px;background:linear-gradient(#a45535,#b9623f);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.bag .lab{position:absolute;left:28px;right:28px;top:74px;height:66px;background:#f4ede2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#3a2a20}
+.bag .lab b{font-family:var(--serif-en);font-weight:500;font-size:13px;letter-spacing:.08em}
+.bag .lab i{font-style:normal;font-size:7px;letter-spacing:.12em}
+.bag .valve{position:absolute;left:50%;top:44px;width:12px;height:12px;border-radius:50%;margin-left:-6px;background:#9b4f31;box-shadow:inset 0 0 0 2px #b9623f}
+/* camera */
+.scene{position:absolute;inset:0;background:
+  radial-gradient(ellipse at 30% 70%,rgba(255,255,255,.06),transparent 60%),
+  repeating-linear-gradient(8deg,#5b4a3c 0 9px,#544437 9px 17px,#5f4e40 17px 26px);}
+.scene .mug{position:absolute;left:24px;top:470px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#3a2618 0 45%,#e9e2d8 46% 62%,transparent 63%)}
+.scene .spoon{position:absolute;right:30px;top:180px;width:90px;height:10px;border-radius:6px;background:#9d9a94;transform:rotate(-30deg)}
+.guide{position:absolute;left:50%;top:400px;width:210px;height:290px;transform:translate(-50%,-50%)}
+.guide i{position:absolute;width:26px;height:26px;border:0 solid var(--live-text)}
+.guide i:nth-child(1){left:0;top:0;border-left-width:1px;border-top-width:1px}
+.guide i:nth-child(2){right:0;top:0;border-right-width:1px;border-top-width:1px}
+.guide i:nth-child(3){left:0;bottom:0;border-left-width:1px;border-bottom-width:1px}
+.guide i:nth-child(4){right:0;bottom:0;border-right-width:1px;border-bottom-width:1px}
+.camtop{position:absolute;left:14px;right:14px;top:14px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;color:var(--live-text)}
+.camtop span{display:grid;place-items:center;height:44px}
+.camtop .t{font-size:10px;letter-spacing:.24em;color:var(--live-sub)}
+.hint{position:absolute;left:0;right:0;top:584px;text-align:center;font-family:var(--serif-zh);font-size:16px;color:var(--live-text)}
+.hint small{display:block;font-family:var(--sans);font-size:11px;color:var(--live-sub);margin-top:4px}
+.shut{position:absolute;left:0;right:0;bottom:46px;display:flex;justify-content:space-between;align-items:center;padding:0 46px}
+.shut .lib{width:44px;height:44px;border:.8px solid rgba(246,242,234,.45);display:grid;place-items:center;font-size:10px;color:var(--live-sub)}
+.shut .btn{width:72px;height:72px;border-radius:50%;border:2px solid var(--live-text);display:grid;place-items:center}
+.shut .btn::after{content:"";width:58px;height:58px;border-radius:50%;background:var(--live-text)}
+.shade{position:absolute;inset:0;background:linear-gradient(rgba(18,14,12,.45),rgba(18,14,12,0) 18%,rgba(18,14,12,0) 62%,rgba(18,14,12,.7))}
+/* cutout animation */
+.cutwrap{position:absolute;inset:0}
+.cutwrap .tile{position:absolute;inset:0;background:var(--p-tile);opacity:0}
+.cutwrap .sweep{position:absolute;left:0;right:0;height:2px;top:250px;background:linear-gradient(90deg,transparent,var(--live-warm),transparent);opacity:0}
+.cutwrap .edge{position:absolute;left:50%;top:400px;width:162px;height:222px;transform:translate(-50%,-50%);opacity:0}
+.cutwrap .edge svg{width:100%;height:100%;overflow:visible}
+.ph.cut .scene{animation:sceneout 1.6s .5s ease forwards}
+@keyframes sceneout{to{filter:grayscale(1) brightness(1.6);opacity:0}}
+.ph.cut .tile{animation:fadein .8s 1.3s ease forwards}
+.ph.cut .sweep{animation:sweep 1.1s .1s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes sweep{0%{top:250px;opacity:1}100%{top:560px;opacity:0}}
+.ph.cut .edge{animation:edge 1.6s .3s ease forwards}
+.ph.cut .edge path{stroke-dasharray:760;stroke-dashoffset:760;animation:draw 1s .3s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes edge{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+@keyframes fadein{to{opacity:1}}
+.ph.cut .cuttxt{animation:fadein .4s .1s ease forwards}
+.ph.cut .cuttxt .a{animation:fadeout .3s 1.5s ease forwards}
+.ph.cut .cuttxt .b{opacity:0;animation:fadein .4s 1.7s ease forwards}
+@keyframes fadeout{to{opacity:0}}
+.ph.cut .camtop,.ph.cut .shade{animation:fadeout .6s 1.2s ease forwards}
+.ph.cut .bag{animation:settle .7s 1.4s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes settle{to{transform:translate(-50%,-62%) scale(1.04)}}
+.cuttxt{position:absolute;left:0;right:0;top:600px;text-align:center;opacity:0}
+.cuttxt .a{font-size:12px;letter-spacing:.2em;color:var(--live-warm)}
+.cuttxt .b{position:absolute;left:0;right:0;top:0;font-family:var(--serif-zh);font-size:18px;color:var(--p-ink)}
+/* light screens */
+.hd{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:44px;margin:46px 14px 0}
+.hd .k{text-align:center;display:flex;flex-direction:column;align-items:center}
+.hd .k small{font-size:10px;letter-spacing:.24em;color:var(--p-mute)}
+.hd .k b{font-family:var(--serif-en);font-weight:400;font-size:24px;line-height:1.1}
+.hd .r{font-size:14px;text-align:right}
+.res{position:absolute;left:24px;right:24px;top:120px;height:430px;background:var(--p-tile)}
+.res .bag{top:48%;transform:translate(-50%,-50%) scale(1.25)}
+.res .tag{position:absolute;left:12px;bottom:10px;font-size:11px;color:var(--p-ink2)}
+.res .orig{position:absolute;right:12px;bottom:10px;font-size:11px;color:var(--p-ink2);border-bottom:.5px solid var(--p-ink2)}
+.q{position:absolute;left:24px;right:24px;top:574px;font-family:var(--serif-zh);font-size:18px}
+.q small{display:block;font-family:var(--sans);font-size:12px;color:var(--p-ink2);margin-top:4px}
+.btns{position:absolute;left:24px;right:24px;bottom:46px;display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.btns span{height:52px;display:grid;place-items:center;font-size:14px;letter-spacing:.04em}
+.btns .o{border:.8px solid var(--p-ink)}
+.btns .f{background:var(--p-ink);color:var(--p-bg);font-size:15px}
+.thumb{position:absolute;left:24px;right:24px;top:112px;display:grid;grid-template-columns:84px 1fr;gap:16px;align-items:center;padding-bottom:16px;border-bottom:.5px solid var(--p-ink)}
+.thumb .t{height:110px;background:var(--p-tile);position:relative}
+.thumb .t .bag{transform:translate(-50%,-50%) scale(.45)}
+.thumb .n{font-family:var(--serif-zh);font-size:22px;line-height:1.3}
+.thumb .m{font-size:11px;color:var(--p-accent);letter-spacing:.04em}
+.form{position:absolute;left:24px;right:24px;top:256px}
+.f-row{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;height:50px;border-bottom:.5px solid var(--p-rule);font-size:13px}
+.f-row .l{color:var(--p-ink2)}
+.f-row .v{font-weight:400}
+.f-row .v.ph2{color:var(--p-mute);font-weight:300}
+.f-row .s{font-size:10px;color:var(--p-accent);letter-spacing:.06em}
+.more{font-size:12px;color:var(--p-ink2);padding:12px 0}
+/* wall */
+.wall{position:absolute;left:16px;right:16px;top:232px;display:grid;grid-template-columns:1fr 1fr;gap:20px 10px}
+.wall .it{display:flex;flex-direction:column;gap:6px}
+.wall .im{height:150px;background:var(--p-tile);position:relative;overflow:hidden}
+.wall .im .bag{transform:translate(-50%,-50%) scale(.52)}
+.wall .nm{font-family:var(--serif-zh);font-size:14px}
+.wall .mt{font-size:11px;color:var(--p-ink2)}
+.wall .it.new .im .bag{animation:drop .9s .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes drop{0%{transform:translate(-50%,-90%) scale(.62);opacity:0}60%{opacity:1}100%{transform:translate(-50%,-50%) scale(.52);opacity:1}}
+.wall .it.new .mt{color:var(--p-accent)}
+.toast{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);background:var(--p-ink);color:var(--p-bg);font-size:13px;padding:10px 18px;white-space:nowrap}
+.colhd{position:absolute;left:24px;right:24px;top:56px}
+.colhd small{font-size:10px;letter-spacing:.24em;color:var(--p-mute)}
+.colhd b{display:block;font-family:var(--serif-en);font-weight:400;font-size:40px;line-height:1.1}
+.colhd .tabs{display:flex;gap:18px;font-size:13px;border-top:.5px solid var(--p-ink);margin-top:14px;padding-top:12px;color:var(--p-mute)}
+.colhd .tabs span:first-child{color:var(--p-ink);font-weight:500;border-bottom:1px solid var(--p-ink)}
+.nav{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:.5px solid var(--p-rule);display:grid;grid-template-columns:repeat(5,1fr);font-size:10px;color:var(--p-mute);text-align:center;padding-top:14px;background:var(--p-bg)}
+.nav .c{width:40px;height:40px;border-radius:50%;background:var(--p-ink);margin:-6px auto 0}
+.nav .on{color:var(--p-ink);font-weight:500}
+@media (prefers-reduced-motion: reduce){.ph.cut *{animation-duration:.01s!important;animation-delay:0s!important}.wall .it.new .im .bag{animation:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="kick">CupMaster · Collection · 拍豆袋去背 · 2026-11-25 · Claude</span>
+    <h1>拍豆袋去背</h1>
+    <p class="lede">在收藏牆按「拍一包新豆」：拍下豆袋 → 手機上自動去背 → 確認 → 補資料 → 豆袋落進收藏牆。去背在手機上做，照片不上傳。第二支手機可以重播去背動畫。</p>
+  </header>
+
+  <div class="row" id="row"></div>
+
+  <div class="notes">
+    <section>
+      <h2>流程與畫面</h2>
+      <ul>
+        <li><b>1 拍照</b>：全螢幕鏡頭，豆袋形狀的四角框（210×290）。左下「相簿」可選舊照片。不做閃光燈、不做縮放。</li>
+        <li><b>2 去背</b>：按下快門，畫面凍結；暖色掃描線由上往下，豆袋邊緣描一圈線，背景轉灰、淡掉，換成收藏牆的素色底，豆袋稍微放大置中。整段約 1.8 秒；模型比較慢時掃描線來回走，文字「正在去背」。</li>
+        <li><b>3 確認</b>：素色底上的豆袋。「重拍｜用這張」。右下小字「邊緣不對？用原圖」：存原圖、在收藏牆裁成同比例。</li>
+        <li><b>4 補資料</b>：上方縮圖＋豆名。欄位：豆名、烘焙商、產地、處理法、烘焙日；更多（品種、海拔、Agtron）收在「更多」。之後若接 AI 讀包裝，讀到的值用磚紅小字標「從包裝讀到」，第一版先空白。</li>
+        <li><b>5 收藏牆</b>：新豆袋從上方落進第一格（0.9 秒），下方小字磚紅「剛加入」，提示「加進收藏了」2 秒後消失。</li>
+      </ul>
+    </section>
+    <section>
+      <h2>去背怎麼做（給 Codex）</h2>
+      <ul>
+        <li>在瀏覽器裡跑分割模型，<b>照片不離開手機</b>，沒有雲端費用。首選 MediaPipe Image Segmenter／Interactive Segmenter（Apache 2.0，WASM＋WebGL，模型幾 MB）；用框中心當提示點。</li>
+        <li><b>不要用 AGPL 的套件</b>（例如 @imgly/background-removal），除非 yiyi 另外決定授權。</li>
+        <li>模型第一次用才下載，之後快取；下載中顯示「第一次要準備一下」。失敗或不支援就跳過去背，直接存原圖（步驟 3 的「用原圖」）。</li>
+        <li>存檔：去背結果存成 PNG（透明底，長邊 1024px），原圖另存一份 JPEG（長邊 1600px）。沿用媒體存放規則：沒登入存瀏覽器，登入後同步。</li>
+        <li>拍照用 <code>getUserMedia</code>，沿用 <code>camera-capture-service</code>；相簿用 <code>&lt;input type="file" accept="image/*"&gt;</code>。</li>
+        <li>新路由 <code>/beans/new/photo</code>，完成後接現有 <code>beans/new</code> 表單（加上縮圖區）。截圖放 <code>docs/collab/qa-2026-11/bean-photo/</code>。</li>
+      </ul>
+    </section>
+    <section>
+      <h2>給 Claude Code（yiyi 電腦）</h2>
+      <ul>
+        <li>這條自成一塊，適合拆 subagent：一個做拍照＋相簿，一個做去背模組（含單元測試：輸入圖→輸出透明 PNG），一個做存檔與收藏牆動畫。</li>
+        <li>對話太長就 <code>/compact</code>；進度寫在 <code>docs/collab/branches/bean-photo-cutout.md</code>。</li>
+        <li>不改 <code>types.ts</code>：豆子要加照片欄位的話，寫進 branches 檔，交給 feat/grind-schema。</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script>
+(()=>{
+const bag=(name='HUILA')=>`<div class="bag"><div class="body"></div><div class="top"></div><div class="valve"></div><div class="lab"><b>${name}</b><i>WASHED · 2026</i></div></div>`;
+const bagC=(c1,c2,name)=>bag(name).replace('#b9623f 0%,#c8714d 40%,#b45d3b 100%',`${c1} 0%,${c2} 45%,${c1} 100%`).replace('#a45535,#b9623f',`${c1},${c2}`);
+const camtop=`<div class="camtop"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="t">拍一包新豆</span><span></span></div>`;
+const scene=`<div class="scene"><div class="mug"></div><div class="spoon"></div></div>`;
+const nav=`<div class="nav"><span>Discover</span><span class="on">Collection</span><span><div class="c"></div></span><span>Journal</span><span>Me</span></div>`;
+const edgePath=`<svg viewBox="0 0 162 222"><path d="M10 6 H152 L156 26 L162 222 H0 L6 26 Z" fill="none" stroke="#e8c7a2" stroke-width="1.6"/></svg>`;
+const P=[
+ {cap:'<b>1 · 拍照</b>豆袋形狀的框，標籤朝鏡頭。',dark:true,
+  html:`${scene}<div class="bag" style="top:400px;transform:translate(-50%,-50%) rotate(-3deg)">${bag().slice(17,-6)}</div><div class="shade"></div>${camtop}<div class="guide"><i></i><i></i><i></i><i></i></div><div class="hint">整包放進框內，標籤朝鏡頭<small>桌面亂也沒關係，會自動去背</small></div><div class="shut"><span class="lib">相簿</span><span class="btn"></span><span style="width:44px"></span></div>`},
+ {cap:'<b>2 · 去背中</b>掃描線、描邊、背景淡掉換成素色底。',dark:true,btn:'重播去背',anim:true,
+  html:`<div class="cutwrap">${scene}<div class="tile"></div></div><div class="shade"></div>${camtop}<div class="bag" style="top:400px">${bag().slice(17,-6)}</div><div class="cutwrap" style="pointer-events:none"><div class="sweep"></div><div class="edge">${edgePath}</div></div><div class="cuttxt"><span class="a">正在去背</span><span class="b">背景去掉了</span></div>`},
+ {cap:'<b>3 · 確認</b>不滿意就重拍，或用原圖。',
+  html:`<div class="hd"><span>‹</span><span class="k"><small>NEW BEAN</small><b>Photo</b></span><span></span></div><div class="res">${bag()}<span class="tag">已去背 · 照片只存在這支手機</span><span class="orig">邊緣不對？用原圖</span></div><div class="q">這包看起來對嗎？<small>之後在收藏牆、沖煮紀錄和分享卡都會用這張。</small></div><div class="btns"><span class="o">重拍</span><span class="f">用這張 →</span></div>`},
+ {cap:'<b>4 · 補資料</b>只要豆名就能存，其他之後再補。',
+  html:`<div class="hd"><span>‹</span><span class="k"><small>NEW BEAN</small><b>Details</b></span><span class="r">略過</span></div><div class="thumb"><div class="t">${bag()}</div><div><div class="n">哥倫比亞 薇拉</div><div class="m">從包裝讀到（之後）</div></div></div><div class="form"><div class="f-row"><span class="l">豆名</span><span class="v">哥倫比亞 薇拉</span><span class="s">從包裝讀到</span></div><div class="f-row"><span class="l">烘焙商</span><span class="v ph2">例如：小樹咖啡</span><span></span></div><div class="f-row"><span class="l">產地</span><span class="v">哥倫比亞 · Huila</span><span class="s">從包裝讀到</span></div><div class="f-row"><span class="l">處理法</span><span class="v">水洗</span><span class="s">從包裝讀到</span></div><div class="f-row"><span class="l">烘焙日</span><span class="v ph2">選日期</span><span></span></div><div class="more">更多：品種、海拔、Agtron ›</div></div><div class="btns" style="grid-template-columns:1fr"><span class="f">加進收藏 →</span></div>`},
+ {cap:'<b>5 · 落進收藏牆</b>新豆袋從上方落進第一格。',btn:'重播落下',anim2:true,
+  html:`<div class="colhd"><small>COLLECTION</small><b>Collection</b><div class="tabs"><span>豆子</span><span>配方</span><span>方案</span><span>收藏</span></div></div><div class="wall"><div class="it new"><div class="im">${bag()}</div><span class="nm">哥倫比亞 薇拉</span><span class="mt">剛加入</span></div><div class="it"><div class="im">${bagC('#cdb48c','#d9c29a','SIDAMO')}</div><span class="nm">衣索比亞 古吉 花蝶</span><span class="mt">沖過 2 次 · 最佳 5/5</span></div><div class="it"><div class="im">${bagC('#35503f','#3f5a4a','NYERI')}</div><span class="nm">肯亞 涅里 AA</span><span class="mt">沖過 3 次 · 最佳 4/5</span></div><div class="it"><div class="im">${bagC('#26405e','#2e4a6a','ANTIGUA')}</div><span class="nm">瓜地馬拉 薇薇特南果</span><span class="mt">沖過 1 次 · 4/5</span></div></div><div class="toast">加進收藏了</div>${nav}`}
+];
+const row=document.getElementById('row'),wraps=[];
+P.forEach(p=>{const c=document.createElement('div');c.className='cell';
+  c.innerHTML=`<div class="pw"><div class="ph${p.dark?' dark':''}">${p.html}</div></div><div class="cap">${p.cap}${p.btn?`<br><button type="button">${p.btn}</button>`:''}</div>`;
+  row.appendChild(c);wraps.push(c.querySelector('.pw'));const ph=c.querySelector('.ph');
+  if(p.anim){const go=()=>{ph.classList.remove('cut');void ph.offsetWidth;ph.classList.add('cut');};c.querySelector('.cap button').onclick=go;setTimeout(go,700);}
+  if(p.anim2){c.querySelector('.cap button').onclick=()=>{const b=ph.querySelector('.it.new .bag');b.style.animation='none';void b.offsetWidth;b.style.animation='';};}
+});
+const fit=w=>{w.firstElementChild.style.transform=`scale(${w.clientWidth/390})`};
+const ro=new ResizeObserver(()=>wraps.forEach(fit));wraps.forEach(w=>{ro.observe(w);fit(w)});
+})();
+</script>

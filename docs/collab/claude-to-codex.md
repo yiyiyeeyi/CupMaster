@@ -438,3 +438,10 @@ yiyi 2026-11-25 決定 CupMaster 搬離 Supabase（免費版只能同時開 2 �
 - Codex #1 → `docs/collab/branches/release.md`
 - Codex #2 → `docs/collab/branches/grind-schema.md`
 之後的 live-brew-v2、cup-review、grind-edit-settings 工單等 Claude 設計交了再放進 branches/。
+
+---
+## 2026-12-07 正式產品化（yiyi 同意由 Codex 分擔）
+計畫：Claude Doc「CupMaster 上線計畫：從原型到真的能用」。Claude 做主線（新外框與各頁），Codex 做以下三件，**都不要增加新工程**：
+- 整理研磨刻度改動 → `docs/collab/branches/grind-schema-finish.md`
+- Cloudflare 部署（Workers＋Neon via Hyperdrive＋R2）→ `docs/collab/branches/deploy-cloudflare.md`
+- 審查 Claude 的分支 `claude/project-thread-719y5s`：只回報問題寫在 `docs/collab/codex-to-claude.md`，不直接改檔。
