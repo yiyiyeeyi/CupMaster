@@ -1,0 +1,68 @@
+/* App 底部五分頁（原型 v46 的浮動膠囊列）。只用 Base UI token；數值照原型。 */
+.cm-tabbar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: calc(100% - 28px);
+  max-width: calc(48rem - 28px);
+  height: 64px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 0 0 1px var(--color-border), var(--shadow-1);
+  font-family: var(--font-ui);
+  z-index: 20;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.cm-tabbar-ind {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  width: calc((100% - 12px) / 5);
+  height: 54px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  transition: transform var(--dur-slow) var(--ease-out);
+  pointer-events: none;
+}
+.cm-tabbar-item {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  height: 54px;
+  min-width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--color-text-muted);
+  font-size: var(--text-tiny);
+  letter-spacing: .04em;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-base) var(--ease-standard);
+}
+.cm-tabbar-item svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.cm-tabbar-item .fl { fill: transparent; transition: fill var(--dur-base) var(--ease-standard); }
+.cm-tabbar-item[data-on] { color: var(--color-text); font-weight: 500; }
+.cm-tabbar-item[data-on] .fl { fill: currentColor; }
+.cm-tabbar-item[data-on] .in { stroke: var(--color-bg); }
+.cm-tabbar-item:active svg { transform: scale(.86); }
+.cm-tabbar-item:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-pill); }

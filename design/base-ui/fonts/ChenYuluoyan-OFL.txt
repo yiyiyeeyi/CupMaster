@@ -1,0 +1,9 @@
+Copyright (c) 2022, Wang, Li-Yu & Liu, Wei-Chen.
+The ChenYuluoyan-Thin font is written by Liu, Wei-Chen, created by Wang, Li-Yu,
+with Reserved Font Name 'Chenyuluoyan', under the SIL Open Font License, Version 1.1.
+
+Full license text: https://openfontlicense.org (SIL OFL 1.1)
+Source: https://github.com/Chenyu-otf/chenyuluoyan_thin (release v2.0)
+
+TODO before release: replace this file with the OFL.txt from the source repository
+(the container could not reach GitHub to copy it verbatim).

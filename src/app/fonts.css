@@ -1,0 +1,8 @@
+/* 中文手寫小筆記：辰宇落雁體子集（SIL OFL）。授權要求子集改名，所以 family 用 "CM Hand ZH"。授權文字：design/base-ui/fonts/ */
+@font-face {
+  font-family: "CM Hand ZH";
+  src: url("/fonts/cm-hand-zh.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

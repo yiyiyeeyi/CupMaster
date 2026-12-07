@@ -19,6 +19,7 @@
     "vision:validate": "node scripts/vision/validate-dataset.mjs"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
     "better-auth": "1.7.28",
     "next": "16.2.10",
     "pg": "8.23.1",

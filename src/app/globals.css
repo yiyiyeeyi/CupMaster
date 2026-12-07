@@ -10,7 +10,7 @@
   --serif:"Cormorant Garamond",Georgia,serif; --serif-tc:"Noto Serif TC",serif; --ui:Inter,"Noto Sans TC",system-ui,sans-serif;
   /* legacy aliases kept so existing page CSS keeps working until each page is restyled */
   --canvas:var(--bg); --surface:var(--popover); --muted:var(--ink-2); --border:var(--rule); --focus:var(--accent); --display:"Cormorant Garamond","Noto Serif TC",Georgia,serif;
-  --page:24px; --tap:44px; --button-height:52px; --bottom-nav-height:68px; --sticky-gap:12px;
+  --page:24px; --tap:44px; --button-height:52px; --bottom-nav-height:84px; --sticky-gap:12px;
   --sticky-bottom:calc(var(--bottom-nav-height) + var(--sticky-gap) + env(safe-area-inset-bottom));
 }
 * { box-sizing:border-box; }
@@ -41,13 +41,6 @@ p { line-height:1.65; }
 .text-link,.back-link { color:var(--ink); font-size:13px; font-weight:400; text-decoration:underline; text-decoration-thickness:.5px; text-underline-offset:3px; }
 .topbar,.detail-topbar,.onboarding-header { align-items:center; display:flex; justify-content:space-between; gap:1rem; }
 .profile-link { border:1px solid var(--border); display:grid; font-size:.82rem; font-weight:750; min-height:2.75rem; min-width:2.75rem; padding:.7rem; place-items:center; }
-.bottom-nav { background:var(--bg); border-top:.5px solid var(--rule); bottom:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); height:calc(var(--bottom-nav-height) + env(safe-area-inset-bottom)); left:50%; max-width:48rem; padding-bottom:env(safe-area-inset-bottom); position:fixed; transform:translateX(-50%); width:100%; z-index:20; }
-.bottom-nav a { align-items:center; color:var(--mute); display:flex; flex-direction:column; font-size:10px; font-weight:300; gap:4px; justify-content:center; min-height:var(--tap); }
-.bottom-nav a svg { flex:none; }
-.bottom-nav a.active { color:var(--ink); font-weight:500; }
-.bottom-nav a.active svg { stroke-width:1.5; }
-.bottom-nav a.bottom-nav-brew { color:var(--ink); }
-.bottom-nav-brew-mark { background:var(--ink); border-radius:50%; color:var(--bg); display:grid; height:40px; place-items:center; width:40px; }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
 .route-loading,.state-page { min-height:70dvh; display:grid; align-content:center; }
 .onboarding-page { max-width:42rem; margin:auto; }

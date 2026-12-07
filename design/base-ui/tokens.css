@@ -1,0 +1,299 @@
+/* CupMaster Base UI · tokens v2.0（2026-12-02）
+ * 方向：生活風格雜誌（Standart）。真照片、白色細手繪線、襯線大字、慢節奏。不用藍色。
+ * 三層：1 原始 primitive → 2 語意 semantic → 3 元件 component
+ * 元件與頁面只能用第 2、3 層。
+ * 兩種頁面底：
+ *   紙頁（白底）：設定、列表、表單、日誌。墨黑字、墨黑線。
+ *   照片頁（真照片或照片深底）：沖煮、品鑑、結尾、分享。白字、白線。
+ */
+
+/* ───────── 1. 原始 primitive：只在本檔第 2 層引用 ───────── */
+:root {
+  /* 墨與白（冷調，不偏米色） */
+  --p-white: #FFFFFF;
+  --p-ink-900: #1E1F22;
+  --p-ink-1000: #000000;
+  --p-ink-700: #5E6068;
+  --p-ink-500: #74767C;            /* 對白底 4.54:1，過 AA */
+  --p-ink-400: #8C8E94;            /* 只給裝飾，不放文字 */
+  --p-ink-soft: #EFEFF0;
+  --p-ink-line: rgba(30, 32, 40, .10);
+  --p-ink-line-strong: rgba(30, 32, 40, .18);
+
+  /* 照片頁：暖深底（取自咖啡照片的暗部，不是純黑） */
+  --p-umber-950: #16120E;
+  --p-umber-900: #3A322B;          /* 照片還沒載入時的底 */
+  --p-umber-a25: rgba(22, 18, 14, .25);
+  --p-umber-a55: rgba(22, 18, 14, .55);
+  --p-umber-a80: rgba(22, 18, 14, .80);
+  --p-umber-a95: rgba(22, 18, 14, .95);
+  --p-banner: rgba(40, 36, 32, .72);   /* 通知條 */
+
+  /* 照片上的白：分階 */
+  --p-white-a88: rgba(255, 255, 255, .88);
+  --p-white-a62: rgba(255, 255, 255, .62);
+  --p-white-a55: rgba(255, 255, 255, .55);
+  --p-white-a26: rgba(255, 255, 255, .26);
+  --p-white-a14: rgba(255, 255, 255, .14);
+  --p-white-a06: rgba(255, 255, 255, .06);
+
+  /* 剪紙色：2.0 起只用在豆櫃與收藏（豆袋、層板） */
+  --p-brown-800: #3B2E26;
+  --p-brown-600: #5A4234;
+  --p-rust-500: #B0583A;
+  --p-sage-500: #6F8F72;
+  --p-kraft-400: #B88A5A;
+
+  /* 狀態色（壓低彩度） */
+  --p-green-700: #2E6B4E;
+  --p-amber-700: #7A4E00;
+  --p-red-700: #B3261E;
+  --p-red-100: #FBECEA;
+
+  /* 字體（全部 SIL OFL 1.1：免費商用、可打包） */
+  --p-font-sans: "Instrument Sans", "Noto Sans TC", system-ui, sans-serif;
+  --p-font-serif: "Noto Serif TC", "Songti TC", serif;
+  --p-font-hand-en: "Reenie Beanie", cursive;
+  --p-font-hand-zh: "CM Hand ZH", "Noto Serif TC", serif; /* 辰宇落雁體（SIL OFL，保留字型名 Chenyuluoyan）。子集檔內部名稱必須改成 CM Hand ZH 才能散布 */
+
+  /* 間距：4 的倍數 */
+  --p-space-1: 4px;  --p-space-2: 8px;  --p-space-3: 12px; --p-space-4: 16px;
+  --p-space-5: 20px; --p-space-6: 24px; --p-space-7: 28px; --p-space-8: 32px;
+  --p-space-12: 48px; --p-space-18: 72px;
+}
+
+/* ───────── 2. 語意 semantic ───────── */
+:root {
+  /* 紙頁 */
+  --color-bg: var(--p-white);
+  --color-surface: var(--p-white);
+  --color-surface-sunk: var(--p-ink-soft); /* 2.1：凹下去的一塊（小實驗、按下的列） */
+  --color-text: var(--p-ink-900);
+  --color-text-muted: var(--p-ink-700);
+  --color-text-faint: var(--p-ink-500);
+  --color-decor-faint: var(--p-ink-400);
+  --color-border: var(--p-ink-line);
+  --color-border-strong: var(--p-ink-line-strong);
+  --color-outline-offset: var(--p-ink-900);
+
+  /* 主色＝墨黑（照片頁上＝白）。不用藍。 */
+  --color-primary: var(--p-ink-900);
+  --color-primary-pressed: var(--p-ink-1000);
+  --color-primary-soft: var(--p-ink-soft);
+  --color-on-primary: var(--p-white);
+  --color-ink-line: var(--p-ink-900);
+
+  /* 照片頁 */
+  --color-photo-bg: var(--p-umber-950);         /* 分享頁、照片外的底 */
+  --color-photo-placeholder: var(--p-umber-900);
+  --color-on-photo: var(--p-white);             /* 主文字、主線 */
+  --color-on-photo-soft: var(--p-white-a88);    /* 頂部小字 */
+  --color-on-photo-sub: var(--p-white-a62);     /* 次要字：日期、說明、沒選的選項 */
+  --color-on-photo-line: var(--p-white-a55);    /* 分隔手繪線 */
+  --color-on-photo-faint: var(--p-white-a26);   /* 底線、細框 */
+  --color-glass: var(--p-white-a14);            /* 半透明小鈕 */
+  --color-glass-weak: var(--p-white-a06);       /* 外框主鈕的底 */
+  --color-banner: var(--p-banner);
+
+  /* 照片上的漸層：照片與文字之間一律淡出，不切硬邊 */
+  --scrim-top: linear-gradient(rgba(0, 0, 0, .35), transparent);
+  --scrim-read: linear-gradient(var(--p-umber-a25), var(--p-umber-a80) 30%, var(--p-umber-a95));   /* 整頁讀字（結尾） */
+  --scrim-bottom: linear-gradient(transparent, rgba(22, 18, 14, .2) 24%, var(--p-umber-a80) 48%, var(--p-umber-a95)); /* 下半讀字 */
+  --scrim-dim: var(--p-umber-a55);              /* 浮層（QR 紙條）後面 */
+
+  /* 照片濾鏡：柔、霧、像底片。只降對比與飽和，不染別的顏色 */
+  --photo-film: contrast(.86) saturate(.75) brightness(1.05) sepia(.11);
+  --photo-blur-bg: blur(20px) brightness(.75) saturate(.7);   /* 只給模糊背景層 */
+
+  /* 剪紙（只用在豆櫃與收藏） */
+  --color-secondary: var(--p-brown-800);
+  --color-paper-bean: var(--p-brown-600);
+  --color-paper-rust: var(--p-rust-500);
+  --color-paper-sage: var(--p-sage-500);
+  --color-paper-kraft: var(--p-kraft-400);
+
+  /* 狀態 */
+  --color-success: var(--p-green-700);
+  --color-warning: var(--p-amber-700);
+  --color-danger: var(--p-red-700);
+  --color-danger-soft: var(--p-red-100);
+
+  /* 焦點環 */
+  --color-focus: var(--p-ink-900);
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
+  --focus-ring-photo: 0 0 0 2px var(--p-white-a88);
+
+  /* 字體 */
+  --font-ui: var(--p-font-sans);
+  --font-serif: var(--p-font-serif);   /* 標題、一句話、筆記內容、選項字 */
+  --font-num: var(--p-font-sans);      /* 搭配 tabular-nums */
+  --font-hand: var(--p-font-hand-en);  /* 英文、數字手寫註記 */
+  --font-hand-zh: var(--p-font-hand-zh); /* 2.1：中文手寫小註記（yiyi 2026-12-03 定），只給小筆記與特別時刻 */
+
+  /* 字級：襯線＝內容，無襯線＝介面 */
+  --text-display: 29px;  --lh-display: 1.55;   /* 照片頁的一句話、大標 */
+  --text-title: 24px;    --lh-title: 1.3;      /* 分享頁樣式名 */
+  --text-sentence: 22px; --lh-sentence: 1.85;  /* 結尾那段話 */
+  --text-option: 20px;                          /* 斜線選項字 */
+  --text-note: 19px;     --lh-note: 1.7;       /* 次段落（涼了以後） */
+  --text-button-serif: 16px;                    /* 外框主鈕 */
+  --text-body: 15px;     --lh-body: 1.6;
+  --text-input: 16px;                           /* iOS 不放大 */
+  --text-label: 13px;    --lh-label: 1.4;
+  --text-caption: 12px;  --lh-caption: 1.4;
+  --text-tiny: 11px;
+  --text-h1: 30px; --wt-h1: 600;               /* 紙頁標題（無襯線） */
+  --text-h2: 22px; --wt-h2: 600;
+  --text-h3: 15px; --wt-h3: 600;
+  --text-num-md: 22px;
+  --text-num-lg: 64px;
+  --text-num-xl: 96px;
+  --text-hand: 28px;
+  --tracking-tight: -.02em;
+  --tracking-num: -.05em;
+  --tracking-meta: .04em;
+  --tracking-button: .12em;
+  --text-shadow-photo: 0 1px 12px rgba(0, 0, 0, .25);
+
+  /* 間距 */
+  --space-1: var(--p-space-1); --space-2: var(--p-space-2); --space-3: var(--p-space-3);
+  --space-4: var(--p-space-4); --space-5: var(--p-space-5); --space-6: var(--p-space-6);
+  --space-7: var(--p-space-7); --space-8: var(--p-space-8); --space-12: var(--p-space-12);
+  --space-section: var(--p-space-18);
+  --gutter: var(--p-space-6);        /* 紙頁左右 24 */
+  --gutter-photo: 26px;              /* 照片頁左右 26 */
+
+  /* 圓角：方的是紙，圓的是玻璃小鈕 */
+  --radius-none: 0;
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+  --radius-banner: 16px;
+  --radius-pill: 999px;
+
+  /* 線：手繪線一律細、圓頭、有一點歪 */
+  --line-hair: 1px;
+  --line-pen: 1.4px;        /* 圖示、底線（1.3–1.5） */
+  --line-pen-thin: 1.2px;   /* 分隔線 */
+  --line-pen-figure: 1.6px; /* 人物、杯子線稿 */
+
+  /* 陰影：只有紙影與物件落影，不用卡片浮起 */
+  --shadow-1: 0 1.8px 3px rgba(0, 0, 0, .13);
+  --shadow-2: 0 2px 4px rgba(0, 0, 0, .12);
+  --shadow-3: 0 12px 32px rgba(30, 32, 40, .16);
+  --shadow-object: drop-shadow(0 8px 12px rgba(0, 0, 0, .45));   /* 照片頁上的豆袋 */
+  --glass-blur: blur(8px);
+  --banner-blur: blur(18px);
+
+  /* 動態：慢、一次一件事 */
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);
+  --ease-out: cubic-bezier(.3, .7, .2, 1);
+  --ease-in-out: cubic-bezier(.5, 0, .2, 1);
+  --ease-rise: cubic-bezier(.22, .61, .36, 1);
+  --dur-fast: 120ms;        /* 按下回饋 */
+  --dur-base: 240ms;
+  --dur-slow: 480ms;
+  --dur-fade: 800ms;        /* 換頁、淡入淡出 .6–1.2s */
+  --dur-fade-long: 1200ms;  /* 大浮層 */
+  --dur-rise: 1800ms;       /* 文字一段一段浮上來 */
+  --dur-draw: 1600ms;       /* 手繪線畫出來 1.2–2.2s */
+  --dur-draw-long: 2200ms;
+  --dur-skip: 500ms;        /* 點一下＝全部快速出現 */
+
+  /* 層級 */
+  --z-base: 0; --z-nav: 10; --z-popover: 100; --z-dialog: 200; --z-toast: 300;
+}
+
+/* ───────── 3. 元件 component ───────── */
+:root {
+  /* 紙頁按鈕 */
+  --btn-h-sm: 36px; --btn-h-md: 44px; --btn-h-lg: 52px;
+  --btn-radius: var(--radius-pill);
+  --btn-font: var(--text-body);
+  --btn-primary-bg: var(--color-primary);
+  --btn-primary-bg-pressed: var(--color-primary-pressed);
+  --btn-primary-fg: var(--color-on-primary);
+  --btn-secondary-bg: var(--color-surface);
+  --btn-secondary-fg: var(--color-text);
+  --btn-secondary-outline: var(--color-outline-offset);
+  --btn-text-fg: var(--color-primary);
+  --btn-danger-bg: var(--color-danger);
+  --btn-danger-fg: var(--color-on-primary);
+  --btn-outline-shift-x: 1.5px;
+  --btn-outline-shift-y: -1px;
+
+  /* 照片頁：外框主鈕（收進日誌） */
+  --obtn-pad-y: 13px;
+  --obtn-border: rgba(255, 255, 255, .85);
+  --obtn-bg: var(--color-glass-weak);
+
+  /* 照片頁：半透明小鈕（再沖一杯、加豆袋） */
+  --pill-pad-y: 5px;
+  --pill-pad-x: 11px;
+  --pill-font: var(--text-label);
+  --pill-bg: var(--color-glass);
+  --pill-bg-on: rgba(255, 255, 255, .24);
+
+  /* 手繪圖示 */
+  --hicon-sm: 30px;   /* 分享頁動作列 */
+  --hicon-md: 40px;   /* 結尾的三個分享鍵 */
+  --hicon-nav: 34px;  /* 返回、主頁的點擊區 */
+
+  /* 輸入框 */
+  --input-h: 48px;
+  --input-border: var(--color-border-strong);
+  --input-border-focus: var(--color-primary);
+  --input-border-invalid: var(--color-danger);
+
+  /* 步進器、開關、勾選、chip */
+  --stepper-btn: 44px; --stepper-value: var(--text-num-md);
+  --switch-w: 44px; --switch-h: 26px; --switch-thumb: 20px; --switch-pad: 3px; --switch-on: var(--color-primary);
+  --check-size: 22px; --radio-size: 22px;
+  --chip-h: 36px;
+
+  /* QR：小、淡、沒有底沒有字 */
+  --qr-size: 30px;
+  --qr-opacity: .85;
+
+  /* 豆袋貼紙 */
+  --bag-w-end: 74px;
+  --bag-tilt: -7deg;
+
+  /* 撕紙條、時間軸、沖煮控制（沿用 1.x） */
+  --slip-pad: var(--space-5); --slip-tilt: -1deg;
+  --tl-seg: var(--color-secondary); --tl-seg-h: 8px; --tl-now: var(--color-primary);
+  --ctrl-main: 64px; --ctrl-side: 48px;
+
+  /* 對話框、Toast */
+  --dialog-w: min(92vw, 360px);
+  --toast-w: min(92vw, 360px);
+
+  /* 2.1 設定列、我、學手沖、沖煮引導 */
+  --set-row-h: 56px;
+  --avatar-size: 72px;
+  --welcome-title: 32px;
+  --try-art-h: 190px;
+  --try-thumb: 22px;
+  --dots-size: 5px; --dots-on: 18px;
+  --pour-route-dash: 2.5 4;
+  --align-band-opacity: .35;
+  --wordrank-top: 44px; --wordrank-rest: 18px;
+  --try-val: 40px; --try-feel: 17px; --try-kick: 22px;
+
+  /* 豆櫃動畫 */
+  --dur-hand-pick: 1100ms;
+  --dur-bag-open: 800ms;
+  --flap-angle: -48deg;
+}
+
+@media (max-height: 759px) {
+  :root { --text-num-lg: 54px; --ctrl-main: 56px; --ctrl-side: 44px; --text-display: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; --dur-fade: 0ms; --dur-fade-long: 0ms;
+    --dur-rise: 0ms; --dur-draw: 0ms; --dur-draw-long: 0ms; --dur-skip: 0ms;
+    --dur-hand-pick: 0ms; --dur-bag-open: 0ms;
+  }
+}
