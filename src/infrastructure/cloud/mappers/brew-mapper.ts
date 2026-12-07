@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Brew } from "@/domain";
 import { brewPersistenceSchema } from "@/data/local-brew-schema";
+import { migrateBrewEquipmentGrind } from "@/domain/brew-record-details";
 import type { Json, Tables, TablesInsert, TablesUpdate } from "@/types/database.types";
 import { brewRowSchema, CloudMappingError, parseActiveRow,brewParityColumnsSchema } from "../cloud-row-schemas";
 
@@ -70,5 +71,6 @@ export function fromBrewRow(input: Tables<"brews"> | unknown): MappedBrew {
     sourceFingerprint: row.source_fingerprint ?? undefined, suggestedPlanHandoff: row.suggested_plan_handoff,
   });
   if (!parsed.success) throw new CloudMappingError("invalid_row", parsed.error.issues[0]?.message ?? "Brew JSONB does not match the domain contract.");
-  return { entity: parsed.data, revision: row.revision };
+  // Same safe v1 → v2 grind conversion the local repository applies; legacy strings stay untouched.
+  return { entity: migrateBrewEquipmentGrind(parsed.data), revision: row.revision };
 }

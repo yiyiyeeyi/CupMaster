@@ -1,7 +1,8 @@
-import type { RemoteBrewRepository, RemoteParityRepository, RemoteSuggestedPlanRepository, RemoteUserProfileRepository } from "@/infrastructure/cloud/remote-repository-contracts";
+import type { RemoteBrewingHabitsRepository, RemoteBrewRepository, RemoteParityRepository, RemoteSuggestedPlanRepository, RemoteUserProfileRepository } from "@/infrastructure/cloud/remote-repository-contracts";
 import { BetterAuthRepository } from "@/auth/better-auth-repository";
 import type { AuthRepository } from "@/auth/auth-repository";
-import { cloudCall, HttpUserProfileRepository, HttpBrewRepository, HttpSuggestedPlanRepository, HttpParityRepository } from "@/infrastructure/cloud/http-repositories";
+import { cloudCall, HttpUserProfileRepository, HttpBrewRepository, HttpSuggestedPlanRepository, HttpParityRepository, HttpBrewingHabitsRepository } from "@/infrastructure/cloud/http-repositories";
+import { LocalBrewingHabitsRepository } from "@/repositories/local-brewing-habits-repository";
 import { LocalBeanRepository } from "@/repositories/local-bean-repository";
 import type { UserProfileRepository } from "@/repositories/user-profile-repository";
 import type { BrewRepository } from "@/repositories/brew-repository";
@@ -18,13 +19,13 @@ export type RuntimeRepositoryPolicy = { mode: "local"; reason: "local_mvp" | "cl
 export const RUNTIME_REPOSITORY_MODE = "local" as const;
 export const RUNTIME_REPOSITORY_POLICY: RuntimeRepositoryPolicy = { mode: RUNTIME_REPOSITORY_MODE, reason: "cloud_migration_not_completed" };
 
-export interface LocalRepositoryBundle { beanRepository?:LocalBeanRepository; preparationRepository?:LocalBrewPreparationRepository; userProfileRepository: UserProfileRepository; brewRepository: BrewRepository; suggestedPlanRepository: SuggestedPlanRepository; recipeRepository: RecipeRepository; }
-export interface RemoteRepositoryBundle { userProfileRepository: RemoteUserProfileRepository; brewRepository: RemoteBrewRepository; suggestedPlanRepository: RemoteSuggestedPlanRepository; parityRepository?: RemoteParityRepository; }
+export interface LocalRepositoryBundle { beanRepository?:LocalBeanRepository; preparationRepository?:LocalBrewPreparationRepository; brewingHabitsRepository?:LocalBrewingHabitsRepository; userProfileRepository: UserProfileRepository; brewRepository: BrewRepository; suggestedPlanRepository: SuggestedPlanRepository; recipeRepository: RecipeRepository; }
+export interface RemoteRepositoryBundle { userProfileRepository: RemoteUserProfileRepository; brewRepository: RemoteBrewRepository; suggestedPlanRepository: RemoteSuggestedPlanRepository; parityRepository?: RemoteParityRepository; brewingHabitsRepository?: RemoteBrewingHabitsRepository; }
 export interface MigrationRepositoryBundle { local: LocalRepositoryBundle; remote: RemoteRepositoryBundle; authenticatedUserId: string; }
 export type RemoteBundleResult = { ok: true; value: RemoteRepositoryBundle; authenticatedUserId: string } | { ok: false; code: "migration_unavailable" | "unauthenticated"; message: string };
 export type MigrationBundleResult = { ok: true; value: MigrationRepositoryBundle } | { ok: false; code: "migration_unavailable" | "unauthenticated"; message: string };
 
-export function createLocalRepositoryBundle(): LocalRepositoryBundle { return { beanRepository:new LocalBeanRepository(), preparationRepository:new LocalBrewPreparationRepository(), userProfileRepository: new LocalUserProfileRepository(), brewRepository: new LocalBrewRepository(), suggestedPlanRepository: new LocalSuggestedPlanRepository(), recipeRepository: new MockRecipeRepository() }; }
+export function createLocalRepositoryBundle(): LocalRepositoryBundle { return { beanRepository:new LocalBeanRepository(), preparationRepository:new LocalBrewPreparationRepository(), brewingHabitsRepository:new LocalBrewingHabitsRepository(), userProfileRepository: new LocalUserProfileRepository(), brewRepository: new LocalBrewRepository(), suggestedPlanRepository: new LocalSuggestedPlanRepository(), recipeRepository: new MockRecipeRepository() }; }
 export function getRuntimeRepositoryBundle(): LocalRepositoryBundle { return createLocalRepositoryBundle(); }
 
 type ClientFactory = () => Pick<AuthRepository, "getUser">;
@@ -36,7 +37,7 @@ export async function createAuthenticatedRemoteRepositoryBundle(getClient: Clien
     const current = await client.getUser();
     if (!current.ok || !current.value) return { ok: false, code: "unauthenticated", message: "Sign in is required before cloud migration can be prepared." };
     const call = cloudCall(current.value.id);
-    return { ok: true, authenticatedUserId: current.value.id, value: { userProfileRepository: new HttpUserProfileRepository(call), brewRepository: new HttpBrewRepository(call), suggestedPlanRepository: new HttpSuggestedPlanRepository(call), parityRepository: new HttpParityRepository(call) } };
+    return { ok: true, authenticatedUserId: current.value.id, value: { userProfileRepository: new HttpUserProfileRepository(call), brewRepository: new HttpBrewRepository(call), suggestedPlanRepository: new HttpSuggestedPlanRepository(call), parityRepository: new HttpParityRepository(call), brewingHabitsRepository: new HttpBrewingHabitsRepository(call) } };
   } catch { return { ok: false, code: "migration_unavailable", message: "Cloud repositories are unavailable. Local Mode remains active." }; }
 }
 

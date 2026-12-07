@@ -7,7 +7,7 @@ class MemoryStorage { values = new Map<string, string>(); getItem(key: string) {
 function draft(id = "brew-1") { return createBrewDraft(recipeFixtures[0], createQuickPrepareDefaults(recipeFixtures[0]), { now: () => "2026-07-15T12:00:00.000Z", createId: () => id }); }
 
 describe("LocalBrewRepository", () => {
-  it("validates the local Brew envelope", () => expect(localBrewEnvelopeSchema.safeParse({ version: 1, data: { brews: [draft()] } }).success).toBe(true));
+  it("validates the local Brew envelope", () => expect(localBrewEnvelopeSchema.safeParse({ version: 2, data: { brews: [draft()] } }).success).toBe(true));
   it("falls back for damaged JSON", () => { const storage = new MemoryStorage(); storage.setItem(LOCAL_BREW_KEY, "{bad"); const result = new LocalBrewRepository(storage).listDrafts(); expect(result.ok).toBe(false); expect(result.value).toEqual([]); });
   it("preserves valid Brews when one item is damaged", () => { const storage = new MemoryStorage(); storage.setItem(LOCAL_BREW_KEY, JSON.stringify({ version: 1, data: { brews: [draft(), { broken: true }] } })); const result = new LocalBrewRepository(storage).listDrafts(); expect(result.value).toHaveLength(1); expect(result.ok && result.notice).toContain("ignored"); });
   it("serializes and hydrates a Draft", () => { const storage = new MemoryStorage(); const repository = new LocalBrewRepository(storage); repository.createDraft(draft()); expect(repository.getById("brew-1").value).toEqual(draft()); });

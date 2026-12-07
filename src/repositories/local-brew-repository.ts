@@ -1,4 +1,5 @@
 import type { Brew } from "@/domain";
+import { migrateBrewEquipmentGrind } from "@/domain/brew-record-details";
 import { LocalBrewPreparationRepository } from "./local-brew-preparation-repository";
 import { brewPersistenceSchema as brewSchema, brewPersistenceSchema, localBrewPersistenceEnvelopeSchema, localBrewEnvelopeShapeSchema, LOCAL_BREW_VERSION } from "@/data/local-brew-schema";
 import type { BrewReadResult, BrewRepository, BrewWriteResult } from "./brew-repository";
@@ -16,20 +17,34 @@ export class LocalBrewRepository implements BrewRepository {
       const envelope = localBrewEnvelopeShapeSchema.safeParse(JSON.parse(raw)); if (!envelope.success) return { ok: false, value: { brews: [] }, message: "Saved Brew data uses an incompatible format." };
       const valid: Brew[] = []; let rejected = 0; const ids = new Set<string>();
       let migrated = false;
+      const fromV1 = envelope.data.version === 1;
       const preserved = envelope.data.data.brews.map((candidate) => {
         const parsed = brewPersistenceSchema.safeParse(candidate);
         if (!parsed.success || ids.has(parsed.data.id)) { rejected += 1; return candidate; }
-        ids.add(parsed.data.id); valid.push(parsed.data);
+        ids.add(parsed.data.id);
         // Only migrate the approved legacy fields; leave damaged entries intact.
         const original = candidate !== null && typeof candidate === "object" ? candidate : {};
         const needsMigration = ("quickRating" in original
           || ("executionStatus" in original && original.executionStatus === "completed" && "recordStatus" in original && original.recordStatus === "draft"));
-        if (needsMigration) { migrated = true; return parsed.data; }
+        // v1 → v2: add a structured grind to recorded equipment only when the legacy text parses safely.
+        const upgraded = fromV1 ? migrateBrewEquipmentGrind(parsed.data) : parsed.data;
+        valid.push(upgraded);
+        if (needsMigration) { migrated = true; return upgraded; }
+        const grind = upgraded !== parsed.data ? upgraded.recordDetails?.equipment?.grind : undefined;
+        if (grind) {
+          migrated = true;
+          const raw = original as { recordDetails?: Record<string, unknown> & { equipment?: Record<string, unknown> } };
+          // Touch only the equipment grind; every other stored value stays as it was.
+          return { ...raw, recordDetails: { ...raw.recordDetails, equipment: { ...raw.recordDetails?.equipment, grind } } };
+        }
         return candidate;
       });
-      if (migrated) {
+      if (migrated || fromV1) {
         try { storage.setItem(LOCAL_BREW_KEY, JSON.stringify({ version: LOCAL_BREW_VERSION, data: { brews: preserved } })); }
-        catch { return { ok: false, value: { brews: valid }, message: "舊沖煮紀錄轉換未能保存，原資料已保留。請確認儲存空間後重試。" }; }
+        catch {
+          // A version-only bump is retried on the next read; a content conversion must not be reported as saved.
+          if (migrated) return { ok: false, value: { brews: valid }, message: "舊沖煮紀錄轉換未能保存，原資料已保留。請確認儲存空間後重試。" };
+        }
       }
       const preparations = new LocalBrewPreparationRepository(storage).read();
       if (!preparations.ok) return { ok: false, value: { brews: valid }, message: preparations.message };

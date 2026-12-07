@@ -11,6 +11,8 @@ import { PgUserProfileRepository } from "./pg-user-profile-repository";
 import { PgBrewRepository } from "./pg-brew-repository";
 import { PgSuggestedPlanRepository } from "./pg-suggested-plan-repository";
 import { PgParityRepository } from "./pg-parity-repository";
+import { PgBrewingHabitsRepository } from "./pg-brewing-habits-repository";
+import { brewingHabitsSchema } from "@/domain/brewing-habits";
 
 const id = z.string().min(1);
 const timestamp = z.iso.datetime();
@@ -56,6 +58,7 @@ export function cloudOperations(store: OwnerStore) {
   const brewRepository = new PgBrewRepository(store);
   const suggestedRepository = new PgSuggestedPlanRepository(store);
   const parityRepository = new PgParityRepository(store);
+  const brewingHabitsRepository = new PgBrewingHabitsRepository(store);
   return {
     "profile": {
       load: operation(z.tuple([]), (...args) => profileRepository.load(...args)),
@@ -98,6 +101,10 @@ export function cloudOperations(store: OwnerStore) {
       writePreparation: operation(z.tuple([preparation, optionalRevision]), (...args) => parityRepository.writePreparation(...args)),
       readLibraryState: operation(z.tuple([]), (...args) => parityRepository.readLibraryState(...args)),
       writeLibraryState: operation(z.tuple([library, optionalRevision]), (...args) => parityRepository.writeLibraryState(...args)),
+    },
+    "brewing-habits": {
+      read: operation(z.tuple([]), (...args) => brewingHabitsRepository.read(...args)),
+      write: operation(z.tuple([brewingHabitsSchema, optionalRevision]), (...args) => brewingHabitsRepository.write(...args)),
     },
   };
 }

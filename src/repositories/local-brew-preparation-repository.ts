@@ -1,6 +1,6 @@
 import { LocalBeanRepository } from "./local-bean-repository";
 import { z } from "zod";
-import { brewPersistenceSchema, brewPlanSchema, brewRecipeSnapshotSchema } from "@/data/local-brew-schema";
+import { brewPersistenceSchema, brewPlanSchema, brewRecipeSnapshotSchema, localBrewEnvelopeShapeSchema, LOCAL_BREW_VERSION } from "@/data/local-brew-schema";
 import { appliedBrewAdjustmentSchema, applyBrewAdjustment, synchronizePreparation, isValidPreparation, type AppliedBrewAdjustment, type BrewPreparation } from "@/domain/brew-preparation";
 import { suggestedBrewPlanSchema } from "@/domain/suggested-plan";
 import { localSuggestedPlanShapeSchema, migrateSuggestedPlanCandidate } from "@/data/local-suggested-plan-schema";
@@ -53,7 +53,7 @@ export class LocalBrewPreparationRepository {
       if (!raw || raw === read.value.processedRaw) return read;
       const state = structuredClone(read.value), brewRaw = this.port().getItem("cupmaster:brews");
       const envelope = localSuggestedPlanShapeSchema.parse(JSON.parse(raw));
-      const brewEnvelope = z.object({ version: z.literal(1), data: z.object({ brews: z.array(z.unknown()) }) }).parse(brewRaw ? JSON.parse(brewRaw) : { version: 1, data: { brews: [] } });
+      const brewEnvelope = localBrewEnvelopeShapeSchema.parse(brewRaw ? JSON.parse(brewRaw) : { version: LOCAL_BREW_VERSION, data: { brews: [] } });
       const brews = brewEnvelope.data.brews.flatMap(candidate => { const parsed = brewPersistenceSchema.safeParse(candidate); return parsed.success ? [parsed.data] : []; });
       const ids = new Set<string>();
       const originals = new Map<string, string>(), conflicts = new Set<string>(), owners = new Map<string, Set<string>>();

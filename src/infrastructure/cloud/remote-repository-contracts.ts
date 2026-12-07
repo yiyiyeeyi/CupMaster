@@ -2,6 +2,7 @@ import type { Brew, SuggestedBrewPlan } from "@/domain";
 import type { OnboardingDraft, StoredUserProfile } from "@/repositories/user-profile-repository";
 import type { Json } from "@/types/database.types";
 import type { BeanRecord } from "@/domain/beans";
+import type { BrewingHabits } from "@/domain/brewing-habits";
 import type { PreparationRecord, LibraryStatePayload } from "./mappers/library-mappers";
 
 export type RemoteRepositoryErrorCode = "unauthenticated" | "not_found" | "revision_conflict" | "permission_denied" | "invalid_data" | "persistence_failed";
@@ -34,4 +35,9 @@ export interface RemoteParityRepository {
   writePreparation(record: PreparationRecord, expectedRevision?: number): Promise<RemoteResult<{ entity: PreparationRecord; revision: number }>>;
   readLibraryState(): Promise<RemoteResult<{ entity: LibraryStatePayload; revision: number } | null>>;
   writeLibraryState(payload: LibraryStatePayload, expectedRevision?: number): Promise<RemoteResult<{ entity: LibraryStatePayload; revision: number }>>;
+}
+
+export interface RemoteBrewingHabitsRepository {
+  read(): Promise<RemoteResult<{ entity: BrewingHabits; revision: number } | null>>;
+  write(habits: BrewingHabits, expectedRevision?: number): Promise<RemoteResult<{ entity: BrewingHabits; revision: number }>>;
 }
