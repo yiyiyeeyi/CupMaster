@@ -1,0 +1,52 @@
+/* 日誌單杯（原型 v46 杯子頁）。只用 Base UI 2.3 token。 */
+main.cm-cup { max-width: 440px; margin: 0 auto; padding: max(env(safe-area-inset-top), 20px) 24px calc(var(--bottom-nav-height, 88px) + 96px); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
+.cm-cup :is(h1, h2, p) { margin: 0; }
+.cm-cup a { color: inherit; text-decoration: none; }
+.cm-cup :is(a, summary):focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 4px; }
+.cm-cup-status { padding-top: 72px; display: grid; gap: var(--space-3); }
+
+.cm-cup-top { display: flex; align-items: center; height: 56px; margin: 0 -12px; }
+.cm-cup-top > span { flex: 1; }
+.cm-cup-icon { width: 44px; height: 44px; display: grid; place-items: center; }
+.cm-cup-icon svg, .cm-cup-arr { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cm-cup-text { min-height: 44px; padding: 0 12px; display: grid; place-items: center; font-size: 13.5px; color: var(--color-text-muted); }
+.cm-cup-notice { font-size: 13px; color: var(--color-text-muted); margin-bottom: 8px !important; }
+
+.cm-cup-cov { position: relative; margin: 8px 18px 0 0; aspect-ratio: 4 / 3; border-radius: 6px; background: var(--color-surface-sunk); display: grid; place-items: center; }
+.cm-cup-cov > span { font: 400 24px/1.3 var(--font-serif); color: var(--color-text-muted); padding: 0 24px; text-align: center; }
+.cm-cup-cov .cm-cup-bag { position: absolute; right: -14px; bottom: -14px; width: 18%; height: auto; transform: rotate(4deg); }
+.cm-cup-bag path { fill: var(--color-paper-kraft); stroke: var(--color-ink-line); stroke-width: .5; }
+.cm-cup-bag rect { fill: var(--color-surface); opacity: .85; }
+
+.cm-cup-k { margin-top: 28px !important; font-size: 13px; color: var(--color-text-muted); }
+.cm-cup-qt { margin-top: 10px !important; font: 400 22px/1.6 var(--font-serif); overflow-wrap: anywhere; }
+.cm-cup-qt b { font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: var(--color-border-strong); }
+.cm-cup-wh { margin-top: 8px !important; font-size: 12.5px; color: var(--color-text-muted); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+
+.cm-cup-sec { margin-top: 32px; }
+.cm-cup-sec h2 { font: 400 13px var(--font-ui); color: var(--color-text-muted); margin-bottom: 6px !important; }
+.cm-cup-lk { min-height: 64px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--color-border); }
+.cm-cup-lk > span:nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cm-cup-lk small { font-size: 12px; color: var(--color-text-muted); }
+.cm-cup-lk b { font: 400 17px/1.4 var(--font-serif); overflow-wrap: anywhere; }
+.cm-cup-im { width: 40px; height: 48px; flex: none; display: grid; place-items: center; }
+.cm-cup-im .cm-cup-bag { width: 28px; height: 38px; }
+.cm-cup-im.is-text { font: 400 14px var(--font-serif); color: var(--color-text-muted); border: 1px solid var(--color-border); border-radius: 4px; height: 40px; }
+.cm-cup-arr { color: var(--color-text-muted); flex: none; }
+
+.cm-cup-next { font: 400 20px/1.4 var(--font-serif); }
+.cm-cup-sub { margin-top: 4px !important; font-size: 13px; line-height: 1.6; color: var(--color-text-muted); }
+
+.cm-cup-more { margin-top: 28px; border-top: 1px solid var(--color-border); }
+.cm-cup-more summary { min-height: 52px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 14px; list-style: none; }
+.cm-cup-more summary::-webkit-details-marker { display: none; }
+.cm-cup-more summary::after { content: "＋"; color: var(--color-text-muted); }
+.cm-cup-more[open] summary::after { content: "－"; }
+.cm-cup-more .brew-parameter-grid { margin: 4px 0 20px; }
+
+.cm-cup-links { margin-top: 8px; border-top: 1px solid var(--color-border); }
+.cm-cup-links a { min-height: 52px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); font-size: 14px; }
+
+.cm-cup-cta { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--bottom-nav-height, 88px) + 12px + env(safe-area-inset-bottom)); width: calc(100% - 40px); max-width: 400px; z-index: 15; }
+.cm-cup-cta a { height: 52px; border-radius: var(--radius-pill); display: grid; place-items: center; background: var(--color-primary); color: var(--color-on-primary); font-size: 15px; font-weight: 500; letter-spacing: .04em; }
+.cm-cup-cta a:active { transform: scale(.97); }

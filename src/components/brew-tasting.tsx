@@ -21,7 +21,7 @@ function Underline() {
 }
 
 /** 沖完：先「喝一口」說一句，再到這杯的結尾頁。原型 v46 的 rec2 ＋ end.html。 */
-export function BrewTasting({ brewId }: { brewId: string }) {
+export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: boolean }) {
   const router = useRouter();
   const [state, setState] = useState<State>({ status: "loading" });
   const [text, setText] = useState(""), [words, setWords] = useState<string[]>([]);
@@ -37,10 +37,10 @@ export function BrewTasting({ brewId }: { brewId: string }) {
       if (read.brew.executionStatus !== "completed") { router.replace(`/brew/${encodeURIComponent(brewId)}`); return; }
       setText(read.value?.freeformNotes ?? "");
       setWords(quickTasteWordsFrom(read.value));
-      setState({ status: "ready", brew: read.brew, step: read.brew.feedbackStatus === "completed" || read.brew.feedbackStatus === "skipped" ? "end" : "taste" });
+      setState({ status: "ready", brew: read.brew, step: !edit && (read.brew.feedbackStatus === "completed" || read.brew.feedbackStatus === "skipped") ? "end" : "taste" });
     }, 0);
     return () => clearTimeout(timer);
-  }, [brewId, router]);
+  }, [brewId, edit, router]);
 
   const step = state.status === "ready" ? state.step : null;
   useEffect(() => {
