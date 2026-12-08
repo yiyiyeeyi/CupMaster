@@ -76,7 +76,7 @@ design/     19 張 UI 參考圖（01–19）
 3. **不可捏造量測值**：實際重量/TDS/萃取率缺值就是 null / 「—」，不要用目標值頂替。
 4. 未經明確同意不得改動產品流程；一次只做一個 vertical slice。
 5. 秘密金鑰不可放 `NEXT_PUBLIC_*`（唯一例外是 Supabase publishable key）；service-role 與 AI key 只在伺服器端。
-6. 登入 ≠ 同步：runtime 永遠 Local；Cloud 5（持續同步）尚未開始。
+6. Runtime 永遠 Local；登入後由 `CloudSyncRunner` 在背景雙向同步（2026-12-08 yiyi 同意：較晚修改者勝、準備紀錄刪除優先、登出不清本機、一台裝置只同步一個帳號）。
 
 程式風格：
 - 路由只在 `src/app`；共用 UI 在 `src/components`；領域型別/合約在 `src/domain`；文件在 `docs`。路徑別名 `@/*` → `src/*`。
