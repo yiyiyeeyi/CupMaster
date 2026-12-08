@@ -1,0 +1,20 @@
+/* 還沒開始的這杯：回到準備（原型 v46 用字）。只用 Base UI 2.3 token。 */
+main.cm-draft { max-width: 440px; margin: 0 auto; padding: max(env(safe-area-inset-top), 20px) 24px calc(120px + env(safe-area-inset-bottom)); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
+.cm-draft :is(h1, h2, p) { margin: 0; }
+.cm-draft a { color: inherit; text-decoration: none; }
+.cm-draft-top { height: 56px; display: flex; align-items: center; margin: 0 -12px; }
+.cm-draft-icon { width: 44px; height: 44px; display: grid; place-items: center; }
+.cm-draft-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cm-draft-icon:focus-visible, .cm-draft-link:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 4px; }
+.cm-draft-title { margin: 6px 0 4px !important; font: 400 28px/1.35 var(--font-serif); overflow-wrap: anywhere; }
+.cm-draft-sub { font-size: 13px; line-height: 1.6; color: var(--color-text-muted); }
+.cm-draft-error { margin-top: 16px !important; font-size: 13px; color: var(--color-danger); }
+.cm-draft-form { margin-top: 12px; }
+.cm-draft-sec { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--color-border); display: grid; gap: 16px; }
+.cm-draft-h { display: flex; justify-content: space-between; align-items: baseline; }
+.cm-draft-h h2 { font: 500 17px var(--font-serif); }
+.cm-draft-h span { font: 400 17px var(--font-serif); color: var(--color-text-muted); }
+.cm-draft-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cm-draft-row > span { font-size: 14px; color: var(--color-text-muted); min-width: 3em; }
+.cm-draft .cm-draft-link { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; margin-top: 12px; padding: 0; border: 0; background: none; font: inherit; font-size: 13.5px; color: var(--color-text); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.cm-draft-cta { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); width: calc(100% - 40px); max-width: 400px; z-index: 15; }
