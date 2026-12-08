@@ -1,20 +1,34 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import {previousRatingDelta} from "@/domain/brew-ratings";
-import { BrewJournalRow } from "./brew-journal-row";
-import { groupJournal, journalDateKey, journalFilter, type JournalFilter, type JournalItem } from "@/domain/journal";
+import { useSearchParams } from "next/navigation";
+import type { Brew } from "@/domain";
+import { groupJournal } from "@/domain/journal";
+import { journalTimeOfDay, journalWeek } from "@/domain/journal-week";
+import { cupHeadline, quickNextTry, quickTasteWordsFrom } from "@/domain/quick-tasting";
 import type { SavedBrewPreparation } from "@/domain/brew-preparation";
 import { JournalService } from "@/application/journal-service";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { LocalBrewPreparationRepository } from "@/repositories/local-brew-preparation-repository";
+import { HandNote } from "../../design/base-ui/components/Cupmaster";
 import { journalCopy as copy } from "./journal-copy";
-import "./journal-v17.css";
+import "./journal-v46.css";
 import styles from "./brew-return-dialog.module.css";
 
+const WEEKDAY = ["日", "一", "二", "三", "四", "五", "六"];
+const at = (brew: Brew) => brew.completedAt ?? brew.updatedAt;
+const beanOf = (brew: Brew) => brew.recordDetails?.bean?.name ?? brew.recipeSnapshot.bean?.name ?? brew.brewPlan.beanMetadata?.name ?? null;
+const cupTitle = (brew: Brew) => { const bean = beanOf(brew); return bean ? `${bean} × ${brew.recipeSnapshot.title}` : brew.recipeSnapshot.title; };
+const dayLabel = (date: Date) => `${date.getMonth() + 1}.${String(date.getDate()).padStart(2, "0")}`;
+const fmtTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
+function Bag({ tilt = 0 }: { tilt?: number }) {
+  return <svg className="cm-jr-bag" viewBox="0 0 24 32" aria-hidden="true" style={{ transform: `rotate(${tilt}deg)` }}><path d="M2 4 3 1.5h18L22 4l.6 26.4-3 .8-4-.6-4 .7-4-.7-4 .6-1.6-.8Z" /><rect x="7" y="12" width="10" height="9" rx=".6" /></svg>;
+}
+
+/** 日誌：一週的小月曆、下一杯一句話、一天一篇（原型 v46）。 */
 export function JournalHome() {
-  const router = useRouter(), search = useSearchParams(), filter = journalFilter(search.get("filter"));
+  const search = useSearchParams(), fresh = search.get("new");
   const [service] = useState(() => new JournalService(new LocalBrewRepository(), new LocalBrewPreparationRepository()));
   const [data, setData] = useState<ReturnType<JournalService["load"]> | null>(null);
   const [deleting, setDeleting] = useState<SavedBrewPreparation | null>(null), [deleteError, setDeleteError] = useState<string | null>(null);
@@ -23,11 +37,17 @@ export function JournalHome() {
   function reload() { setData(service.load()); setNow(new Date()); }
   useEffect(() => {
     function refresh() { if (document.visibilityState === "visible") { setData(service.load()); setNow(new Date()); } }
-    const timer = window.setTimeout(refresh, 0), midnight = window.setInterval(() => setNow(new Date()), 30_000);
+    const timer = window.setTimeout(refresh, 0), tick = window.setInterval(() => setNow(new Date()), 30_000);
     document.addEventListener("visibilitychange", refresh); window.addEventListener("pageshow", refresh); window.addEventListener("storage", refresh);
-    return () => { window.clearTimeout(timer); window.clearInterval(midnight); document.removeEventListener("visibilitychange", refresh); window.removeEventListener("pageshow", refresh); window.removeEventListener("storage", refresh); };
+    return () => { window.clearTimeout(timer); window.clearInterval(tick); document.removeEventListener("visibilitychange", refresh); window.removeEventListener("pageshow", refresh); window.removeEventListener("storage", refresh); };
   }, [service]);
   useEffect(() => { if (deleting) dialog.current?.showModal(); else dialog.current?.close(); }, [deleting]);
+  const loaded = data !== null;
+  useEffect(() => {
+    if (!loaded || !fresh) return;
+    const timer = window.setTimeout(() => document.getElementById(`cup-${fresh}`)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), 500);
+    return () => window.clearTimeout(timer);
+  }, [loaded, fresh]);
   function closeDialog() { setDeleting(null); setDeleteError(null); deleteButton.current?.focus(); }
   function remove() {
     if (!deleting) return;
@@ -35,42 +55,72 @@ export function JournalHome() {
     if (!result.ok) { setDeleteError(result.message); return; }
     closeDialog(); reload();
   }
-  function choose(value: JournalFilter) {
-    const params = new URLSearchParams(search.toString());
-    if (value === "all") params.delete("filter"); else params.set("filter", value);
-    router.replace(`/journal${params.size ? `?${params}` : ""}`, { scroll: false });
-  }
-  function dateLabel(date: string) {
-    if (date === journalDateKey(now)) return copy.today;
-    const yesterday = new Date(now); yesterday.setDate(yesterday.getDate() - 1);
-    return date === journalDateKey(yesterday) ? copy.yesterday : date.replaceAll("-", "/");
-  }
-  const groups = data ? groupJournal(data.brews, data.preparations, filter) : [];
-  function card(item: JournalItem) {
-    if (item.kind === "preparations") {
-      const entry = item.preparation, href = `/brew/prepare?preparationId=${encodeURIComponent(entry.id)}`;
-      return <article className="journal-card" key={entry.id}><div>
-        <span className="status-line">{copy.preparations}</span><h3>{entry.snapshot.bean?.name ?? copy.noBean} / {entry.snapshot.title}</h3>
-        {entry.appliedAdjustment && <p className="journal-adjustment">{copy.applied}：{entry.appliedAdjustment.adjustment.description}</p>}
-        <p>{copy.savedDate}：{new Date(entry.updatedAt).toLocaleString("zh-TW")}</p>
-        <dl><div><dt>{copy.time}</dt><dd>{`${Math.floor(entry.snapshot.expectedTimeSeconds.value / 60)}:${String(entry.snapshot.expectedTimeSeconds.value % 60).padStart(2,"0")}`}</dd></div><div><dt>{copy.dose}</dt><dd>{entry.snapshot.doseGrams.value}g</dd></div><div><dt>{copy.water}</dt><dd>{entry.snapshot.totalWaterGrams.value}g</dd></div></dl>
-        <div className={styles.actions}><Link className="primary-button" href={href}>{copy.start}</Link><Link className="secondary-button" href={href}>{copy.edit}</Link>
-          <button className="secondary-button" type="button" onClick={event => { deleteButton.current = event.currentTarget; setDeleting(entry); setDeleteError(null); }}>{copy.remove}</button></div>
-      </div></article>;
-    }
-    const brew = item.brew;
-    return <BrewJournalRow key={brew.id} brew={brew} delta={data?.brewNotice?undefined:previousRatingDelta(brew,data?.brews??[],data?.beans??[])}/>;
 
+  const cups = data ? groupJournal(data.brews, [], "completed").flatMap(group => group.items).flatMap(item => item.kind === "completed" ? [item.brew] : []) : [];
+  const preparations = data?.preparations ?? [];
+  const week = journalWeek(now, cups.map(at)), weekCount = week.reduce((sum, day) => sum + day.count, 0);
+  const latest = cups[0];
+
+  function nextLine(brew: Brew) {
+    const next = quickNextTry(quickTasteWordsFrom(brew.flavorFeedback));
+    if (next.title !== "照這樣再沖一次") return `${next.title.replace(/^下次/, "")}，其他照舊。`;
+    const done = new Date(at(brew)), yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
+    const when = brew.id === fresh ? "剛剛" : done.toDateString() === now.toDateString() ? `今天${journalTimeOfDay(done).split(" ")[0]}` : done.toDateString() === yesterday.toDateString() ? `昨天${journalTimeOfDay(done).split(" ")[0]}` : dayLabel(done);
+    return `照${when}那樣沖就好。`;
   }
-  const failed = !!data && (filter !== "preparations" && !!data.brewError || filter !== "completed" && !!data.preparationError);
-  return <main className="journal-page"><header><p className="eyebrow">BREW JOURNAL</p><h1>Journal</h1><p>{copy.description}</p></header>
-    <p className="notice">{copy.localNotice}</p>
-    <nav className="section-heading" aria-label={copy.filters}>{(["all", "completed", "preparations"] as const).map(value => <button className="secondary-button" type="button" key={value} aria-pressed={filter === value} onClick={() => choose(value)}>{copy[value]}</button>)}</nav>
-    {data?.brewError && <p role="alert">{data.brewError}<button type="button" onClick={reload}>{copy.retry}</button></p>}
-    {data?.preparationError && <p role="alert">{data.preparationError}<button type="button" onClick={reload}>{copy.retry}</button></p>}
-    {!!data?.warnings.length && <p className="notice" role="status">{copy.conversionWarning} {data.warnings.length} {copy.warningCount}</p>}
-    {!data ? <p role="status">{copy.loading}</p> : groups.length === 0 ? !failed && <section className="empty-state"><h2>{filter === "completed" ? copy.emptyCompleted : filter === "preparations" ? copy.emptyPreparations : copy.emptyAll}</h2>{filter === "preparations" && <p>{copy.saveHint}</p>}<Link className="primary-button" href="/discover">{copy.chooseRecipe}</Link></section> :
-      groups.map(group => <section className="journal-section" key={`${group.kind}:${group.date}`}><div className="section-heading"><h2>{copy[group.kind]} · {dateLabel(group.date)}</h2><span>{group.items.length}</span></div><div className="journal-list">{group.items.map(card)}</div></section>)}
+
+  function entry(brew: Brew) {
+    const done = new Date(at(brew)), words = quickTasteWordsFrom(brew.flavorFeedback), said = brew.flavorFeedback?.freeformNotes;
+    const next = quickNextTry(words), isNew = brew.id === fresh;
+    return <article className={`cm-jr-entry${isNew ? " is-new" : ""}`} key={brew.id} id={`cup-${brew.id}`}>
+      <div className="cm-jr-dh"><i>{dayLabel(done)}</i><span>週{WEEKDAY[done.getDay()]} · {journalTimeOfDay(done)}</span>{isNew && <HandNote className="cm-jr-new">just now</HandNote>}</div>
+      <Link className="cm-jr-ph" href={`/journal/${encodeURIComponent(brew.id)}`} aria-label={`打開 ${dayLabel(done)} 這一杯`}>
+        <span className="cm-jr-ph-ti">{brew.recipeSnapshot.title}</span>
+        <span className="cm-jr-still"><Bag /></span>
+        <span className="cm-jr-ph-meta">{brew.actualTotalTimeSeconds == null ? "—" : fmtTime(brew.actualTotalTimeSeconds)} · {brew.brewPlan.coffeeDose.value} g / {brew.brewPlan.waterTotal.value} g</span>
+      </Link>
+      {next.title !== "照這樣再沖一次" && <HandNote lang="zh" className="cm-jr-nx">{next.title}</HandNote>}
+      <p className="cm-jr-q">{cupHeadline(said, words)}</p>
+      {said && cupHeadline(said, []) !== said && <p className="cm-jr-n">{said}</p>}
+      <div className="cm-jr-m"><span>{cupTitle(brew)}</span>{!!words.length && <span>{words.join(" · ")}</span>}</div>
+    </article>;
+  }
+
+  return <main className="cm-jr">
+    <header className="cm-jr-top"><h1>日誌</h1><span>{now.getMonth() + 1} 月</span></header>
+    <p className="cm-jr-sub">這週沖了 {weekCount} 杯</p>
+    <ol className="cm-jr-week" aria-label="這週每天沖了幾杯">
+      {week.map(day => <li key={day.key} className={`cm-jr-day${day.future ? " is-future" : ""}${day.today ? " is-today" : ""}`} aria-label={`週${day.weekday} ${day.day} 日，${day.count ? `沖了 ${day.count} 杯` : "沒有沖"}`}>
+        <small aria-hidden="true">{day.weekday}</small><b aria-hidden="true">{day.day}</b>
+        {day.count ? <span className="cm-jr-bags" aria-hidden="true"><Bag />{day.count > 1 && <Bag tilt={7} />}{day.count > 2 && <em>+{day.count - 2}</em>}</span> : <span className="cm-jr-dot" aria-hidden="true" />}
+      </li>)}
+    </ol>
+
+    {data?.brewError && <p className="cm-jr-alert" role="alert">{data.brewError} <button type="button" onClick={reload}>{copy.retry}</button></p>}
+    {data?.preparationError && <p className="cm-jr-alert" role="alert">{data.preparationError} <button type="button" onClick={reload}>{copy.retry}</button></p>}
+
+    {latest && <section className="cm-jr-next" aria-label="下一杯">
+      <small>下一杯</small><p>{nextLine(latest)}</p><span>{cupTitle(latest)}</span>
+      <Link href={`/brew/prepare?sourceBrewId=${encodeURIComponent(latest.id)}`}>沖這杯 →</Link>
+    </section>}
+
+    {!!preparations.length && <section className="cm-jr-sec" aria-labelledby="cm-jr-prep-h">
+      <div className="cm-jr-sec-h"><h2 id="cm-jr-prep-h">下次想沖</h2></div>
+      <ul className="cm-jr-preps">{preparations.map(entry => {
+        const href = `/brew/prepare?preparationId=${encodeURIComponent(entry.id)}`;
+        return <li key={entry.id}><Link href={href}><b>{entry.snapshot.bean?.name ?? copy.noBean}</b><span>{entry.snapshot.title} · {entry.snapshot.doseGrams.value} g / {entry.snapshot.totalWaterGrams.value} g</span></Link>
+          <button type="button" onClick={event => { deleteButton.current = event.currentTarget; setDeleting(entry); setDeleteError(null); }} aria-label={`刪除 ${entry.snapshot.title}`}>{copy.remove}</button></li>;
+      })}</ul>
+    </section>}
+
+    <section className="cm-jr-sec" aria-labelledby="cm-jr-all-h">
+      <div className="cm-jr-sec-h"><h2 id="cm-jr-all-h">每一杯</h2></div>
+      {!data ? <p className="cm-jr-empty" role="status">{copy.loading}</p>
+        : cups.length ? cups.map(entry)
+        : <div className="cm-jr-empty"><p>還沒有沖過的杯。沖完的每一杯都會留在這裡。</p><Link href="/brew/prepare">去沖一杯 →</Link></div>}
+      {!!cups.length && <p className="cm-jr-end">{copy.localNotice}</p>}
+    </section>
+
     <dialog ref={dialog} className={styles.dialog} aria-labelledby="preparation-delete-question" onCancel={closeDialog}>
       <p id="preparation-delete-question">{copy.deleteQuestion}</p>{deleting && <p>{deleting.snapshot.title}</p>}{deleteError && <p role="alert">{deleteError}</p>}
       <div className={styles.actions}><button className="secondary-button" type="button" onClick={closeDialog}>{copy.cancel}</button><button className="primary-button" type="button" onClick={remove}>{copy.remove}</button></div>

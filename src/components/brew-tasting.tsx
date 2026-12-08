@@ -136,7 +136,7 @@ export function BrewTasting({ brewId }: { brewId: string }) {
             <div className="cm-taste-rule" aria-hidden="true" />
           </div>
         </div>
-        <Link href={`/journal/${encodeURIComponent(brew.id)}?justCompleted=1`} className="cm-taste-save cm-taste-ghost cm-taste-a2">收進日誌</Link>
+        <Link href={`/journal?new=${encodeURIComponent(brew.id)}`} className="cm-taste-save cm-taste-ghost cm-taste-a2">收進日誌</Link>
       </>}
     </section>
   </main>;

@@ -1,0 +1,76 @@
+/* 日誌（原型 v46）。只用 Base UI 2.3 token。 */
+main.cm-jr { max-width: 440px; margin: 0 auto; padding: max(env(safe-area-inset-top), 20px) 0 calc(var(--bottom-nav-height, 88px) + 48px); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
+.cm-jr :is(h1, h2, p, ol, ul) { margin: 0; }
+.cm-jr :is(ol, ul) { list-style: none; padding: 0; }
+.cm-jr a { color: inherit; text-decoration: none; }
+.cm-jr button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.cm-jr :is(a, button):focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 4px; }
+
+.cm-jr-top { display: flex; justify-content: space-between; align-items: center; height: 56px; padding: 0 24px; }
+.cm-jr-top h1 { font: 400 30px var(--font-serif); }
+.cm-jr-top span { font: 400 15px var(--font-serif); color: var(--color-text-muted); }
+.cm-jr-sub { padding: 0 24px; margin-top: 2px; font-size: 13px; color: var(--color-text-muted); }
+
+/* 這週 */
+.cm-jr-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0 14px; margin-top: 16px; }
+.cm-jr-day { display: flex; flex-direction: column; align-items: center; height: 104px; padding-top: 4px; }
+.cm-jr-day small { font-size: 11px; color: var(--color-text-muted); }
+.cm-jr-day b { position: relative; margin-top: 8px; width: 30px; height: 24px; display: flex; align-items: center; justify-content: center; font: 400 17px/1 var(--font-serif); }
+.cm-jr-day.is-today b::after { content: ""; position: absolute; inset: -6px -4px; border: 1.2px solid var(--color-text); border-radius: 50%; }
+.cm-jr-day.is-future { opacity: .32; }
+.cm-jr-bags { position: relative; width: 44px; height: 46px; margin-top: 8px; }
+.cm-jr-bags .cm-jr-bag { position: absolute; bottom: 0; left: 10px; z-index: 2; }
+.cm-jr-bags .cm-jr-bag + .cm-jr-bag { left: 20px; bottom: 3px; z-index: 1; }
+.cm-jr-bags em { position: absolute; right: -2px; top: 0; font: 400 15px/1 var(--font-hand); font-style: normal; color: var(--color-ink-line); }
+.cm-jr-bag { width: 24px; height: 32px; }
+.cm-jr-bag path { fill: var(--color-paper-kraft); stroke: var(--color-ink-line); stroke-width: .5; }
+.cm-jr-bag rect { fill: var(--color-surface); opacity: .85; }
+.cm-jr-dot { width: 3px; height: 3px; margin-top: 22px; border-radius: 50%; background: var(--color-border-strong); }
+
+/* 下一杯 */
+.cm-jr-next { margin: 18px 24px 0; padding: 18px 0; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; align-items: center; }
+.cm-jr-next small { grid-column: 1 / -1; font-size: 12px; color: var(--color-text-muted); }
+.cm-jr-next p { font: 400 20px/1.4 var(--font-serif); }
+.cm-jr-next span { grid-column: 1; font-size: 12.5px; color: var(--color-text-muted); }
+.cm-jr-next a { grid-column: 2; grid-row: 2 / 4; min-height: 44px; padding: 0 16px; display: grid; place-items: center; border-radius: var(--radius-pill);
+  background: var(--color-primary); color: var(--color-on-primary); font-size: 14px; font-weight: 500; letter-spacing: .04em; transition: transform .2s; }
+.cm-jr-next a:active { transform: scale(.95); }
+
+.cm-jr-alert { margin: 16px 24px 0; font-size: 13px; color: var(--color-danger); }
+.cm-jr-alert button { text-decoration: underline; min-height: 44px; }
+
+/* 區塊 */
+.cm-jr-sec { margin-top: 34px; }
+.cm-jr-sec-h { display: flex; justify-content: space-between; align-items: baseline; padding: 0 24px; }
+.cm-jr-sec-h h2 { font: 400 20px var(--font-serif); }
+
+.cm-jr-preps { margin: 8px 24px 0; }
+.cm-jr-preps li { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--color-border); }
+.cm-jr-preps a { flex: 1; min-width: 0; min-height: 56px; padding: 10px 0; display: grid; gap: 2px; }
+.cm-jr-preps b { font: 400 16px var(--font-serif); }
+.cm-jr-preps span { font-size: 12.5px; color: var(--color-text-muted); }
+.cm-jr-preps button { min-height: 44px; padding: 0 4px; font-size: 13px; color: var(--color-text-muted); }
+
+/* 一天一篇 */
+.cm-jr-entry { padding: 0 24px; margin-top: 40px; scroll-margin-top: 24px; }
+.cm-jr-dh { display: flex; align-items: baseline; gap: 10px; }
+.cm-jr-dh i { font: 400 22px/1 var(--font-serif); font-style: normal; letter-spacing: .02em; }
+.cm-jr-dh span { font-size: 12.5px; color: var(--color-text-muted); }
+.cm-jr .cm-jr-new { margin-left: 4px; font-size: 26px; transform: rotate(-3deg); display: inline-block; }
+.cm-jr-ph { position: relative; display: block; width: calc(100% - 18px); margin-top: 12px; aspect-ratio: 16 / 10; border-radius: 6px; background: var(--color-surface-sunk); display: grid; place-items: center; transition: transform .2s; }
+.cm-jr-ph:active { transform: scale(.98); }
+.cm-jr-still { position: absolute; right: -12px; bottom: -12px; width: 15%; aspect-ratio: 3 / 4; }
+.cm-jr-still .cm-jr-bag { width: 100%; height: 100%; transform: rotate(4deg); }
+.cm-jr-ph-ti { font: 400 22px/1.3 var(--font-serif); color: var(--color-text-muted); padding: 0 24px; text-align: center; }
+.cm-jr-ph-meta { position: absolute; left: 16px; bottom: 14px; font-size: 12.5px; color: var(--color-text-muted); }
+.cm-jr-nx { display: block; margin: 14px 0 -6px 4px; transform: rotate(-2deg); transform-origin: left; color: var(--color-ink-line); }
+.cm-jr-q { margin-top: 18px !important; font: 400 19px/1.55 var(--font-serif); }
+.cm-jr-n { margin-top: 2px !important; font: 400 15.5px/1.6 var(--font-serif); color: var(--color-text-muted); }
+.cm-jr-m { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--color-text-muted); }
+.cm-jr-entry.is-new .cm-jr-ph { animation: cm-jr-in .9s cubic-bezier(.2, .9, .25, 1.15) both; }
+@keyframes cm-jr-in { from { transform: translateY(-26px) rotate(-1.5deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cm-jr-entry.is-new .cm-jr-ph { animation: none; } }
+
+.cm-jr-empty { margin: 20px 24px 0; display: grid; gap: 12px; font-size: 14px; color: var(--color-text-muted); }
+.cm-jr-empty a { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; color: var(--color-text); text-decoration: underline; text-underline-offset: 4px; }
+.cm-jr-end { padding: 40px 24px 0; font-size: 12.5px; color: var(--color-text-muted); text-align: center; }
