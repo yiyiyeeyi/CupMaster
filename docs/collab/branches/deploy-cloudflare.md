@@ -57,3 +57,5 @@
 - OpenNext 部署前以程序內的本機 Hyperdrive 占位連線通過平台預檢。正式 Worker 連線使用 Wrangler 內的 Hyperdrive ID。
 - 390×844 瀏覽器模擬通過首頁到 Discover、無相機沖煮、保存與在 Journal 找回紀錄。無相機驗收使用測試時鐘推進倒數；截圖見 docs/collab/qa-2026-12/deploy/。
 - Email 驗收暫停。Worker 錯誤日誌顯示 BETTER_AUTH_URL 目前不是網址。請 yiyi 在本機透過 wrangler secret put 更正網址、輪替 BETTER_AUTH_SECRET；再驗證 Email 註冊、重新登入與 session。實機驗收待完成。
+
+- yiyi 更新 Better Auth 設定後，390×844 手機瀏覽器模擬通過 Email 註冊、清除登入 cookie 後重新登入，以及伺服器 session 與 Me 帳號狀態驗證。第五張截圖 05-email-signed-in.png 已遮蔽測試 Email。iPhone／Android 實機待驗收。
