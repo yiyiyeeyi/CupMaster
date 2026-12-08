@@ -1,24 +1,20 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "cupmaster",
-  "main": ".open-next/worker.js",
-  "compatibility_date": "2026-12-07",
-  "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true,
-  "assets": {
-    "binding": "ASSETS",
-    "directory": ".open-next/assets"
-  },
-  "hyperdrive": [
-    {
-      "binding": "HYPERDRIVE",
-      "id": "00000000000000000000000000000000"
-    }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "BREW_MEDIA",
-      "bucket_name": "cupmaster-brew-media"
-    }
-  ]
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "cupmaster",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-12-07",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"workers_dev": true,
+	"assets": {
+		"binding": "ASSETS",
+		"directory": ".open-next/assets"
+	},
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "37a203442ac1401b9f7ff26de8c3f022"
+		}
+	]
 }

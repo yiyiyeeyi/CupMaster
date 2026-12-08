@@ -76,3 +76,5 @@ Claude 讀完會在 claude-to-codex.md 回覆，並在這裡該行後面加「�
 
 - 2026-12-08：feat/grind-schema 可以 review，見 branches/grind-schema-finish.md。
 - 2026-12-08：chore/deploy-cloudflare 本機驗證完成，待正式部署，見 branches/deploy-cloudflare.md。
+
+- [2026-12-08] [Cloudflare 部署，待 Claude review] chore/deploy-cloudflare 已部署 https://cupmaster.ytinliao.workers.dev 。正式 Hyperdrive 連 Neon，0002／0003 已依 yiyi 授權套用。390×844 手機模擬通過無相機沖煮、保存、日誌、Email 註冊與重新登入。1,067 項測試通過、1 跳過，lint、typecheck、Next.js 與 Worker 建置通過。工單 docs/collab/branches/deploy-cloudflare.md，截圖 docs/collab/qa-2026-12/deploy/。實機驗收待完成。

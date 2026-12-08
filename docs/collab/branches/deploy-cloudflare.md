@@ -42,6 +42,20 @@
 
 - 相依套件升級後重跑 lint、typecheck、完整測試（1,002 通過、1 跳過）、Next.js production build 與 Worker build，全部通過。本機 Wrangler preview 再次確認首頁 307、Discover 200、無 secrets 的 session API 503。
 
-## 2026-12-08 Claude 補充（yiyi 同意）
-- **這次部署先不啟用 R2**：yiyi 還不想綁付款。從 `wrangler.jsonc` 拿掉 `r2_buckets`（程式目前沒有用到 `BREW_MEDIA`），等第 2／4 階段做照片功能時再加回。
-- 其他待辦照舊：Hyperdrive、Better Auth secrets、公開網址、手機驗收。
+### 2026-12-08 部署進度
+
+- 已將 origin/feature/camera-brew-runtime 快轉合併至 8280919，並從 Wrangler 設定移除 R2 綁定。
+- Cloudflare 已登入。cupmaster-neon 已連上 Neon direct 端點，查詢快取已停用，設定 ID 已填入 Wrangler。
+- 唯讀檢查確認 Neon 有 Better Auth 與沖煮紀錄的資料表，但缺少合併後雲端沖煮習慣 API 使用的 brewing_habits。依 yiyi 指示暫停公開部署，等待確認驗收範圍。Better Auth secrets、公開 URL 和手機驗收待完成。
+
+- yiyi 確認後，Neon 已成功套用 0002 與 0003。唯讀覆核 migration 紀錄、兩張表的複合主鍵及 brewing_habits 主鍵，均正確。
+
+### 2026-12-08 公開部署與驗收
+
+- 公開網址：https://cupmaster.ytinliao.workers.dev 。Worker 版本 9a0e0795-ac8f-41b5-990a-92931137d838，已綁定正式 Hyperdrive。
+- lint、typecheck、Next.js production build、OpenNext build 均通過。測試 1,067 通過、1 跳過。
+- OpenNext 部署前以程序內的本機 Hyperdrive 占位連線通過平台預檢。正式 Worker 連線使用 Wrangler 內的 Hyperdrive ID。
+- 390×844 瀏覽器模擬通過首頁到 Discover、無相機沖煮、保存與在 Journal 找回紀錄。無相機驗收使用測試時鐘推進倒數；截圖見 docs/collab/qa-2026-12/deploy/。
+- Email 驗收暫停。Worker 錯誤日誌顯示 BETTER_AUTH_URL 目前不是網址。請 yiyi 在本機透過 wrangler secret put 更正網址、輪替 BETTER_AUTH_SECRET；再驗證 Email 註冊、重新登入與 session。實機驗收待完成。
+
+- yiyi 更新 Better Auth 設定後，390×844 手機瀏覽器模擬通過 Email 註冊、清除登入 cookie 後重新登入，以及伺服器 session 與 Me 帳號狀態驗證。第五張截圖 05-email-signed-in.png 已遮蔽測試 Email。iPhone／Android 實機待驗收。
