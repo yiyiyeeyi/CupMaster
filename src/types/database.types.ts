@@ -216,6 +216,33 @@ export type Database = {
           },
         ]
       }
+      brewing_habits: {
+        Row: {
+          created_at: string
+          deleted_at: string | null
+          payload: Json
+          revision: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          deleted_at?: string | null
+          payload: Json
+          revision?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          deleted_at?: string | null
+          payload?: Json
+          revision?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       library_states: {
         Row: {
           created_at: string

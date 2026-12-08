@@ -30,10 +30,12 @@ export class MigrationReviewService {
     if(beans && !beans.ok)repositoryWarnings.push({code:"beans_unavailable",entityId:null,title:"Bean 庫",message:beans.message});
     const preparations=this.repositories.preparationRepository?.readForMigration();
     if(preparations && !preparations.ok)repositoryWarnings.push({code:"preparations_unavailable",entityId:null,title:"準備紀錄",message:preparations.message});
+    const habits=this.repositories.brewingHabitsRepository?.load();
+    if(habits && !habits.ok)repositoryWarnings.push({code:"brewing_habits_unavailable",entityId:null,title:"沖煮習慣",message:habits.message});
     const profile = profileRead.status === "found" ? profileRead.value : null;
     const prepRecords=preparations?.ok?[...preparations.value.entries.map(entry=>({id:entry.id,entry,deletedAt:null})),...preparations.value.deletedIds.map(id=>({id,entry:null,deletedAt:LEGACY_PREPARATION_TOMBSTONE_AT}))]:undefined;
     const libraryState=beans?.ok&&preparations?.ok?toLibraryStatePayload({legacyImportReviewed:beans.value.legacyImportReviewed,redirects:preparations.value.redirects,lineage:preparations.value.lineage,deletedIds:preparations.value.deletedIds}):undefined;
-    const graph = { ...(beans && !beans.ok && {beanCatalogUnavailable:true}), ...(beans?.ok && {beans:beans.value.beans}), ...(preparations && !preparations.ok && {preparationCatalogUnavailable:true}), ...(prepRecords&&{preparations:prepRecords}), ...(libraryState&&{libraryState}), profile, brews: brewRead.value, suggestedPlans: planRead.value };
+    const graph = { ...(beans && !beans.ok && {beanCatalogUnavailable:true}), ...(beans?.ok && {beans:beans.value.beans}), ...(preparations && !preparations.ok && {preparationCatalogUnavailable:true}), ...(prepRecords&&{preparations:prepRecords}), ...(libraryState&&{libraryState}), ...(habits && !habits.ok && {brewingHabitsUnavailable:true}), ...(habits?.ok && {brewingHabits:habits.value}), profile, brews: brewRead.value, suggestedPlans: planRead.value };
     return { graph, summary: { profile: profile ? 1 : 0, recipes, beans:beans?.ok?beans.value.beans.length:0, preparations:prepRecords?.length??0, brews: brewRead.value.length, suggestedPlans: planRead.value.length }, repositoryWarnings };
   }
 

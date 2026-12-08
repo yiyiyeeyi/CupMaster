@@ -23,4 +23,21 @@
 - 不合 main、不買網域、不開付費方案；需要付費才能做的步驟，停下來寫在本檔。
 - `next.config.ts` 的 `allowedDevOrigins` 不進 repo。
 
-## 結果（Codex 填）
+## 結果
+
+### 相容性與部署前置
+
+- yiyi 同意將 Next.js 升至 `16.5.1`，OpenNext 升至 `1.20.20`。該 OpenNext 版本接受 Next.js `>=16.4.5`。同步更新 `eslint-config-next` 至 `16.5.1`。App Router 和 Route Handlers 受支援。Node.js Middleware（`proxy.ts`）仍是實驗功能，CupMaster 沒有依賴它。[OpenNext 官方支援表](https://opennext.js.org/cloudflare)
+- 在部署 worktree 執行 `npx wrangler login`，由 yiyi 在瀏覽器同意授權。到 Cloudflare 的 Workers & Pages 確認預定使用的 `workers.dev` 子網域及方案。
+- 在 Cloudflare 的 Hyperdrive 建立 `cupmaster-neon`，使用既有 Neon 資料庫的 direct（非 pooled）連線，並關閉查詢快取，讓登入和寫入後查詢讀到即時資料。把配置 ID 填進 `wrangler.jsonc`，取代全零 ID。用現有資料表驗證登入與雲端 API。[Cloudflare Neon 串接](https://developers.cloudflare.com/workers/databases/third-party-integrations/neon/)
+- 在 R2 建立私有的 `cupmaster-brew-media` bucket。帳戶若還未啟用 R2，由 yiyi 檢查 R2 checkout 與超量計費條件，再決定是否啟用。[Cloudflare R2 開始使用](https://developers.cloudflare.com/r2/get-started/)
+- 透過 `npx wrangler secret put BETTER_AUTH_URL` 設定為 `https://cupmaster.<workers.dev 子網域>.workers.dev`。Email 登入另需 `npx wrangler secret put BETTER_AUTH_SECRET`。Google 登入另外設定 `GOOGLE_CLIENT_ID` 與 `GOOGLE_CLIENT_SECRET`，並在 Google Cloud OAuth client 的授權重新導向 URI 加入 `https://cupmaster.<workers.dev 子網域>.workers.dev/api/auth/callback/google`。
+- 本機使用 `npm run dev` 搭配 `DATABASE_URL`。Workers preview 使用 `npm run preview`，可從本機環境提供 `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` 與存放在 git 忽略的 `.dev.vars` 內的 Better Auth 變數。
+- Wrangler `whoami` 顯示尚未登入。實際網址、Neon 登入、手機沖煮與驗收截圖均待 Cloudflare 帳戶接通。
+
+- lint、typecheck、Next.js production build 與 OpenNext Worker build 通過。完整測試 1,002 通過、1 跳過（Neon 整合測試）。Windows 本機以 LF 避開 vision 測試的 CRLF 載入問題，該檔的 Git 內容沒有改。
+- Wrangler preview 已啟動本機 Worker，首頁回 307、Discover 回 200、未設定 Better Auth secrets 的 session API 回 503。以本機測試 binding 驗證啟動，正式 Neon 登入待部署驗收。
+- 公開部署待辦：Cloudflare 帳戶授權、Hyperdrive ID、R2 bucket、Better Auth secrets、確認公開網址與執行手機驗收。此次未套用 Neon migration。
+- 升級後 `npm audit --omit=dev` 為 0 critical、3 high、7 moderate。Next.js 已不在警示清單，OpenNext 的 high 警示已解除，仍有經打包工具的 moderate 警示。此次只更新核准的套件與配套 ESLint 設定。
+
+- 相依套件升級後重跑 lint、typecheck、完整測試（1,002 通過、1 跳過）、Next.js production build 與 Worker build，全部通過。本機 Wrangler preview 再次確認首頁 307、Discover 200、無 secrets 的 session API 503。

@@ -2,7 +2,8 @@ import type { BeanRecord } from "@/domain/beans";
 import type { Brew, SuggestedBrewPlan } from "@/domain";
 import { buildBrewReferencePatch, sameMigrationEntity, sameParityEntity, toMigrationBaseBrew } from "@/domain";
 import type { LibraryStatePayload, PreparationRecord } from "./mappers/library-mappers";
-import type { RemoteBrewRepository, RemoteParityRepository, RemoteSuggestedPlanRepository } from "./remote-repository-contracts";
+import type { BrewingHabits } from "@/domain/brewing-habits";
+import type { RemoteBrewingHabitsRepository, RemoteBrewRepository, RemoteParityRepository, RemoteSuggestedPlanRepository } from "./remote-repository-contracts";
 
 export interface CloudParityMigrationGraph {
   beans: readonly BeanRecord[];
@@ -10,6 +11,8 @@ export interface CloudParityMigrationGraph {
   brews: readonly Brew[];
   suggestedPlans: readonly SuggestedBrewPlan[];
   libraryState: LibraryStatePayload;
+  /** Optional; written only when the cloud has none, never overwriting cloud habits. */
+  brewingHabits?: BrewingHabits | null;
 }
 
 export type CloudParityMigrationResult =
@@ -47,9 +50,27 @@ export class CloudParityMigrationGateway {
     private readonly parity: RemoteParityRepository,
     private readonly brews: Pick<RemoteBrewRepository, "getForMigration" | "createDraft" | "updateIfRevision">,
     private readonly plans: Pick<RemoteSuggestedPlanRepository, "getForMigration" | "create" | "updateIfRevision">,
+    private readonly habits?: RemoteBrewingHabitsRepository,
   ) {}
 
   async writeGraph(graph: CloudParityMigrationGraph): Promise<CloudParityMigrationResult> {
+    const written = await this.writeLibraryGraph(graph);
+    if (!written.ok || !graph.brewingHabits) return written;
+    const habits = await this.writeBrewingHabits(graph.brewingHabits);
+    return habits.ok ? { ok: true, value: null, warnings: [...written.warnings, ...habits.warnings] } : habits;
+  }
+
+  /** Habits are preferences, not history: an existing cloud copy wins and the difference is reported. */
+  private async writeBrewingHabits(habits: BrewingHabits): Promise<CloudParityMigrationResult> {
+    if (!this.habits) return { ok: false, code: "invalid_data", message: "Cloud brewing habits repository is unavailable." };
+    const current = await this.habits.read();
+    if (!current.ok) return current;
+    if (current.value) return { ok: true, value: null, warnings: sameParityEntity(current.value.entity, habits) ? [] : ["brewing_habits_conflict:kept_cloud"] };
+    const written = await this.habits.write(habits);
+    return written.ok ? { ok: true, value: null, warnings: [] } : written;
+  }
+
+  private async writeLibraryGraph(graph: CloudParityMigrationGraph): Promise<CloudParityMigrationResult> {
     const existingBeans = await this.parity.listBeansForMigration();
     if (!existingBeans.ok) return existingBeans;
     for (const bean of graph.beans) {

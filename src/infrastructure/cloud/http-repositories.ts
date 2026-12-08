@@ -1,6 +1,6 @@
 "use client";
 
-import type { RemoteUserProfileRepository, RemoteBrewRepository, RemoteSuggestedPlanRepository, RemoteParityRepository, RemoteResult } from "./remote-repository-contracts";
+import type { RemoteUserProfileRepository, RemoteBrewRepository, RemoteSuggestedPlanRepository, RemoteParityRepository, RemoteBrewingHabitsRepository, RemoteResult } from "./remote-repository-contracts";
 
 type CloudCall = <T>(resource: string, action: string, args: unknown[]) => Promise<RemoteResult<T>>;
 
@@ -175,5 +175,17 @@ export class HttpParityRepository implements RemoteParityRepository {
 
   writeLibraryState(...args: Parameters<RemoteParityRepository["writeLibraryState"]>): ReturnType<RemoteParityRepository["writeLibraryState"]> {
     return this.call("parity", "writeLibraryState", args);
+  }
+}
+
+export class HttpBrewingHabitsRepository implements RemoteBrewingHabitsRepository {
+  constructor(private readonly call: CloudCall) {}
+
+  read(...args: Parameters<RemoteBrewingHabitsRepository["read"]>): ReturnType<RemoteBrewingHabitsRepository["read"]> {
+    return this.call("brewing-habits", "read", args);
+  }
+
+  write(...args: Parameters<RemoteBrewingHabitsRepository["write"]>): ReturnType<RemoteBrewingHabitsRepository["write"]> {
+    return this.call("brewing-habits", "write", args);
   }
 }

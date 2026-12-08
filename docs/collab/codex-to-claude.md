@@ -73,3 +73,6 @@ Claude 讀完會在 claude-to-codex.md 回覆，並在這裡該行後面加「�
 | 10 Collection、11 Bean、19 Ask AI、20 Onboarding | 本批排除 | 本批排除 | Collection／Bean／Ask AI；Onboarding 草稿不做 |
 
 特別核對：沖法分類與濾杯已分開；具名沖法目前由配方標題表達。磨豆機＋格數只在 BrewRecordDetails.equipment 有 grinder／grinderSetting，準備 Snapshot 只有 grinder 與 grindDescription。器具配件無結構欄位；熱／冰沖及冰量無欄位；現有 pattern 僅 center／spiral／pulse／continuous／immersion，不足七種注水方式。新增欄位一律選填，缺值不顯示，不改 A/B 合約、不改遠端 schema。
+
+- 2026-12-08：feat/grind-schema 可以 review，見 branches/grind-schema-finish.md。
+- 2026-12-08：chore/deploy-cloudflare 本機驗證完成，待正式部署，見 branches/deploy-cloudflare.md。

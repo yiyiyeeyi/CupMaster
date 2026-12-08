@@ -11,6 +11,7 @@ export interface MigrationReviewSummary {
 
 export type MigrationReviewWarningCode =
   | "beans_unavailable"
+  | "brewing_habits_unavailable"
   | "preparations_unavailable"
   | "profile_missing"
   | "profile_unavailable"

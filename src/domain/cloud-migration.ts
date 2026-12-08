@@ -3,6 +3,7 @@ import type { Brew } from "./types";
 import type { SuggestedBrewPlan } from "./suggested-plan";
 import type { BeanRecord } from "./beans";
 import type { PreparationSyncRecord } from "./brew-preparation";
+import { brewingHabitsSchema } from "./brewing-habits";
 
 export const cloudMigrationErrorCodeSchema = z.enum([
   "migration_unavailable", "unauthenticated", "local_data_invalid", "remote_write_failed",
@@ -36,14 +37,15 @@ export function transitionMigrationCheckpoint(checkpoint: CloudMigrationCheckpoi
   return cloudMigrationCheckpointSchema.parse(candidate);
 }
 
-export type MigrationGraphErrorCode = "unsupported_local_beans" | "unsupported_local_preparation" | "duplicate_brew_id" | "duplicate_plan_id" | "missing_source_brew" | "missing_source_analysis" | "missing_resulting_brew" | "missing_source_plan" | "mapping_mismatch" | "duplicate_resulting_brew" | "invalid_plan_state" | "result_metadata_mismatch" | "cycle_detected";
+export type MigrationGraphErrorCode = "unsupported_local_beans" | "unsupported_local_preparation" | "unsupported_local_brewing_habits" | "duplicate_brew_id" | "duplicate_plan_id" | "missing_source_brew" | "missing_source_analysis" | "missing_resulting_brew" | "missing_source_plan" | "mapping_mismatch" | "duplicate_resulting_brew" | "invalid_plan_state" | "result_metadata_mismatch" | "cycle_detected";
 export interface MigrationGraphError { code: MigrationGraphErrorCode; entityId: string; message: string; }
-export interface LocalCloudMigrationGraph { beans?:readonly BeanRecord[]; beanCatalogUnavailable?:boolean; preparations?:readonly PreparationSyncRecord[]; preparationCatalogUnavailable?:boolean; libraryState?:unknown; profile: unknown | null; brews: readonly Brew[]; suggestedPlans: readonly SuggestedBrewPlan[]; }
+export interface LocalCloudMigrationGraph { beans?:readonly BeanRecord[]; beanCatalogUnavailable?:boolean; preparations?:readonly PreparationSyncRecord[]; preparationCatalogUnavailable?:boolean; libraryState?:unknown; /** Optional Quick Prepare defaults; null or absent when never set. */ brewingHabits?:unknown; brewingHabitsUnavailable?:boolean; profile: unknown | null; brews: readonly Brew[]; suggestedPlans: readonly SuggestedBrewPlan[]; }
 
 export function validateLocalCloudMigrationGraph(input: LocalCloudMigrationGraph) {
   const errors: MigrationGraphError[] = [];
   if(input.beanCatalogUnavailable)errors.push({code:"unsupported_local_beans",entityId:"bean-catalog",message:"豆子庫無法讀取，保留本機並重試。"});
   if(input.preparationCatalogUnavailable)errors.push({code:"unsupported_local_preparation",entityId:"preparation-catalog",message:"準備紀錄無法讀取，保留本機並重試。"});
+  if(input.brewingHabitsUnavailable||(input.brewingHabits!=null&&!brewingHabitsSchema.safeParse(input.brewingHabits).success))errors.push({code:"unsupported_local_brewing_habits",entityId:"brewing-habits",message:"沖煮習慣無法讀取，保留本機並重試。"});
   const preparationIds=new Set<string>();for(const preparation of input.preparations??[]){if(preparationIds.has(preparation.id))errors.push({code:"unsupported_local_preparation",entityId:preparation.id,message:"準備紀錄 ID 重複，保留本機。"});preparationIds.add(preparation.id);}
   const brewCounts = new Map<string, number>(), planCounts = new Map<string, number>();
   for (const brew of input.brews) brewCounts.set(brew.id, (brewCounts.get(brew.id) ?? 0) + 1);

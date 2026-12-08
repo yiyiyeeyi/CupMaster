@@ -20,6 +20,18 @@ yiyi 原話重點：可以整理研磨刻度資料夾裡還沒存檔的東西，
 - 不套用 `db/migrations/0002`、`0003` 到 Neon（只寫檔）。
 - 不合回 `feature/camera-brew-runtime`、不碰 main。合回由 Claude review 後、yiyi 說好再做。
 
-## 沒做的（Codex 填）
+## 沒做的
 
-## 結果（Codex 填）
+- Claude 後續決定何時將 09 編輯紀錄改成直接讀寫結構化研磨、停止舊表單的自由文字寫入，以及何時接上 18 沖煮習慣設定頁。本輪沿用既有表單相容行為。
+- 既有 Quick Prepare 接線只套用目前已完成的預設邏輯。實際操作各種鎖定、切換配方與偏好組合，以及 390×844 截圖仍待 UI 驗收。
+- 豆袋照片程式與測試屬另一張工單。本輪保留原檔備份，待 Claude 決定何時由分支主人整合。工作區原有未追蹤工單也已一併備份，使用整合分支版本。
+
+## 結果
+
+可以 review。已 rebase 到整合分支 `fefca0a`，包含 Google 登入。以現有改動整理結構化研磨、本機舊資料相容、沖煮習慣、Quick Prepare 接線，以及雲端 mapper／搬移 preflight。
+
+- `cc22591` — 既有雲端表的複合主鍵 SQL。
+- `2776fb5` — 結構化研磨、沖煮習慣與測試。
+- lint、typecheck、production build 通過。完整測試 1,067 通過、1 跳過。
+- `scripts/vision/freeze-datasets.mjs` 原工作區差異只涉及換行，無 Git 內容差異。Vitest 在 Windows 的 CRLF 版本無法解析該檔，已備份，工作區使用 LF 後兩個測試通過，無 vision 檔案進提交。
+- `0002`、`0003` 保留 SQL 檔，等待 Claude 審查及 yiyi 決定。Neon 整合測試為跳過的 1 項。

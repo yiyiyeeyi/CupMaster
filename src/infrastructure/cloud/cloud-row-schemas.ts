@@ -5,6 +5,7 @@ import { suggestedPlanAdjustmentSchema } from "@/domain/suggested-plan";
 import { brewPlanSchema, brewRecipeSnapshotSchema, brewStageResultSchema } from "@/data/local-brew-schema";
 import {appliedBrewAdjustmentSchema} from "@/domain/brew-preparation";
 import type { Json } from "@/types/database.types";
+import { brewingHabitsSchema } from "@/domain/brewing-habits";
 
 const timestamp = z.iso.datetime({offset:true}).transform(value=>new Date(value).toISOString());
 const nullableTimestamp = timestamp.nullable();
@@ -52,6 +53,8 @@ export const libraryStatePayloadSchema=z.object({legacyImportReviewed:z.boolean(
 export const beanRowSchema=z.object({user_id:z.string().uuid(),id:z.string().min(1),payload:storedBeanSchema,...activeRow}).refine(row=>row.id===row.payload.id,"Bean payload ID mismatch.");
 export const preparationRowSchema=z.object({user_id:z.string().uuid(),id:z.string().min(1),payload:storedPreparationSchema.nullable(),...activeRow}).refine(row=>row.payload?row.payload.id===row.id:row.deleted_at!==null,"Invalid preparation payload.");
 export const libraryStateRowSchema=z.object({user_id:z.string().uuid(),payload:libraryStatePayloadSchema,...activeRow});
+/** One row per owner; the payload is the stored brewing-habits contract. */
+export const brewingHabitsRowSchema=z.object({user_id:z.string().uuid(),payload:brewingHabitsSchema,...activeRow});
 
 export const suggestedPlanRowSchema = z.object({
   id: z.string().min(1), user_id: z.string().uuid(), source_brew_id: z.string().min(1),

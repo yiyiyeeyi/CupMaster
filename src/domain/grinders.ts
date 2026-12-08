@@ -33,6 +33,40 @@ export const grindSettingSchema=storedGrindSettingSchema.superRefine((setting,co
     context.addIssue({code:"custom",message:"11 是 Ode 的最後一個刻度。"});
 });
 export type GrindSetting=z.infer<typeof storedGrindSettingSchema>;
+/**
+ * Converts a legacy free-text grinder + setting pair into a GrindSetting only when the grinder
+ * is a known registry model and the text is an exact, in-range setting for it. Anything else
+ * (custom grinders, prose such as "+1.5 圈", out-of-range values) returns undefined: never guess.
+ */
+export function parseLegacyGrindSetting(grinder?: string | null, setting?: string | null): GrindSetting | undefined {
+  const name = grinder?.trim(), raw = setting?.trim();
+  if (!name || !raw) return undefined;
+  const definition = grinders.find(g => g.id === name || g.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+  if (!definition) return undefined;
+  let text = raw;
+  if (definition.unit && text.toLocaleLowerCase().endsWith(definition.unit.toLocaleLowerCase())) text = text.slice(0, -definition.unit.length).trim();
+  let candidate: unknown;
+  if (definition.format === "single") {
+    if (!/^\d+$/.test(text)) return undefined;
+    candidate = { grinderId: definition.id, format: "single", value: Number(text) };
+  } else if (definition.format === "compound") {
+    if (!new RegExp(`^\\d+(?:\\.\\d+){${definition.parts.length - 1}}$`).test(text)) return undefined;
+    candidate = { grinderId: definition.id, format: "compound", parts: text.split(".").map(Number) };
+  } else {
+    if (!/^\d+(?:\.\d+)?$/.test(text)) return undefined;
+    candidate = { grinderId: definition.id, format: "number", value: Number(text) };
+  }
+  const parsed = grindSettingSchema.safeParse(candidate);
+  return parsed.success ? parsed.data : undefined;
+}
+/** Display name for a stored setting's grinder, including user-named custom grinders. */
+export function grindSettingGrinderName(setting: GrindSetting): string {
+  if (setting.grinderId.startsWith("custom:")) {
+    const encoded = setting.grinderId.slice("custom:".length);
+    try { return decodeURIComponent(encoded); } catch { return encoded; }
+  }
+  return grinderDefinition(setting.grinderId).name;
+}
 export function switchGrinderSetting(current:GrindSetting|undefined,grinderId:string):GrindSetting|undefined{
   if(!current)return undefined;
   const parsed=grindSettingSchema.safeParse({...current,grinderId});
