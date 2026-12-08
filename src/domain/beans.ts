@@ -41,3 +41,10 @@ export function beanBrews(bean:BeanRecord,allBeans:readonly BeanRecord[],brews:r
     return allBeans.filter(other=>!other.deletedAt && (beanIdentity(beanDisplayName(other),other.roaster)===key || other.legacyKeys?.includes(key))).length===1;
   }).sort((a,b)=>(b.completedAt??b.createdAt).localeCompare(a.completedAt??a.createdAt));
 }
+/** 烘焙後第幾天（本地日期）。沒有烘焙日或日期在未來就回 null，不猜。 */
+export function roastAgeDays(roastDate:string|undefined,today:Date):number|null{
+  if(!roastDate || !/^\d{4}-\d{2}-\d{2}$/.test(roastDate))return null;
+  const [y,m,d]=roastDate.split("-").map(Number),start=new Date(y,m-1,d),now=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+  const days=Math.round((now.getTime()-start.getTime())/86400000);
+  return Number.isFinite(days) && days>=0 ? days : null;
+}

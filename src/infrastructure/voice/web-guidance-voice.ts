@@ -199,3 +199,38 @@ export class WebVoiceStartAdapter implements VoiceStartPort {
     this.active = false;
   }
 }
+
+/** One-shot zh-TW dictation for short notes (「這杯想要」). Returns false when unsupported. */
+export class WebDictationAdapter {
+  readonly supported: boolean;
+  active = false;
+  private readonly recognition: SpeechRecognitionPort | null;
+
+  constructor(onText: (text: string) => void, onEnd: () => void, Constructor: SpeechRecognitionConstructor | undefined = recognitionConstructor()) {
+    this.supported = Constructor !== undefined;
+    this.recognition = Constructor === undefined ? null : new Constructor();
+    if (this.recognition !== null) {
+      this.recognition.lang = "zh-TW";
+      this.recognition.continuous = false;
+      this.recognition.interimResults = false;
+      this.recognition.onresult = (event) => {
+        const text = Array.from(event.results).filter((result) => result.isFinal).map((result) => result[0]?.transcript ?? "").join("").trim();
+        if (text) onText(text);
+      };
+      this.recognition.onend = () => { this.active = false; onEnd(); };
+      this.recognition.onerror = () => { this.active = false; onEnd(); };
+    }
+  }
+
+  start(): boolean {
+    if (this.recognition === null || this.active) return false;
+    try { this.recognition.start(); this.active = true; return true; } catch { this.active = false; return false; }
+  }
+
+  stop(): void { if (this.recognition !== null && this.active) this.recognition.stop(); }
+
+  dispose(): void {
+    if (this.recognition !== null) { this.recognition.onresult = null; this.recognition.onend = null; this.recognition.onerror = null; this.recognition.abort(); }
+    this.active = false;
+  }
+}

@@ -1,7 +1,9 @@
 "use client";
+/* 準備頁（原型 v46）：封面、豆子、沖法／濾杯、這杯想要、粉水比、水溫、研磨、更多設定。 */
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
 import { BeanPicker } from "./bean-picker";
 import { selectPreparationBean } from "@/application/bean-service";
-import { useState, type ReactNode } from "react";
 import type { BrewRecipeSnapshot, Recipe } from "@/domain";
 import type { PreparationSeed } from "@/application/quick-preparation";
 import { synchronizePreparation } from "@/domain/brew-preparation";
@@ -9,83 +11,211 @@ import { changePrepareAmount, isRatioChanged, restorePrepareAmounts } from "@/do
 import { applyPrepareAmounts } from "@/domain/prepare-amount-application";
 import { pourMethodSchema } from "@/domain/schemas";
 import { formatGrindSetting, grinders, grinderDefinition, switchGrinderSetting, type GrindSetting } from "@/domain/grinders";
+import { roastAgeDays } from "@/domain/beans";
+import { BREW_GOAL_CHIPS, BREW_GOAL_MAX, composeBrewGoal, parseBrewGoal, toggleBrewGoalChip } from "@/domain/brew-goal";
+import { WebDictationAdapter } from "@/infrastructure/voice";
 import { GrinderSettingPicker } from "./grinder-setting-picker";
 import { GrindRulerDial } from "./grind-ruler-dial";
 import { RatioCup } from "./ratio-cup";
 import { brewSheetCopy } from "./brew-sheet-copy";
 import { prepareCopy as copy } from "./prepare-copy";
-import { PrepareGearPicker } from "./prepare-gear-picker";
-import { PreparePicker, type PickerOption } from "./prepare-picker";
+import { PreparePicker } from "./prepare-picker";
+import { Chip } from "../../design/base-ui/components/Chip";
 import "./quick-prepare-v17.css";
+import "./prepare-v46.css";
 
-const numbers=(min:number,max:number,step=1):PickerOption[]=>Array.from({length:Math.floor((max-min)/step)+1},(_,index)=>{const value=String(Number((min+index*step).toFixed(2)));return{value,label:value};});
-const doses=numbers(1,100,.5),waters=numbers(10,2000,5),temperatures=numbers(60,100),iceValues=numbers(5,1000,5);
-const unique=(values:string[])=>[...new Set(values.filter(Boolean))].map(value=>({value,label:value}));
-const withCurrent=(options:PickerOption[],value:string)=>options.some(option=>option.value===value)||!value?options:[...options,{value,label:value}].sort((a,b)=>Number(a.value)-Number(b.value));
-const noop=()=>{};
-function Pin({label,checked,onChange}:{label:string;checked:boolean;onChange():void}){
-  return <button className="prepare-pin" role="checkbox" aria-label={label} aria-checked={checked} type="button" onClick={onChange}><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>;
+const unique = (values: string[]) => [...new Set(values.filter(Boolean))].map(value => ({ value, label: value }));
+const noop = () => {};
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const ratioText = (dose: number, water: number) => `1:${Number((water / dose).toFixed(1))}`;
+const PRESET_ACCESSORIES = ["Lilydrip", "濾杯蓋"];
+
+function Chevron() { return <svg className="cm-prep-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 4.6 6 8l3.4-3.4" /></svg>; }
+
+/** − 數字 ＋：按一下改一格，按住會連續改，數字本身可以左右滑。 */
+function Step({ label, unit, value, onStep, big }: { label: string; unit: string; value: ReactNode; onStep(direction: -1 | 1): void; big?: boolean }) {
+  const latest = useRef(onStep), hold = useRef<{ timer: ReturnType<typeof setTimeout> | null; repeat: ReturnType<typeof setInterval> | null; held: boolean }>({ timer: null, repeat: null, held: false });
+  const scrub = useRef<{ x: number; id: number } | null>(null);
+  useEffect(() => { latest.current = onStep; });
+  useEffect(() => () => stop(), []);
+  function stop() { const h = hold.current; if (h.timer) clearTimeout(h.timer); if (h.repeat) clearInterval(h.repeat); h.timer = null; h.repeat = null; }
+  function press(direction: -1 | 1) {
+    stop(); hold.current.held = false;
+    hold.current.timer = setTimeout(() => { hold.current.held = true; hold.current.repeat = setInterval(() => latest.current(direction), 90); }, 420);
+  }
+  const button = (direction: -1 | 1) => <button type="button" className="cm-prep-sb" aria-label={`${label}${direction < 0 ? "減少" : "增加"}`}
+    onPointerDown={() => press(direction)} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+    onClick={() => { if (hold.current.held) { hold.current.held = false; return; } onStep(direction); }}>
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d={direction < 0 ? "M2 6h8" : "M2 6h8M6 2v8"} /></svg>
+  </button>;
+  return <span className="cm-prep-stp">
+    {button(-1)}
+    <span className={big ? "cm-prep-val cm-prep-val-big" : "cm-prep-val"} aria-live="polite"
+      onPointerDown={event => { scrub.current = { x: event.clientX, id: event.pointerId }; event.currentTarget.setPointerCapture(event.pointerId); event.currentTarget.dataset.scrub = ""; }}
+      onPointerMove={event => { const s = scrub.current; if (!s || s.id !== event.pointerId) return; const dx = event.clientX - s.x; if (Math.abs(dx) >= 14) { s.x = event.clientX; onStep(dx > 0 ? 1 : -1); } }}
+      onPointerUp={event => { scrub.current = null; delete event.currentTarget.dataset.scrub; }}
+      onPointerCancel={event => { scrub.current = null; delete event.currentTarget.dataset.scrub; }}>
+      {value}<small>{unit}</small>
+    </span>
+    {button(1)}
+  </span>;
 }
-function Stepper({label,onStep,children}:{label:string;onStep(delta:-1|1):void;children:ReactNode}){
-  return <span className="prepare-stepper"><button type="button" aria-label={`${label}減少`} onClick={()=>onStep(-1)}>−</button>{children}<button type="button" aria-label={`${label}增加`} onClick={()=>onStep(1)}>＋</button></span>;
-}
-export function PreparationControls({seed,onChange,recipes,onRecipe}:{seed:PreparationSeed;onChange(seed:PreparationSeed):void;recipes:Recipe[];onRecipe(recipe:Recipe):void}){
-  const [doseFixed,setDoseFixed]=useState(false),[waterFixed,setWaterFixed]=useState(false),[grinderFixed,setGrinderFixed]=useState(false),[settingFixed,setSettingFixed]=useState(false);
-  const [settingNotice,setSettingNotice]=useState<string|null>(null),[preview,setPreview]=useState<GrindSetting|null>(null);
-  const [more,setMore]=useState(false),[customGrinders,setCustomGrinders]=useState<string[]>([]),[customDrippers,setCustomDrippers]=useState<string[]>([]),[customAccessories,setCustomAccessories]=useState<string[]>([]);
-  const s=seed.snapshot, gear=s.equipment;
-  function patch(change:(snapshot:BrewRecipeSnapshot)=>void){const next=structuredClone(seed);change(next.snapshot);onChange({...next,...synchronizePreparation(next)});}
-  const amounts={dose:s.doseGrams.value,water:s.totalWaterGrams.value,doseFixed,waterFixed};
-  const defaults={dose:s.doseGrams.recipeDefault,water:s.totalWaterGrams.recipeDefault};
-  const changed=isRatioChanged(amounts,defaults);
-  const ratio=(dose:number,water:number)=>`1:${Number((water/dose).toFixed(2))}`;
-  function amount(field:"dose"|"water",value:string){onChange(applyPrepareAmounts(seed,changePrepareAmount(amounts,field,Number(value))));}
-  function equipment(snapshot:BrewRecipeSnapshot){return snapshot.equipment ??= {dripper:snapshot.dripper.value};}
-  const definition=grinderDefinition(gear?.grinderId ?? gear?.grinder ?? "custom:unspecified",gear?.grinder ?? "自訂磨豆機");
-  function grinder(value:string){const selected=grinderDefinition(value);patch(snapshot=>{
-    const g=equipment(snapshot);g.grinder=selected.name;g.grinderId=selected.id;
-    const candidate=switchGrinderSetting(snapshot.grind,selected.id);
-    if(definition.format!==selected.format || (snapshot.grind!==undefined && candidate===undefined)){delete snapshot.grind;delete g.grinderSetting;if(snapshot.grindDescription)snapshot.grindDescription.value="";setSettingNotice("刻度格式不同，請重新設定");}
-    else if(candidate)snapshot.grind=candidate;
-  });}
-  const grinderOptions=unique([...grinders.map(g=>g.name),gear?.grinder ?? "",...customGrinders]);
-  function cycleGrinder(direction:-1|1){const names=grinderOptions.map(option=>option.value);if(!names.length)return;const index=names.indexOf(gear?.grinder ?? "");grinder(names[(index+direction+names.length)%names.length]);}
-  function setGrind(value:GrindSetting|undefined){patch(snapshot=>{snapshot.grind=value;if(!value){delete equipment(snapshot).grinderSetting;if(snapshot.grindDescription)snapshot.grindDescription.value="";}setSettingNotice(null);});}
-  const shownGrind=preview ?? s.grind;
-  const recipeGrind=s.grindDescription?.recipeDefault;
-  const grindStatus=settingNotice ?? (!s.grind && definition.format!=="number" ? copy.slideToSet : recipeGrind && s.grindDescription?.value!==recipeGrind ? `${copy.recipeGrind}${recipeGrind}` : recipeGrind ? copy.recipeOriginal : "\u00a0");
-  const dripperOptions=unique([s.dripper.value,...recipes.map(recipe=>recipe.currentVersion.dripper),...customDrippers]);
-  const accessoryOptions=unique([...(gear?.accessories ?? []),...customAccessories]);
-  function accessory(value:string){patch(snapshot=>{const g=equipment(snapshot),previous=g.accessories ?? [];g.accessories=previous.includes(value)?previous.filter(item=>item!==value):[...previous,value];});}
+
+export function PreparationControls({ seed, onChange, recipes, onRecipe }: { seed: PreparationSeed; onChange(seed: PreparationSeed): void; recipes: Recipe[]; onRecipe(recipe: Recipe): void }) {
+  const [locked, setLocked] = useState(true);
+  const [settingNotice, setSettingNotice] = useState<string | null>(null), [preview, setPreview] = useState<GrindSetting | null>(null);
+  const [more, setMore] = useState(false), [customGrinders, setCustomGrinders] = useState<string[]>([]), [customDrippers, setCustomDrippers] = useState<string[]>([]), [customAccessories, setCustomAccessories] = useState<string[]>([]);
+  const [goalText, setGoalText] = useState(() => parseBrewGoal(seed.snapshot.userGoal).text);
+  const [listening, setListening] = useState(false), [voiceNote, setVoiceNote] = useState<string | null>(null);
+  const dictation = useRef<WebDictationAdapter | null>(null), onDictated = useRef<(text: string) => void>(noop);
+  useEffect(() => () => dictation.current?.dispose(), []);
+  const s = seed.snapshot, gear = s.equipment;
+  function patch(change: (snapshot: BrewRecipeSnapshot) => void) { const next = structuredClone(seed); change(next.snapshot); onChange({ ...next, ...synchronizePreparation(next) }); }
+  function equipment(snapshot: BrewRecipeSnapshot) { return snapshot.equipment ??= { dripper: snapshot.dripper.value }; }
+
+  /* 這杯想要 */
+  const goal = parseBrewGoal(s.userGoal);
+  const setGoal = (chips: string[], text: string) => patch(snapshot => { const value = composeBrewGoal({ chips, text }); if (value) snapshot.userGoal = value; else delete snapshot.userGoal; });
+  useEffect(() => { onDictated.current = text => { const next = [goalText.trim(), text].filter(Boolean).join("，").slice(0, BREW_GOAL_MAX); setGoalText(next); setGoal(goal.chips, next); }; });
+  function listen() {
+    if (listening) { dictation.current?.stop(); return; }
+    dictation.current ??= new WebDictationAdapter(text => onDictated.current(text), () => setListening(false));
+    if (!dictation.current.supported) { setVoiceNote("這個瀏覽器不能用說的，請直接打字。"); return; }
+    setVoiceNote(null); setListening(dictation.current.start());
+  }
+
+  /* 粉水比：鎖住時改一個、另一個跟著變；沒鎖時只改動到的那個。 */
+  const amounts = { dose: s.doseGrams.value, water: s.totalWaterGrams.value, doseFixed: !locked, waterFixed: !locked };
+  const defaults = { dose: s.doseGrams.recipeDefault, water: s.totalWaterGrams.recipeDefault };
+  const changed = isRatioChanged(amounts, defaults);
+  function amount(field: "dose" | "water", value: number) { onChange(applyPrepareAmounts(seed, changePrepareAmount(amounts, field, value))); }
+
+  /* 研磨 */
+  const definition = grinderDefinition(gear?.grinderId ?? gear?.grinder ?? "custom:unspecified", gear?.grinder ?? "自訂磨豆機");
+  function grinder(value: string) {
+    const selected = grinderDefinition(value); patch(snapshot => {
+      const g = equipment(snapshot); g.grinder = selected.name; g.grinderId = selected.id;
+      const candidate = switchGrinderSetting(snapshot.grind, selected.id);
+      if (definition.format !== selected.format || (snapshot.grind !== undefined && candidate === undefined)) { delete snapshot.grind; delete g.grinderSetting; if (snapshot.grindDescription) snapshot.grindDescription.value = ""; setSettingNotice("刻度格式不同，請重新設定"); }
+      else if (candidate) snapshot.grind = candidate;
+    });
+  }
+  const grinderOptions = unique([...grinders.map(g => g.name), gear?.grinder ?? "", ...customGrinders]);
+  function cycleGrinder(direction: -1 | 1) { const names = grinderOptions.map(option => option.value); if (!names.length) return; const index = names.indexOf(gear?.grinder ?? ""); grinder(names[(index + direction + names.length) % names.length]); }
+  function setGrind(value: GrindSetting | undefined) { patch(snapshot => { snapshot.grind = value; if (!value) { delete equipment(snapshot).grinderSetting; if (snapshot.grindDescription) snapshot.grindDescription.value = ""; } setSettingNotice(null); }); }
+  const shownGrind = preview ?? s.grind;
+  const recipeGrind = s.grindDescription?.recipeDefault;
+  const grindStatus = settingNotice ?? (!s.grind && definition.format !== "number" ? copy.slideToSet : recipeGrind && s.grindDescription?.value !== recipeGrind ? `${copy.recipeGrind}${recipeGrind}` : recipeGrind ? copy.recipeOriginal : " ");
+
+  /* 器材 */
+  const dripperOptions = unique([s.dripper.value, ...recipes.map(recipe => recipe.currentVersion.dripper), ...customDrippers]);
+  const setDripper = (value: string) => patch(snapshot => { snapshot.dripper.value = value; snapshot.dripper.source = value === snapshot.dripper.recipeDefault ? "recipe_default" : "user_override"; equipment(snapshot).dripper = value; });
+  const accessories = gear?.accessories ?? [];
+  const accessoryOptions = [...new Set([...PRESET_ACCESSORIES, ...accessories, ...customAccessories])];
+  function accessory(value: string) { patch(snapshot => { const g = equipment(snapshot), previous = g.accessories ?? []; g.accessories = previous.includes(value) ? previous.filter(item => item !== value) : [...previous, value]; }); }
+
+  /* 豆子 */
+  const bean = s.bean, roastDays = roastAgeDays(bean?.roastDate, new Date());
+  const meta = [bean?.roaster, bean?.roastLevel, bean?.process].filter(Boolean).join(" · ");
+  const clearBean = () => { const next = structuredClone(seed); delete next.beanId; delete next.snapshot.bean; onChange({ ...next, ...synchronizePreparation(next) }); };
+  const pickBean = (trigger: ReactNode) => <BeanPicker name={bean?.name} beanId={seed.beanId} onSelect={selected => onChange(selectPreparationBean(seed, selected))} onClear={clearBean}>{trigger}</BeanPicker>;
+
+  const totalWater = s.totalWaterGrams.value, expected = s.expectedTimeSeconds.value;
+  const iced = (s.brewTemperatureMode ?? "hot") === "iced";
+
   return <>
-    <div className="prepare-identities"><BeanPicker name={s.bean?.name} beanId={seed.beanId} onSelect={bean=>onChange(selectPreparationBean(seed,bean))} onClear={()=>{const next=structuredClone(seed);delete next.beanId;delete next.snapshot.bean;onChange({...next,...synchronizePreparation(next)});}}/>
-      <div><span>{copy.recipe}</span><PreparePicker label={copy.recipe} value={seed.plan.sourceRecipeId} options={recipes.map(recipe=>({value:recipe.id,label:recipe.currentVersion.title}))} onChange={value=>{const selected=recipes.find(recipe=>recipe.id===value);if(selected)onRecipe(selected);}} onClose={noop}><span>{s.title}</span></PreparePicker></div>
+    <div className="cm-prep-hero" aria-hidden="true"><Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" /></div>
+    <div className="cm-prep-bean">
+      {bean
+        ? pickBean(<span className="cm-prep-bag"><svg viewBox="0 0 100 136" aria-hidden="true"><path d="M6 14 L10 6 L50 4 L90 6 L94 14 L96 128 L88 131 L72 129 L56 132 L40 129 L24 132 L8 130 L4 128 Z" className="bag" /><path d="M10 6 L50 4 L90 6 L94 14 L6 14 Z" className="lip" /><path d="M7 22 C35 21 65 23 93 22" className="fold" /><path d="M16 52 L84 50 L86 92 L14 94 Z" className="label" /><circle cx="50" cy="111" r="4.5" className="valve" /></svg><span className="cm-prep-bag-name">{bean.name}</span></span>)
+        : pickBean(<span className="cm-prep-pickbean"><b aria-hidden="true">＋</b>選今天的豆子</span>)}
     </div>
-    <section className="prepare-group"><header><h2>{copy.ratio}</h2><div className={changed?"prepare-ratio-changed":""}>{changed && <><s>{ratio(defaults.dose,defaults.water)}</s> → </>}{ratio(amounts.dose,amounts.water)} {changed?copy.changed:copy.auto}{changed && <button type="button" onClick={()=>onChange(applyPrepareAmounts(seed,restorePrepareAmounts(amounts,defaults)))}>{copy.restore}</button>}</div></header>
-      <div className="prepare-ratio-body"><RatioCup dose={s.doseGrams.value} water={s.totalWaterGrams.value}/><div>
-      <div className="prepare-value-row"><span>{copy.water}</span><Stepper label={copy.water} onStep={d=>amount("water",String(Math.max(10,s.totalWaterGrams.value+d*10)))}><PreparePicker label={copy.water} value={String(s.totalWaterGrams.value)} options={withCurrent(waters,String(s.totalWaterGrams.value))} onChange={value=>amount("water",value)} onClose={noop}><strong className={s.totalWaterGrams.value!==defaults.water?"modified":""}>{s.totalWaterGrams.value}<small>g</small></strong></PreparePicker></Stepper><Pin label={copy.fixedWater} checked={waterFixed} onChange={()=>setWaterFixed(!waterFixed)}/></div>
-      <div className="prepare-value-row"><span>{copy.dose}</span><Stepper label={copy.dose} onStep={d=>amount("dose",String(Math.max(.5,s.doseGrams.value+d)))}><PreparePicker label={copy.dose} value={String(s.doseGrams.value)} options={withCurrent(doses,String(s.doseGrams.value))} onChange={value=>amount("dose",value)} onClose={noop}><strong className={s.doseGrams.value!==defaults.dose?"modified":""}>{s.doseGrams.value}<small>g</small></strong></PreparePicker></Stepper><Pin label={copy.fixedDose} checked={doseFixed} onChange={()=>setDoseFixed(!doseFixed)}/></div>
-      </div></div>
-    </section>
-    <section className="prepare-group prepare-single"><h2>{copy.temperature}</h2><PreparePicker label={copy.temperature} value={String(s.temperatureCelsius.value)} options={temperatures} onClose={noop} onChange={value=>patch(snapshot=>{snapshot.temperatureCelsius.value=Number(value);snapshot.temperatureCelsius.source="user_override";})}><strong>{s.temperatureCelsius.value}<small>°C</small></strong></PreparePicker></section>
-    <section className="prepare-group prepare-grind"><header><h2>{copy.grind}</h2></header>
-      <div className="prepare-value-row"><span>{copy.grinder}</span><span className="prepare-grinder-switch">
-        <button type="button" className="prepare-grinder-arrow" aria-label="上一台磨豆機" onClick={()=>cycleGrinder(-1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <PreparePicker label={copy.grinder} value={gear?.grinder ?? ""} options={grinderOptions} searchable addLabel={copy.addGrinder} onAdd={value=>{setCustomGrinders(previous=>[...previous,value]);grinder(value);}} onChange={grinder} onClose={noop}><span className="prepare-grinder-name">{gear?.grinder || copy.choose}</span></PreparePicker>
-        <button type="button" className="prepare-grinder-arrow" aria-label="下一台磨豆機" onClick={()=>cycleGrinder(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      </span><Pin label={copy.fixedGrinder} checked={grinderFixed} onChange={()=>setGrinderFixed(!grinderFixed)}/></div>
-      <div className="prepare-value-row prepare-setting-row"><span className="prepare-grind-status" role="status">{grindStatus}</span>{definition.format==="number"
-        ?<GrinderSettingPicker key={definition.id} definition={definition} value={s.grind} legacy={gear?.grinderSetting} onChange={setGrind}/>
-        :<strong className="prepare-grind-value">{shownGrind?formatGrindSetting(shownGrind,false):"—"}<small>{definition.unit}</small></strong>}<Pin label={copy.fixedSetting} checked={settingFixed} onChange={()=>setSettingFixed(!settingFixed)}/></div>
-      {definition.format!=="number" && <GrindRulerDial key={definition.id} definition={definition} value={s.grind} onPreview={setPreview} onChange={value=>{setPreview(null);setGrind(value);}}/>}
-    </section>
-    <section className="prepare-group prepare-single"><h2>{copy.gear}</h2><PrepareGearPicker dripper={s.dripper.value} accessories={gear?.accessories ?? []} drippers={dripperOptions} accessoryOptions={accessoryOptions} onDripper={value=>patch(snapshot=>{snapshot.dripper.value=value;snapshot.dripper.source=value===snapshot.dripper.recipeDefault?"recipe_default":"user_override";equipment(snapshot).dripper=value;})} onAccessory={accessory} onAddDripper={value=>{setCustomDrippers(previous=>[...previous,value]);patch(snapshot=>{snapshot.dripper.value=value;snapshot.dripper.source="user_override";equipment(snapshot).dripper=value;});}} onAddAccessory={value=>{setCustomAccessories(previous=>[...previous,value]);accessory(value);}} /></section>
-    <button className="prepare-more" type="button" aria-expanded={more} onClick={()=>setMore(!more)}>{more?copy.less:copy.more} {more?"▴":"▾"}</button>
-    {more && <section className="prepare-more-fields"><div className="prepare-temperature-mode" role="group" aria-label="冷熱">{(["hot","iced"] as const).map(mode=><button key={mode} type="button" aria-pressed={(s.brewTemperatureMode ?? "hot")===mode} onClick={()=>patch(snapshot=>{snapshot.brewTemperatureMode=mode;if(mode==="hot")delete snapshot.iceGrams;else snapshot.iceGrams ??= 100;})}>{mode==="hot"?copy.hot:copy.iced}</button>)}</div>
-      {s.brewTemperatureMode==="iced" && <div className="prepare-group prepare-single"><h2>{copy.ice}</h2><PreparePicker label={copy.ice} value={String(s.iceGrams ?? 100)} options={iceValues} onClose={noop} onChange={value=>patch(snapshot=>{snapshot.iceGrams=Number(value);})}><strong>{s.iceGrams}<small>g</small></strong></PreparePicker></div>}
-      <h2>{copy.pour}</h2>{s.steps.map(step=><div className="prepare-pour-row" key={step.id}><span>{step.title}</span><PreparePicker label={`${step.title} · ${copy.pour}`} value={step.pourMethod ?? ""} options={[{value:"",label:copy.chooseMethod},...Object.entries(brewSheetCopy.pourMethods).map(([value,label])=>({value,label}))]} onClose={noop} onChange={value=>patch(snapshot=>{const current=snapshot.steps.find(item=>item.id===step.id);if(!current)return;if(value==="")delete current.pourMethod;else {const match=pourMethodSchema.safeParse(value);if(match.success)current.pourMethod=match.data;}})}/><small>{step.targetWaterGrams}g</small></div>)}
-      <label className="prepare-text-setting">{copy.equipmentNotes}<textarea maxLength={300} value={gear?.notes ?? ""} onChange={event=>patch(snapshot=>{equipment(snapshot).notes=event.target.value;})}/></label>
-    </section>}
-    <label className="prepare-text-setting">{copy.goal}<textarea maxLength={120} value={s.userGoal ?? ""} onChange={event=>patch(snapshot=>{snapshot.userGoal=event.target.value;})}/></label>
+    {roastDays !== null && <span className="cm-prep-hnote" aria-hidden="true">烘焙後 {roastDays} 天</span>}
+
+    <div className="cm-prep-pad">
+      <p className="cm-prep-kick">今天沖</p>
+      {(() => {
+        const recipePicker = <PreparePicker label="換沖法" value={seed.plan.sourceRecipeId} options={recipes.map(recipe => ({ value: recipe.id, label: recipe.currentVersion.title }))} onChange={value => { const selected = recipes.find(recipe => recipe.id === value); if (selected) onRecipe(selected); }} onClose={noop}><span>{s.title}</span><Chevron /></PreparePicker>;
+        const dripperPicker = <PreparePicker label="換濾杯" value={s.dripper.value} options={dripperOptions} searchable addLabel={copy.addDripper} onAdd={value => { setCustomDrippers(previous => [...previous, value]); setDripper(value); }} onChange={setDripper} onClose={noop}><span>{s.dripper.value}</span><Chevron /></PreparePicker>;
+        // 有豆子：豆名當標題，沖法和濾杯在下一行；沒豆子：沖法當標題。
+        return bean
+          ? <><h1 className="cm-prep-title">{bean.name}</h1><div className="cm-prep-mline">{recipePicker}<span className="cm-prep-sep" aria-hidden="true">·</span>{dripperPicker}</div></>
+          : <><h1 className="cm-prep-sr">{s.title}</h1><div className="cm-prep-title">{recipePicker}</div><div className="cm-prep-mline">{dripperPicker}</div></>;
+      })()}
+      {meta && <p className="cm-prep-meta">{meta}</p>}
+
+      <section className="cm-prep-want" aria-label="這杯想要">
+        <div className="cm-prep-gh"><h2>這杯想要</h2><span className="r">記在這杯，沖完回頭對照</span></div>
+        <div className="cm-prep-tags">{BREW_GOAL_CHIPS.map(chip => <Chip key={chip} className="cm-prep-chip" pressed={goal.chips.includes(chip)} onPressedChange={() => { const next = toggleBrewGoalChip({ chips: goal.chips, text: goalText }, chip); setGoal(next.chips, goalText); }}>{chip}</Chip>)}</div>
+        <label className={listening ? "cm-prep-say listen" : "cm-prep-say"}>
+          <input value={goalText} maxLength={BREW_GOAL_MAX} enterKeyHint="done" aria-label="這杯想要，用一句話說" placeholder={listening ? "在聽…" : "打字或按麥克風說，例如：想喝冰的"}
+            onChange={event => { setGoalText(event.target.value); setGoal(goal.chips, event.target.value); }}
+            onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); } }} />
+          <button type="button" className="cm-prep-mic" aria-label={listening ? "停止聆聽" : "用說的"} aria-pressed={listening} onClick={listen}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.6" y="1.8" width="4.8" height="8" rx="2.4" /><path d="M3.4 7.6a4.6 4.6 0 0 0 9.2 0M8 12.2v2" /></svg>
+          </button>
+        </label>
+        {voiceNote && <p className="cm-prep-hint" role="status">{voiceNote}</p>}
+      </section>
+
+      <section className="cm-prep-grp" aria-label={copy.ratio}>
+        <div className="cm-prep-gh"><h2><svg className="cm-prep-gi" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14l-5.4 9h-3.2z" /><path d="M7.4 17h5.2" /></svg>{copy.ratio}</h2>
+          <span className="r">{changed && <><s>{ratioText(defaults.dose, defaults.water)}</s><button type="button" className="cm-prep-restore" onClick={() => onChange(applyPrepareAmounts(seed, restorePrepareAmounts(amounts, defaults)))}>{copy.restore}</button></>}<em>{ratioText(amounts.dose, amounts.water)}</em>
+            <button type="button" className="cm-prep-lock" role="switch" aria-checked={locked} aria-label="鎖定粉水比" onClick={() => setLocked(!locked)}><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.2" y="9" width="11.6" height="8.4" rx="2" /><path className="sk" d="M7 9V6.6a3 3 0 0 1 6 0V9" /></svg></button></span></div>
+        <div className="cm-prep-ratio">
+          <RatioCup dose={s.doseGrams.value} water={totalWater} />
+          <div>
+            <div className="cm-prep-row"><span className="lab">{copy.water}</span><Step label={copy.water} unit="g" value={totalWater} onStep={d => amount("water", clamp(totalWater + d * 10, 10, 2000))} /></div>
+            <div className="cm-prep-row"><span className="lab">{copy.dose}</span><Step label={copy.dose} unit="g" value={s.doseGrams.value} onStep={d => amount("dose", clamp(Math.round(s.doseGrams.value + d), 1, 100))} /></div>
+          </div>
+        </div>
+        <p className="cm-prep-hint cm-prep-lockhint">{locked ? "比例鎖住：改一個，另一個跟著變" : "比例沒鎖：只改你動的那一個"}</p>
+      </section>
+
+      <section className="cm-prep-grp" aria-label={copy.temperature}>
+        <div className="cm-prep-row"><h2 className="cm-prep-h"><svg className="cm-prep-gi" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.6v9.2" /><circle cx="10" cy="14.4" r="2.8" /><path d="M13 5h2M13 8h2" /></svg>{copy.temperature}</h2>
+          <Step label={copy.temperature} unit="°C" value={s.temperatureCelsius.value} onStep={d => patch(snapshot => { snapshot.temperatureCelsius.value = clamp(snapshot.temperatureCelsius.value + d, 60, 100); snapshot.temperatureCelsius.source = "user_override"; })} /></div>
+      </section>
+
+      <section className="cm-prep-grp" aria-label={copy.grind}>
+        <div className="cm-prep-gh"><h2><svg className="cm-prep-gi" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8h10l-1.2 9H6.2z" /><path d="M7 8V5.4h6V8M10 5.4V2.6h4" /></svg>{copy.grind}</h2>{(s.grindDescription?.value || recipeGrind) && <span className="r">{s.grindDescription?.value || recipeGrind}</span>}</div>
+        <div className="cm-prep-row"><span className="lab">{copy.grinder}</span><span className="cm-prep-gsw">
+          <button type="button" className="cm-prep-arw" aria-label="上一台磨豆機" onClick={() => cycleGrinder(-1)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.4 5.4 8l4.6 4.6" /></svg></button>
+          <PreparePicker label={copy.grinder} value={gear?.grinder ?? ""} options={grinderOptions} searchable addLabel={copy.addGrinder} onAdd={value => { setCustomGrinders(previous => [...previous, value]); grinder(value); }} onChange={grinder} onClose={noop}><span className="cm-prep-gname">{gear?.grinder || copy.choose}</span></PreparePicker>
+          <button type="button" className="cm-prep-arw" aria-label="下一台磨豆機" onClick={() => cycleGrinder(1)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.4 10.6 8 6 12.6" /></svg></button>
+        </span></div>
+        <div className="cm-prep-row"><span className="cm-prep-status" role="status">{grindStatus}</span>{definition.format === "number"
+          ? <GrinderSettingPicker key={definition.id} definition={definition} value={s.grind} legacy={gear?.grinderSetting} onChange={setGrind} />
+          : <strong className="cm-prep-gv">{shownGrind ? formatGrindSetting(shownGrind, false) : "—"}<small>{definition.unit}</small></strong>}</div>
+        {definition.format !== "number" && <div className="cm-prep-dial"><GrindRulerDial key={definition.id} definition={definition} value={s.grind} onPreview={setPreview} onChange={value => { setPreview(null); setGrind(value); }} /></div>}
+      </section>
+
+      <div className={more ? "cm-prep-more open" : "cm-prep-more"}>
+        <button type="button" className="cm-prep-more-btn" aria-expanded={more} onClick={() => setMore(!more)}><b>{copy.more}</b><span>冷熱 · 配件 · 每段注水</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 6 8 10.6 12.6 6" /></svg></button>
+        <div className="cm-prep-mbody"><div>
+          <div className="cm-prep-mi"><div className="h">冷熱</div>
+            <div className="cm-prep-seg" role="group" aria-label="冷熱">{(["hot", "iced"] as const).map(mode => <button key={mode} type="button" aria-pressed={(s.brewTemperatureMode ?? "hot") === mode} onClick={() => patch(snapshot => { snapshot.brewTemperatureMode = mode; if (mode === "hot") delete snapshot.iceGrams; else snapshot.iceGrams ??= 100; })}>{mode === "hot" ? copy.hot : copy.iced}</button>)}</div>
+            {iced && <div className="cm-prep-row"><span className="lab">{copy.ice}</span><Step label={copy.ice} unit="g" value={s.iceGrams ?? 100} onStep={d => patch(snapshot => { snapshot.iceGrams = clamp((snapshot.iceGrams ?? 100) + d * 10, 5, 1000); })} /></div>}
+          </div>
+          <div className="cm-prep-mi"><div className="h">配件<span className="r">放在濾杯裡的</span></div>
+            <div className="cm-prep-chips">
+              <Chip className="cm-prep-chip" pressed={accessories.length === 0} onPressedChange={() => patch(snapshot => { equipment(snapshot).accessories = []; })}>不加</Chip>
+              {accessoryOptions.map(item => <Chip key={item} className="cm-prep-chip" pressed={accessories.includes(item)} onPressedChange={() => accessory(item)}>{item}</Chip>)}
+              <PreparePicker label="新增配件" value="" options={[]} addLabel={copy.addAccessory} onAdd={value => { setCustomAccessories(previous => [...previous, value]); accessory(value); }} onChange={noop} onClose={noop}><span className="cm-prep-chip-add">＋ 其他</span></PreparePicker>
+            </div>
+          </div>
+          <div className="cm-prep-mi"><div className="h">每段注水<span className="r">共 {totalWater} g</span></div>
+            <div className="cm-prep-pours">{s.steps.map(step => <div className="cm-prep-pour" key={step.id}>
+              <span className="t">{step.title}</span>
+              <span className="bar" aria-hidden="true"><i style={{ transform: `scaleX(${clamp(step.targetWaterGrams / totalWater, 0, 1)})` }} /></span>
+              <span className="g">{step.targetWaterGrams}<small>g</small></span>
+              <PreparePicker label={`${step.title} · ${copy.pour}`} value={step.pourMethod ?? ""} options={[{ value: "", label: copy.chooseMethod }, ...Object.entries(brewSheetCopy.pourMethods).map(([value, label]) => ({ value, label }))]} onClose={noop} onChange={value => patch(snapshot => { const current = snapshot.steps.find(item => item.id === step.id); if (!current) return; if (value === "") delete current.pourMethod; else { const match = pourMethodSchema.safeParse(value); if (match.success) current.pourMethod = match.data; } })}><span className="m">{step.pourMethod ? brewSheetCopy.pourMethods[step.pourMethod] : copy.chooseMethod}</span></PreparePicker>
+            </div>)}</div>
+            <div className="cm-prep-row"><span className="lab">目標時間</span><Step label="目標時間" unit="" value={`${Math.floor(expected / 60)}:${String(expected % 60).padStart(2, "0")}`} onStep={d => patch(snapshot => { snapshot.expectedTimeSeconds.value = clamp(snapshot.expectedTimeSeconds.value + d * 5, 30, 1200); snapshot.expectedTimeSeconds.source = "user_override"; })} /></div>
+          </div>
+          <div className="cm-prep-mi"><label className="cm-prep-notes"><span className="h">{copy.equipmentNotes}</span><textarea maxLength={300} value={gear?.notes ?? ""} placeholder="濾紙、水、其他想記的" onChange={event => patch(snapshot => { equipment(snapshot).notes = event.target.value; })} /></label></div>
+        </div></div>
+      </div>
+    </div>
   </>;
 }

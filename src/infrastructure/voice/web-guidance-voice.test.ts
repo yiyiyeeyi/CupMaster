@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { BrewGuidanceEvent } from "@/domain/brew-runtime";
-import { WebGuidanceVoiceAdapter, WebVoiceStartAdapter } from "./web-guidance-voice";
+import { WebDictationAdapter, WebGuidanceVoiceAdapter, WebVoiceStartAdapter } from "./web-guidance-voice";
 
 function event(id: string, message = "開始注水"): BrewGuidanceEvent {
   return {
@@ -65,5 +65,39 @@ describe("WebVoiceStartAdapter", () => {
     expect(command).toHaveBeenCalledOnce();
     adapter.dispose();
     expect(recognition.abort).toHaveBeenCalledOnce();
+  });
+});
+
+describe("WebDictationAdapter", () => {
+  it("passes the final transcript once and reports the end", () => {
+    class RecognitionMock {
+      static instance: RecognitionMock | null = null;
+      lang = "";
+      continuous = true;
+      interimResults = true;
+      onresult: ((event: { results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null = null;
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      start = vi.fn();
+      stop = vi.fn();
+      abort = vi.fn();
+      constructor() { RecognitionMock.instance = this; }
+    }
+    const text = vi.fn(), end = vi.fn();
+    const adapter = new WebDictationAdapter(text, end, RecognitionMock);
+    expect(adapter.supported).toBe(true);
+    expect(adapter.start()).toBe(true);
+    const recognition = RecognitionMock.instance!;
+    expect(recognition.lang).toBe("zh-TW");
+    recognition.onresult?.({ results: [{ isFinal: false, 0: { transcript: "想" } }, { isFinal: true, 0: { transcript: " 想喝冰的 " } }] });
+    expect(text).toHaveBeenCalledWith("想喝冰的");
+    recognition.onend?.();
+    expect(end).toHaveBeenCalledOnce();
+    expect(adapter.active).toBe(false);
+  });
+  it("is unsupported without a recognition constructor", () => {
+    const adapter = new WebDictationAdapter(vi.fn(), vi.fn(), undefined);
+    expect(adapter.supported).toBe(false);
+    expect(adapter.start()).toBe(false);
   });
 });

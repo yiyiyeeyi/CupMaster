@@ -17,6 +17,7 @@ import { LocalBrewingHabitsRepository } from "@/repositories/local-brewing-habit
 import type { BrewingHabits } from "@/domain/brewing-habits";
 import { preparationCopy as copy } from "./brew-preparation-copy";
 import type { Recipe } from "@/domain";
+import { Button } from "../../design/base-ui/components/Button";
 const emptyRecipes: Recipe[] = [];
 
 export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, preparationId, recipe, recipes = emptyRecipes, quick = false, returnTo }: { beanId?:string; sourceBrewId?: string; recommendationId?: string; preparationId?: string; recipe?: Recipe; recipes?: Recipe[]; quick?: boolean; returnTo?: string }) {
@@ -48,16 +49,32 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
   }
   const back = returnTo ? safePrepareReturnTo(returnTo) : quick ? "/discover" : recipe ? `/recipes/${recipe.id}` : sourceBrewId ? `/journal/${sourceBrewId}${recommendationId ? "/analysis" : ""}` : "/journal";
   if (!seed) return <main className="state-page"><h1>Quick Prepare</h1><p role="status">{error ?? copy.loading}</p>{quick && error && beginnerRecipe(recipes) && <button type="button" className="secondary-button" onClick={() => { const fallback = beginnerRecipe(recipes); if (fallback) { setSeed(preparationFromRecipe(fallback, habits.current)); setNotice(error); setError(null); } }}>{startCopy.useBeginner}</button>}<Link href={back}>←</Link></main>;
-  return <main className="prepare-page"><div className="prepare-topbar"><Link href={back}>←</Link><div><p className="eyebrow">{prepareCopy.kicker}</p><h1>{prepareCopy.title}</h1></div><span /></div>
-    <p>{switched ? startCopy.switched : startCopy.switchHint}</p>
-    {notice && <p className="notice" role="status">{notice}</p>}
-    {outdated && <p className="notice">{copy.outdated}</p>}
-    {error && <p role="alert">{error}</p>}
+  return <main className="cm-prep">
+    <PrepareTopBar back={back} title={seed.snapshot.bean?.name ?? seed.snapshot.title} />
     <form onSubmit={event=>{event.preventDefault();start();}}>
       <PreparationControls key={seed.plan.sourceRecipeId+":"+seed.snapshot.sourceRecipeVersion} seed={seed} onChange={setSeed} recipes={recipes.length?recipes:recipe?[recipe]:[]} onRecipe={selected=>{setSeed(switchPreparationRecipe(seed,selected,habits.current));setSwitched(true);setOutdated(false);setError(null);}} />
-      {seed.appliedAdjustment && <aside className="prepare-note"><strong>{copy.applied}</strong><p>{seed.appliedAdjustment.adjustment.description}</p><button className="secondary-button" type="button" onClick={()=>setSeed(cancelBrewAdjustment(seed))}>{copy.cancel}</button></aside>}
-      {switched && preparationId && <p className="notice" role="status">{startCopy.updatePreparation}</p>}
-      <div className="prepare-submit"><button className="secondary-button" type="button" onClick={()=>start(true)}>{prepareCopy.saveLater}</button><button className="primary-button" type="submit">{copy.start}</button></div>
+      <div className="cm-prep-pad cm-prep-notes-area">
+        {switched && <p className="cm-prep-hint" role="status">{startCopy.switched}</p>}
+        {notice && <p className="cm-prep-hint" role="status">{notice}</p>}
+        {outdated && <p className="cm-prep-hint">{copy.outdated}</p>}
+        {error && <p className="cm-prep-error" role="alert">{error}</p>}
+        {seed.appliedAdjustment && <aside className="cm-prep-applied"><strong>{copy.applied}</strong><p>{seed.appliedAdjustment.adjustment.description}</p><button type="button" className="cm-prep-textbtn" onClick={()=>setSeed(cancelBrewAdjustment(seed))}>{copy.cancel}</button></aside>}
+        {switched && preparationId && <p className="cm-prep-hint" role="status">{startCopy.updatePreparation}</p>}
+        <button className="cm-prep-textbtn cm-prep-save" type="button" onClick={()=>start(true)}>{prepareCopy.saveLater}</button>
+      </div>
+      <div className="cm-prep-fade" aria-hidden="true" />
+      <Button type="submit" size="lg" block className="cm-prep-cta">開始沖<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12M10.5 4.5 15 9l-4.5 4.5" /></svg></Button>
     </form>
   </main>;
+}
+
+/** 頂部列：返回固定在上面，往下捲時豆名／沖法收成小標題。 */
+function PrepareTopBar({ back, title }: { back: string; title: string }) {
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const update = () => { const p = Math.min(1, Math.max(0, (window.scrollY - 150) / 70)); bar.current?.style.setProperty("--p", String(p)); bar.current?.toggleAttribute("data-solid", p > .5); };
+    update(); window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  return <div ref={bar} className="cm-prep-cbar"><Link href={back} className="cm-prep-nb" aria-label="返回"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg></Link><span className="cm-prep-ct" aria-hidden="true">{title}</span></div>;
 }

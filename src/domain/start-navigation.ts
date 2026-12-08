@@ -16,6 +16,8 @@ export function legacyStartRedirect(path: "/discover" | "/brew/prepare", query: 
   return `${path}${params.size ? `?${params}` : ""}`;
 }
 export function isBottomNavigationVisible(path: string, query = "") {
+  // 原型 v46：準備頁（沖）也顯示分頁列，沖的頁籤亮起。
+  if (/^\/brew\/prepare\/?$/.test(path)) return true;
   if (path === "/" || /^\/(brew|auth|onboarding|dev)(\/|$)/.test(path) || /^\/recipes\/[^/]+\/prepare\/?$/.test(path) || /\/complete\/?$/.test(path)) return false;
   return !(/^\/journal\/[^/]+\/?$/.test(path) && new URLSearchParams(query).get("justCompleted") === "1");
 }
@@ -24,5 +26,6 @@ export function getActiveNavigationHref(path: string) {
   if (path === "/journal" || path.startsWith("/journal/") || path === "/plans" || path.startsWith("/plans/")) return "/journal";
   if (path === "/collection" || path.startsWith("/beans/")) return "/collection";
   if (path === "/me" || path.startsWith("/me/")) return "/me";
+  if (/^\/brew\/prepare\/?$/.test(path)) return "/brew/prepare";
   return null;
 }
