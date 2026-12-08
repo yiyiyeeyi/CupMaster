@@ -52,7 +52,7 @@
 
 ### 2026-12-08 公開部署與驗收
 
-- 公開網址：https://cupmaster.ytinliao.workers.dev 。Worker 版本 9a0e0795-ac8f-41b5-990a-92931137d838，已綁定正式 Hyperdrive。
+- 公開網址：（workers.dev 正式網址，見 Cloudflare 後台） 。Worker 版本 9a0e0795-ac8f-41b5-990a-92931137d838，已綁定正式 Hyperdrive。
 - lint、typecheck、Next.js production build、OpenNext build 均通過。測試 1,067 通過、1 跳過。
 - OpenNext 部署前以程序內的本機 Hyperdrive 占位連線通過平台預檢。正式 Worker 連線使用 Wrangler 內的 Hyperdrive ID。
 - 390×844 瀏覽器模擬通過首頁到 Discover、無相機沖煮、保存與在 Journal 找回紀錄。無相機驗收使用測試時鐘推進倒數；截圖見 docs/collab/qa-2026-12/deploy/。
