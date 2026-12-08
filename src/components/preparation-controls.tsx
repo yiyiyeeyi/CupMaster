@@ -13,6 +13,7 @@ import { pourMethodSchema } from "@/domain/schemas";
 import { formatGrindSetting, grinders, grinderDefinition, switchGrinderSetting, type GrindSetting } from "@/domain/grinders";
 import { roastAgeDays } from "@/domain/beans";
 import { BREW_GOAL_CHIPS, BREW_GOAL_MAX, composeBrewGoal, parseBrewGoal, toggleBrewGoalChip } from "@/domain/brew-goal";
+import { PaperBag } from "./paper-bag";
 import { WebDictationAdapter } from "@/infrastructure/voice";
 import { GrinderSettingPicker } from "./grinder-setting-picker";
 import { GrindRulerDial } from "./grind-ruler-dial";
@@ -127,7 +128,7 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
     <div className="cm-prep-hero" aria-hidden="true"><Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" /></div>
     <div className="cm-prep-bean">
       {bean
-        ? pickBean(<span className="cm-prep-bag"><svg viewBox="0 0 100 136" aria-hidden="true"><path d="M6 14 L10 6 L50 4 L90 6 L94 14 L96 128 L88 131 L72 129 L56 132 L40 129 L24 132 L8 130 L4 128 Z" className="bag" /><path d="M10 6 L50 4 L90 6 L94 14 L6 14 Z" className="lip" /><path d="M7 22 C35 21 65 23 93 22" className="fold" /><path d="M16 52 L84 50 L86 92 L14 94 Z" className="label" /><circle cx="50" cy="111" r="4.5" className="valve" /></svg><span className="cm-prep-bag-name">{bean.name}</span></span>)
+        ? pickBean(<PaperBag className="cm-prep-bag" name={bean.name} />)
         : pickBean(<span className="cm-prep-pickbean"><b aria-hidden="true">＋</b>選今天的豆子</span>)}
     </div>
     {roastDays !== null && <span className="cm-prep-hnote" aria-hidden="true">烘焙後 {roastDays} 天</span>}

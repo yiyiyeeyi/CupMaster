@@ -1,0 +1,84 @@
+/* 豆櫃與這包豆子（原型 v46）。只用 Base UI 2.3 token。 */
+main.cm-cab, main.cm-bean { min-height: 100svh; max-width: 440px; margin: 0 auto; padding: max(env(safe-area-inset-top), 20px) 24px calc(var(--bottom-nav-height, 88px) + 48px); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
+:is(.cm-cab, .cm-bean) :is(h1, h2, p, ul, dl, dd) { margin: 0; }
+:is(.cm-cab, .cm-bean) ul { list-style: none; padding: 0; }
+:is(.cm-cab, .cm-bean) a { color: inherit; text-decoration: none; }
+:is(.cm-cab, .cm-bean) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:is(.cm-cab, .cm-bean) :is(a, button):focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 4px; }
+
+/* 共用豆袋 */
+:is(.cm-cab, .cm-bean) .cm-bag { position: relative; display: block; width: 100%; }
+:is(.cm-cab, .cm-bean) .cm-bag svg { display: block; width: 100%; }
+:is(.cm-cab, .cm-bean) .cm-bag .bag { fill: var(--color-paper-kraft); } :is(.cm-cab, .cm-bean) .cm-bag .lip { fill: var(--color-border-strong); } :is(.cm-cab, .cm-bean) .cm-bag .label { fill: var(--color-surface); }
+:is(.cm-cab, .cm-bean) .cm-bag .fold { fill: none; stroke: var(--color-border-strong); stroke-width: 1; } :is(.cm-cab, .cm-bean) .cm-bag .valve { fill: none; stroke: var(--color-text); stroke-width: 1; }
+:is(.cm-cab, .cm-bean) .cm-bag-name { position: absolute; left: 14%; right: 12%; top: 40%; height: 31%; display: flex; align-items: center; justify-content: center; text-align: center;
+  font: 400 13px/1.15 var(--font-hand-zh); color: var(--color-text); overflow: hidden; overflow-wrap: anywhere; }
+
+.cm-cab-top { display: flex; justify-content: space-between; align-items: center; height: 56px; }
+.cm-cab-top h1 { font: 400 30px var(--font-serif); }
+.cm-cab-top a { min-height: 44px; display: flex; align-items: center; font-size: 14px; }
+.cm-cab-sub { margin-top: 2px !important; font-size: 13px; line-height: 1.6; color: var(--color-text-muted); }
+.cm-cab-alert { margin-top: 12px !important; font-size: 13px; color: var(--color-danger); }
+.cm-cab-alert button { min-height: 44px; text-decoration: underline; }
+
+/* 層板 */
+.cm-cab-row { position: relative; margin-top: 22px; padding-bottom: 14px; }
+.cm-cab-bags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; position: relative; z-index: 1; }
+.cm-cab-bag { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 20px; }
+.cm-cab-bag .cm-bag { width: 80px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .2)) drop-shadow(0 8px 10px rgba(0, 0, 0, .18)); transition: transform var(--dur-slow, .3s) var(--ease-out, ease); }
+.cm-cab-bag:nth-child(odd) .cm-bag, .cm-cab-bags li:nth-child(2) .cm-bag { transform: rotate(-2deg); }
+.cm-cab-bags li:nth-child(3) .cm-bag { transform: rotate(3deg); }
+.cm-cab-bag:active .cm-bag { transform: translateY(-10px) scale(.97); }
+.cm-cab-day { position: absolute; top: 0; right: 4px; font: 400 18px/1 var(--font-hand); color: var(--color-ink-line); transform: rotate(-6deg); }
+.cm-cab-nm { margin-top: 16px; display: grid; gap: 2px; text-align: center; font-size: 11.5px; line-height: 1.4; color: var(--color-text-muted); }
+.cm-cab-nm b { font: 400 14px/1.35 var(--font-serif); color: var(--color-text); overflow-wrap: anywhere; }
+.cm-cab-plank { position: absolute; left: -6px; right: -6px; top: 124px; height: 10px; border-radius: 2px;
+  background: var(--color-paper-kraft); box-shadow: 0 6px 10px rgba(0, 0, 0, .12); opacity: .85; }
+.cm-cab-empty { margin-top: 28px; display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 14px; }
+.cm-cab-empty .cm-bag { width: 80px; opacity: .55; }
+.cm-cab-empty .cm-bag-name { font-size: 26px; }
+.cm-cab-foot { margin-top: 36px !important; text-align: center; font-size: 12.5px; color: var(--color-text-muted); }
+
+.cm-cab-import { margin-top: 20px; padding: 16px 0; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); display: grid; gap: 8px; }
+.cm-cab-import h2 { font: 400 17px/1.4 var(--font-serif); }
+.cm-cab-import p { font-size: 13px; color: var(--color-text-muted); }
+.cm-cab-import label { min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.cm-cab-import small { color: var(--color-text-muted); }
+.cm-cab-import-acts { display: flex; gap: 16px; align-items: center; }
+.cm-cab-import-acts button { min-height: 44px; font-size: 14px; color: var(--color-text-muted); }
+.cm-cab-import-acts .is-main { margin-left: auto; padding: 0 16px; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-on-primary); }
+.cm-cab-import-acts .is-main:disabled { opacity: .4; }
+
+/* 這包豆子 */
+main.cm-bean { padding-bottom: calc(var(--bottom-nav-height, 88px) + 96px); }
+.cm-bean-top { display: flex; justify-content: space-between; align-items: center; height: 56px; }
+.cm-bean-top a { min-height: 44px; display: flex; align-items: center; font-size: 14px; }
+.cm-bean-top a:last-child { color: var(--color-text-muted); font-size: 13.5px; }
+.cm-bean-stage { position: relative; height: 260px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; }
+.cm-bean-stage .cm-cab-day { top: 24px; right: 22%; font-size: 24px; }
+.cm-bean-big { width: 150px !important; transform: rotate(3deg); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .2)) drop-shadow(0 16px 20px rgba(0, 0, 0, .2)); position: relative; z-index: 1; }
+.cm-bean-big .cm-bag-name { font-size: 19px; }
+.cm-bean-shelf { position: absolute; left: 0; right: 0; bottom: 8px; height: 10px; border-radius: 2px; background: var(--color-paper-kraft); opacity: .85; }
+.cm-bean-name { margin-top: 18px !important; font: 400 28px/1.35 var(--font-serif); overflow-wrap: anywhere; }
+.cm-bean-ro { margin-top: 4px !important; font-size: 13px; color: var(--color-text-muted); }
+.cm-bean-flv { margin-top: 16px !important; font: 400 17px/1.5 var(--font-serif); }
+.cm-bean-flv small { display: block; font: 400 12px var(--font-ui); color: var(--color-text-muted); margin-bottom: 2px; }
+.cm-bean-card { margin-top: 18px; padding: 6px 16px; border-radius: 6px; background: var(--color-surface-sunk); }
+.cm-bean-card dl > div { display: flex; justify-content: space-between; gap: 16px; min-height: 40px; align-items: center; border-bottom: 1px solid var(--color-border); }
+.cm-bean-card dl:last-of-type > div:last-child { border-bottom: 0; }
+.cm-bean-card dt { font-size: 12.5px; color: var(--color-text-muted); }
+.cm-bean-card dd { font-size: 14px; text-align: right; overflow-wrap: anywhere; }
+.cm-bean-card > button { min-height: 44px; font-size: 13px; color: var(--color-text-muted); }
+.cm-bean-note { margin-top: 14px !important; font-size: 13px; line-height: 1.6; color: var(--color-text-muted); }
+.cm-bean-mine { margin-top: 30px; }
+.cm-bean-mine h2 { font: 400 20px var(--font-serif); }
+.cm-bean-mine ul { margin-top: 8px; border-top: 1px solid var(--color-border); }
+.cm-bean-mine li a { min-height: 56px; display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--color-border); }
+.cm-bean-mine i { font: 400 16px var(--font-serif); font-style: normal; grid-row: span 2; }
+.cm-bean-mine span { font: 400 16px/1.4 var(--font-serif); }
+.cm-bean-mine small { font-size: 12px; color: var(--color-text-muted); }
+.cm-bean-all { min-height: 44px; font-size: 13px; color: var(--color-text-muted); }
+.cm-bean-acts { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--bottom-nav-height, 88px) + 12px + env(safe-area-inset-bottom)); width: calc(100% - 40px); max-width: 400px; z-index: 15; display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.cm-bean-acts a { height: 52px; border-radius: var(--radius-pill); display: grid; place-items: center; font-size: 15px; font-weight: 500; letter-spacing: .04em; }
+.cm-bean-acts .is-put { border: 1px solid var(--color-border-strong); background: var(--color-bg); }
+.cm-bean-acts .is-go { background: var(--color-primary); color: var(--color-on-primary); }

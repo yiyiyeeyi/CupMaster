@@ -48,3 +48,8 @@ export function roastAgeDays(roastDate:string|undefined,today:Date):number|null{
   const days=Math.round((now.getTime()-start.getTime())/86400000);
   return Number.isFinite(days) && days>=0 ? days : null;
 }
+/** 烘焙後第幾天的一句提醒（原型 v46）。 */
+export function roastAgeNote(days:number|null):string|null{
+  if(days===null||days<0)return null;
+  return `烘焙後第 ${days} 天${days<7?"，還在養豆，味道會越來越開":days<=21?"，正是好喝的時候":"，香氣開始變淡，早點喝完"}。`;
+}
