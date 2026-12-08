@@ -11,7 +11,7 @@ describe("Cloud 4-2 UI and runtime contract",()=>{
  it("does not claim sync is enabled",()=>{expect(component()).toContain("Automatic sync has not started.");expect(component()).not.toMatch(/Everything is now synced|Cloud mode enabled|update everywhere/)});
  it("keeps runtime repository mode Local",()=>{expect(RUNTIME_REPOSITORY_MODE).toBe("local");expect(getRuntimeRepositoryBundle().brewRepository).toBeInstanceOf(LocalBrewRepository)});
  it("does not delete Local Profile, Brew, or Plan records",()=>expect(service()).not.toMatch(/\.remove\(|deleteDraft|removeByIdPrefix|localStorage\.clear/));
- it("does not create a SyncService",()=>{const files=readdirSync(resolve(process.cwd(),"src"),{recursive:true}).map(String);expect(files.some(x=>/sync-service/i.test(x))).toBe(false)});
+ it("keeps Cloud 5 sync in its one approved service (2026-12-08)",()=>{const files=readdirSync(resolve(process.cwd(),"src"),{recursive:true}).map(String).map(x=>x.replaceAll("\\","/"));expect(files.filter(x=>/sync-service/i.test(x)).sort()).toEqual(["application/cloud-sync-service.test.ts","application/cloud-sync-service.ts"])});
  it("does not create an OfflineQueue",()=>{const files=readdirSync(resolve(process.cwd(),"src"),{recursive:true}).map(String);expect(files.some(x=>/offline-queue/i.test(x))).toBe(false)});
 });
 describe("migration-specific Remote gateway contract",()=>{

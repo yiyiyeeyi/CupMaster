@@ -1,7 +1,7 @@
 import { LocalBeanRepository } from "./local-bean-repository";
 import { z } from "zod";
 import { brewPersistenceSchema, brewPlanSchema, brewRecipeSnapshotSchema, localBrewEnvelopeShapeSchema, LOCAL_BREW_VERSION } from "@/data/local-brew-schema";
-import { appliedBrewAdjustmentSchema, applyBrewAdjustment, synchronizePreparation, isValidPreparation, type AppliedBrewAdjustment, type BrewPreparation } from "@/domain/brew-preparation";
+import { appliedBrewAdjustmentSchema, applyBrewAdjustment, synchronizePreparation, isValidPreparation, type AppliedBrewAdjustment, type BrewPreparation, type SavedBrewPreparation } from "@/domain/brew-preparation";
 import { suggestedBrewPlanSchema } from "@/domain/suggested-plan";
 import { localSuggestedPlanShapeSchema, migrateSuggestedPlanCandidate } from "@/data/local-suggested-plan-schema";
 
@@ -44,6 +44,14 @@ export class LocalBrewPreparationRepository {
     const read = this.read(); if (!read.ok) return read;
     if (read.value.deletedIds.includes(id)) return { ok: true as const };
     return this.write({ ...read.value, entries: read.value.entries.filter(entry => entry.id !== id), deletedIds: [...read.value.deletedIds, id] });
+  }
+  /** 同步用：另一台裝置的準備紀錄原樣寫進來；刪除就留下刪除標記。 */
+  putSynced(record: { id: string; entry: SavedBrewPreparation | null; deletedAt: string | null }) {
+    if (record.deletedAt || !record.entry) return this.remove(record.id);
+    const read = this.read(); if (!read.ok) return read;
+    if (read.value.deletedIds.includes(record.id)) return { ok: true as const };
+    const entry = entrySchema.safeParse(record.entry); if (!entry.success) return { ok: false as const, message: "準備資料不完整，未保存。" };
+    return this.write({ ...read.value, entries: [...read.value.entries.filter(item => item.id !== record.id), entry.data] });
   }
   /** One atomic envelope contains converted data, mappings and untouched originals. */
   migrate() {

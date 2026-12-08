@@ -19,6 +19,8 @@ export class LocalBeanRepository{
     const result=this.write({...read.value,beans:[...read.value.beans.filter(bean=>bean.id!==id),bean]});
     return result.ok?{ok:true,value:bean}:result;
   }
+  /** 同步用：把另一台裝置的豆子原樣寫進來（含刪除標記）。 */
+  putSynced(bean:BeanRecord):BeanResult<BeanState>{const read=this.read();if(!read.ok)return read;return this.write({...read.value,beans:[...read.value.beans.filter(item=>item.id!==bean.id),bean]});}
   markDeleted(id:string):BeanResult<BeanRecord>{
     const read=this.read();if(!read.ok)return read;const current=read.value.beans.find(bean=>bean.id===id);if(!current)return{ok:false,message:"找不到這包豆子。"};
     const bean={...current,deletedAt:current.deletedAt??this.now(),unlinkPending:true,updatedAt:this.now()};
