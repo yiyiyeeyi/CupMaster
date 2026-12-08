@@ -18,7 +18,8 @@ import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { LocalLiveBrewRepository } from "@/repositories/local-live-brew-repository";
 import { BrewBackButton } from "./brew-back-button";
 import { LiveBrewWakeLock } from "./live-brew-wake-lock";
-import { LiveBrewHud } from "./live-brew-hud";
+import { LiveBrewHud, LivePauseSheet } from "./live-brew-hud";
+import Image from "next/image";
 import { PourPathGuide } from "./pour-path-guide";
 import { brewSheetCopy as sheetCopy } from "./brew-sheet-copy";
 import { guidedBrewCopy as copy } from "./guided-brew-copy";
@@ -40,7 +41,7 @@ function withFallbackGuidance(steps: readonly RecipeStep[]): RecipeStep[] {
       ...step,
       guidance: {
         start: step.instruction,
-        end: next === undefined ? "This is the final pour." : `${step.title} complete. Prepare for ${next.title}.`,
+        end: next === undefined ? "這是最後一段。" : `${step.title}完成，準備${next.title}。`,
       },
     };
   });
@@ -394,7 +395,7 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
   function enableVoiceStart() {
     const active = voiceStartRef.current?.start() ?? false;
     setVoiceListening(active);
-    setNotice(active ? "Listening for「開始」. Touch start remains available." : "Voice start is unavailable in this browser. Use touch start.");
+    setNotice(active ? "在聽，說「開始」就會開始；也可以直接按。" : "這個瀏覽器不能用說的開始，請直接按開始。");
   }
 
   const runtime = snapshot.runtime;
@@ -402,80 +403,83 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
   const currentStage = runtime.recipe.stages[stageIndex];
   const guidance = snapshot.currentGuidance?.message
     ?? currentStage?.guidance?.start
-    ?? "Position the dripper and prepare to brew.";
-  const statusCopy = snapshot.phase === "POSITIONING"
-    ? snapshot.positioning.placementConfirmed ? "Hold the dripper steady inside the guide." : "Place the dripper inside the guide, then confirm."
-    : snapshot.phase === "ALIGNED" ? "Alignment looks stable. Keep still briefly."
-      : snapshot.phase === "READY" ? "Ready to start by touch or voice."
-        : snapshot.phase === "BREWING" ? "Guided brew running"
-          : "Recipe complete";
+    ?? "把濾杯放好，準備開始。";
   const withoutCamera = snapshot.mode === "timer_voice";
+  const cameraLive = !withoutCamera && cameraSnapshot.state === "ready";
   const isSetup = snapshot.phase !== "BREWING" && snapshot.phase !== "COMPLETED";
+  const paused = snapshot.phase === "BREWING" && runtime.state === "paused";
+  const step = brew.recipeSnapshot.steps[stageIndex];
+  const bean = brew.recipeSnapshot.bean?.name;
+  const title = [bean, brew.recipeSnapshot.title, brew.recipeSnapshot.dripper.value].filter(Boolean).join(" · ");
+  const leaving = () => { executionAnchorRef.current = null; session.dispose(); voiceStartRef.current?.stop(); stopCamera(); };
+  const setupMessage = withoutCamera || !isSetup ? null
+    : cameraSnapshot.state === "requesting" ? <>正在打開鏡頭<small>不想用鏡頭，右上角可以關掉</small></>
+      : cameraSnapshot.state !== "ready" ? <>{cameraMessage(cameraSnapshot)}<br /><button type="button" className="cm-live-link" onClick={() => void startCamera()}>{copy.retryCamera}</button></>
+        : snapshot.phase === "READY" ? <>對準了<small>手機就放著別動，可以開始了</small></>
+          : snapshot.phase === "ALIGNED" ? <>快好了<small>先別動，正在確認</small></>
+            : snapshot.positioning.placementConfirmed ? <>把濾杯放在框裡<small>拖框可以移動，拖右下角改大小</small></>
+              : <>把濾杯放進框裡<small>拖框可以移動，拖右下角改大小</small><button type="button" className="cm-live-link" onClick={() => session.confirmDripperPlacement()}>放好了</button></>;
+  const message = notice !== null && !isSetup ? <>{notice}</> : setupMessage ?? (notice !== null ? <>{notice}</> : null);
+
+  const backdrop = <div ref={cameraPreviewRef} className="guided-camera-preview" data-off={cameraLive ? undefined : ""} onPointerMove={moveRegionDrag} onPointerUp={endRegionDrag} onPointerCancel={endRegionDrag}>
+    {!cameraLive && <Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" />}
+    <video ref={videoRef} aria-label="鏡頭預覽" muted playsInline />
+    {cameraLive && isSetup ? <div
+      className={`guided-dripper-region guided-dripper-region-${snapshot.phase.toLowerCase()}`}
+      role="group"
+      tabIndex={0}
+      aria-label={copy.adjustDripperRegion}
+      onKeyDown={nudgeDripperRegion}
+      onPointerDown={(event) => beginRegionDrag(event.target instanceof HTMLElement && event.target.closest("button") ? "resize" : "move", event)}
+      style={{ left: `${dripperRegion.x * 100}%`, top: `${dripperRegion.y * 100}%`, width: `${dripperRegion.width * 100}%`, height: `${dripperRegion.height * 100}%` }}
+    ><button className="guided-region-resize" type="button" aria-label={copy.resizeDripperRegion} onClick={(event) => event.preventDefault()}>↘</button></div> : null}
+  </div>;
+
+  const settings = <>
+    <button type="button" className="cm-live-chip" aria-pressed={!withoutCamera} onClick={() => { if (withoutCamera) void startCamera(); else chooseTimerVoice(); }}><i />{withoutCamera ? "不用鏡頭" : cameraLive ? "鏡頭已開" : "鏡頭"}</button>
+    <button type="button" className="cm-live-chip" aria-label={sheetCopy.settings} aria-expanded={settingsOpen} onClick={() => setSettingsOpen(!settingsOpen)}>⋯</button>
+    {settingsOpen && <div className="cm-live-settings">
+      <button type="button" aria-pressed={speechEnabled} onClick={() => { setSpeechEnabled(!speechEnabled); session.setSpeechEnabled(!speechEnabled); }}>{sheetCopy.voice}<span>{speechEnabled ? "開" : "關"}</span></button>
+      <button type="button" disabled={!speechEnabled || snapshot.currentGuidance === null} onClick={() => { session.replayGuidance(); setSettingsOpen(false); }}>再說一次<span>重播這段提示</span></button>
+    </div>}
+  </>;
+
+  const actions = overrun ? <>
+    <p className="cm-live-note" role="status">{copy.overrun}</p>
+    <button type="button" className="cm-live-pill main" onClick={() => decideOverrun(true)}>{copy.finishAndSave}</button>
+    <button type="button" className="cm-live-pill" onClick={() => decideOverrun(false)}>{copy.discard}</button>
+  </> : snapshot.phase === "COMPLETED" ? completionSaveFailed ? <button type="button" className="cm-live-pill main" onClick={retryCompletion}>{copy.retryCompletion}</button> : null
+    : isSetup ? <>
+      <button type="button" className="cm-live-pill main" disabled={snapshot.phase !== "READY"} onClick={() => { voiceStartRef.current?.stop(); setVoiceListening(false); startGuidedBrew("TOUCH"); }}>開始</button>
+      {snapshot.phase === "READY" && voiceStartSupported && <button type="button" className="cm-live-link" disabled={voiceListening} onClick={enableVoiceStart}>{voiceListening ? "在聽，說「開始」就開始" : "想用說的：按這裡，然後說「開始」"}</button>}
+    </> : <>
+      <button type="button" className="cm-live-pill" onClick={() => session.pause(executionNow())}>{sheetCopy.pause}</button>
+      <button type="button" className="cm-live-pill main" disabled={paused || interruptionFailed} onClick={() => session.advanceStage(executionNow())}>{step?.pourMethod === "drain" ? sheetCopy.drainAction : sheetCopy.nextStage}</button>
+      {interruptionFailed && <button type="button" className="cm-live-link" onClick={foreground}>{copy.retryProgress}</button>}
+    </>;
 
   return (
-    <main className={`guided-brew-page${isSetup ? "" : " is-live"}`}>
-      <div className="live-topbar">
-        <BrewBackButton brewId={brew.id} onLeaving={() => { executionAnchorRef.current = null; session.dispose(); voiceStartRef.current?.stop(); stopCamera(); }} />
-        <h1>Guided Brew</h1>
-        <span className={`guided-status guided-status-${snapshot.phase.toLowerCase()}`}>{snapshot.phase}</span>
-      </div>
-
-      <section className="guided-camera-card" aria-labelledby="guided-camera-heading">
-        <div className="section-heading"><div><p className="eyebrow">{withoutCamera ? copy.timerVoiceLabel : copy.cameraLabel}</p><h2 id="guided-camera-heading">{withoutCamera ? copy.timerVoiceHeading : copy.cameraHeading}</h2></div><strong>{cameraSnapshot.state}</strong></div>
-        <div ref={cameraPreviewRef} className="guided-camera-preview" onPointerMove={moveRegionDrag} onPointerUp={endRegionDrag} onPointerCancel={endRegionDrag}>
-          <video ref={videoRef} aria-label="Live rear camera preview" />
-          {!withoutCamera ? <div
-            className={`guided-dripper-region guided-dripper-region-${snapshot.phase.toLowerCase()}`}
-            role="group"
-            tabIndex={cameraSnapshot.state === "ready" && isSetup ? 0 : -1}
-            aria-label={copy.adjustDripperRegion}
-            onKeyDown={nudgeDripperRegion}
-            onPointerDown={(event) => beginRegionDrag(event.target instanceof HTMLElement && event.target.closest("button") ? "resize" : "move", event)}
-            style={{ left: `${dripperRegion.x * 100}%`, top: `${dripperRegion.y * 100}%`, width: `${dripperRegion.width * 100}%`, height: `${dripperRegion.height * 100}%` }}
-          >{cameraSnapshot.state === "ready" && isSetup ? <button className="guided-region-resize" type="button" aria-label={copy.resizeDripperRegion} onClick={(event) => event.preventDefault()}>↘</button> : null}</div> : null}
-          <span className="guided-camera-state">{withoutCamera ? copy.timerVoiceLabel : snapshot.phase}</span>
-        </div>
-        <p className="guided-position-copy" role="status"><strong>{withoutCamera ? copy.timerVoiceDescription : statusCopy}</strong><span>{cameraMessage(cameraSnapshot)}</span>{!withoutCamera && cameraSnapshot.state === "ready" && isSetup ? <span className="guided-region-help">{copy.adjustDripperHint}</span> : null}</p>
-        {!withoutCamera && cameraSnapshot.state === "ready" && isSetup && !snapshot.positioning.placementConfirmed
-          ? <button className="secondary-button guided-full-button" type="button" onClick={() => session.confirmDripperPlacement()}>Dripper is inside the guide</button>
-          : null}
-        {cameraSnapshot.state !== "ready" && cameraSnapshot.state !== "requesting"
-          ? <button className="secondary-button guided-full-button" type="button" onClick={() => void startCamera()}>{copy.retryCamera}</button>
-          : null}
-      </section>
-
-      {!isSetup && <LiveBrewHud title={brew.recipeSnapshot.title} stage={currentStage?.name ?? sheetCopy.complete} target={brew.recipeSnapshot.steps[stageIndex]?.targetWaterGrams} drain={brew.recipeSnapshot.steps[stageIndex]?.pourMethod === "drain"} instruction={guidance} elapsed={formatDuration(Math.floor(snapshot.elapsedMs/1000))} expected={formatDuration(brew.recipeSnapshot.expectedTimeSeconds.value)} pourPathPlayback={createPourPathPlaybackProps(brew.recipeSnapshot.steps[stageIndex], snapshot.stageElapsedMs / 1000)} renderPourPath={(props) => <PourPathGuide {...props} paused={runtime.state === "paused"} />} progress={runtime.stages.map((stage,index)=>({ id:stage.stageId,name:stage.name,current:index===stageIndex,completed:stage.completed,duration:runtime.recipe.stages[index]?.targetPourDurationMs,fraction:index===stageIndex?snapshot.stageProgress:0 }))} next={runtime.stages[stageIndex+1]?.name} back={<BrewBackButton brewId={brew.id} onLeaving={() => { executionAnchorRef.current=null; session.dispose(); stopCamera(); }} />} settings={<><button type="button" aria-label={sheetCopy.settings} aria-expanded={settingsOpen} onClick={()=>setSettingsOpen(!settingsOpen)}>☰</button>{settingsOpen && <div className="live-hud-settings"><label><input type="checkbox" checked={speechEnabled} onChange={event=>{setSpeechEnabled(event.target.checked);session.setSpeechEnabled(event.target.checked);}} />{sheetCopy.voice}</label><button type="button" onClick={()=>{chooseTimerVoice();setSettingsOpen(false);}}>{copy.chooseTimerVoice}</button></div>}</>} actions={overrun ? <><button type="button" onClick={()=>decideOverrun(true)}>{copy.finishAndSave}</button><button type="button" onClick={()=>decideOverrun(false)}>{copy.discard}</button></> : snapshot.phase === "COMPLETED" ? completionSaveFailed && <button type="button" onClick={retryCompletion}>{copy.retryCompletion}</button> : <><button type="button" onClick={()=>runtime.state === "paused" ? session.resume(executionNow()) : session.pause(executionNow())}>{runtime.state === "paused" ? sheetCopy.resume : sheetCopy.pause}</button><button className="primary-button" type="button" disabled={runtime.state === "paused" || interruptionFailed} onClick={()=>session.advanceStage(executionNow())}>{brew.recipeSnapshot.steps[stageIndex]?.pourMethod === "drain" ? sheetCopy.drainAction : sheetCopy.nextStage}</button></>} />}
-
-      <section className="guided-voice-controls" aria-label="Voice guidance controls">
-        <label><input type="checkbox" checked={speechEnabled} onChange={(event) => { setSpeechEnabled(event.target.checked); session.setSpeechEnabled(event.target.checked); }} /> Speak guidance</label>
-        <button className="secondary-button" type="button" disabled={!speechEnabled || snapshot.currentGuidance === null} onClick={() => session.replayGuidance()}>Replay instruction</button>
-      </section>
-
-      <LiveBrewWakeLock preparing={isSetup} active={snapshot.phase !== "COMPLETED"} />
-      {notice !== null ? <p className="notice" role="status">{notice}</p> : null}
-      {interruptionFailed ? <button className="secondary-button" type="button" onClick={foreground}>{copy.retryProgress}</button> : null}
-
-      <section className="guided-actions">
-        {isSetup && !withoutCamera ? <button className="secondary-button" type="button" onClick={chooseTimerVoice}>{copy.chooseTimerVoice}</button> : null}
-        {snapshot.phase === "READY" ? <>
-          <button className="primary-button" type="button" onClick={() => { voiceStartRef.current?.stop(); setVoiceListening(false); startGuidedBrew("TOUCH"); }}>Start Brew</button>
-          <button className="secondary-button" type="button" disabled={!voiceStartSupported || voiceListening} onClick={enableVoiceStart}>{voiceListening ? "Listening for 開始…" : "Enable voice start"}</button>
-          <p>Say「開始」after enabling voice start. Touch start always remains available.</p>
-        </> : null}
-        {snapshot.phase === "POSITIONING" || snapshot.phase === "ALIGNED"
-          ? <button className="primary-button" type="button" disabled>Start available when READY</button>
-          : null}
-        {overrun ? <>
-          <p role="status">{copy.overrun}</p>
-          <button className="primary-button" type="button" onClick={() => decideOverrun(true)}>{copy.finishAndSave}</button>
-          <button className="secondary-button" type="button" onClick={() => decideOverrun(false)}>{copy.discard}</button>
-        </> : snapshot.phase === "BREWING" ? <>
-          {runtime.state === "paused"
-            ? <button className="secondary-button" type="button" onClick={() => session.resume(executionNow())}>Resume</button>
-            : <button className="secondary-button" type="button" onClick={() => session.pause(executionNow())}>Pause</button>}
-        </> : null}
-        {snapshot.phase === "COMPLETED" && completionSaveFailed ? <button className="primary-button" type="button" onClick={retryCompletion}>{copy.retryCompletion}</button> : null}
-      </section>
+    <main className="cm-live-page">
+      <LiveBrewHud
+        title={title}
+        stage={currentStage?.name ?? sheetCopy.complete}
+        target={step?.targetWaterGrams}
+        drain={step?.pourMethod === "drain"}
+        instruction={isSetup ? (withoutCamera ? "準備好就按開始" : guidance) : guidance}
+        elapsed={formatDuration(Math.floor(snapshot.elapsedMs / 1000))}
+        expected={formatDuration(brew.recipeSnapshot.expectedTimeSeconds.value)}
+        pourPathPlayback={isSetup ? undefined : createPourPathPlaybackProps(step, snapshot.stageElapsedMs / 1000)}
+        renderPourPath={(props) => <PourPathGuide {...props} paused={runtime.state === "paused"} />}
+        progress={runtime.stages.map((stage, index) => ({ id: stage.stageId, name: stage.name, current: index === stageIndex, completed: stage.completed, duration: runtime.recipe.stages[index]?.targetPourDurationMs, fraction: index === stageIndex ? snapshot.stageProgress : 0 }))}
+        next={isSetup ? undefined : runtime.stages[stageIndex + 1]?.name}
+        back={<BrewBackButton brewId={brew.id} onLeaving={leaving} />}
+        settings={settings}
+        backdrop={backdrop}
+        message={message}
+        actions={actions}
+        overlay={paused && !overrun ? <LivePauseSheet onResume={() => session.resume(executionNow())} onDiscard={() => decideOverrun(false)} /> : null}
+      />
+      <div className="cm-live-wake"><LiveBrewWakeLock preparing={isSetup} active={snapshot.phase !== "COMPLETED"} /></div>
     </main>
   );
 }
