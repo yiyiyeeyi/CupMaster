@@ -107,9 +107,9 @@ UI：
 - 原始碼中沒有 TODO/FIXME 標記；未完成事項記錄在文件中。
 
 已知問題（已讀程式碼確認者標 ✔）：
-- ✔ P1 新流程無相機替代路徑：`LiveBrewDraft` 將所有 `not_started` 的 Brew 導到 `GuidedBrewV1`，相機被拒/不支援時只有「Retry Camera」，無法手動開始。
-- P1 暫停/重啟只作用於記憶體 runtime，持久化的 pause 累計與 startedAt 不同步 → 顯示時間與保存時間不一致。
-- P1 stage 完成回呼保存失敗時不會重試，可能導致後續 completion 失敗。
+- 已解決（2026-12-08 確認）：相機被拒/不支援時會切到計時＋語音，可直接按「開始」。
+- 已解決（2026-12-08 確認）：引導沖煮的暫停/繼續會經 `GuidedBrewPersistenceService` 寫回 pausedAt 與 accumulatedPauseSeconds（見 guided-brew-persistence.test.ts）。
+- 已解決（2026-12-08 確認）：每次狀態變化都以完整 runtime 重寫紀錄（可追上漏存），完成時保存失敗有「重試」按鈕。
 - ✔ P1 A/B 座標系不一致（見上）。
 - ✔ P2（疑似）`GuidedBrewV1` 的 session 由 `useState` 建立一次，effect cleanup 會 `session.dispose()`；React Strict Mode 重播 effect 後 guidance 訂閱可能失效（需瀏覽器驗證）。
 - P2 預覽用 object-fit: cover，但分析 ROI 為固定正規化矩形、未做 cover 轉換；橢圓是固定顯示，不是 9C-5.4 的可拖拉標定 UI。
