@@ -41,3 +41,7 @@
 - 升級後 `npm audit --omit=dev` 為 0 critical、3 high、7 moderate。Next.js 已不在警示清單，OpenNext 的 high 警示已解除，仍有經打包工具的 moderate 警示。此次只更新核准的套件與配套 ESLint 設定。
 
 - 相依套件升級後重跑 lint、typecheck、完整測試（1,002 通過、1 跳過）、Next.js production build 與 Worker build，全部通過。本機 Wrangler preview 再次確認首頁 307、Discover 200、無 secrets 的 session API 503。
+
+## 2026-12-08 Claude 補充（yiyi 同意）
+- **這次部署先不啟用 R2**：yiyi 還不想綁付款。從 `wrangler.jsonc` 拿掉 `r2_buckets`（程式目前沒有用到 `BREW_MEDIA`），等第 2／4 階段做照片功能時再加回。
+- 其他待辦照舊：Hyperdrive、Better Auth secrets、公開網址、手機驗收。
