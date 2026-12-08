@@ -69,15 +69,15 @@ export function LiveBrewDraft({ brewId }: { brewId: string }) {
   const { brew } = state; const snapshot = brew.recipeSnapshot; const steps = [...snapshot.steps].sort((a, b) => a.order - b.order); const current = steps[brew.currentStageOrder]; const allStagesDone = brew.currentStageOrder >= steps.length && steps.length > 0;;
   const completeStage = () => applyAction((service) => {
     const result = service.completeCurrentStage(brew.id, brew.currentStageOrder, true);
-    if (result.ok && result.value.executionStatus === "completed") router.replace(`/journal/${brew.id}?justCompleted=1`);
+    if (result.ok && result.value.executionStatus === "completed") router.replace(`/brew/${brew.id}/complete`);
     return result;
   });
-  const completeBrew = () => { if (actionLock.current) return; actionLock.current = true; setActing(true); const result = new BrewService(new LocalBrewRepository()).completeBrewSession(brew.id); if (result.ok) router.replace(`/journal/${brew.id}?justCompleted=1`); else { setState({ status: "found", brew: result.latest ?? brew, notice: errorCopy[result.code], errorCode: result.code }); actionLock.current = false; setActing(false); } };
+  const completeBrew = () => { if (actionLock.current) return; actionLock.current = true; setActing(true); const result = new BrewService(new LocalBrewRepository()).completeBrewSession(brew.id); if (result.ok) router.replace(`/brew/${brew.id}/complete`); else { setState({ status: "found", brew: result.latest ?? brew, notice: errorCopy[result.code], errorCode: result.code }); actionLock.current = false; setActing(false); } };
   const decideOverrun = (finish: boolean) => {
     if (actionLock.current) return;
     actionLock.current = true;
     const result = finish ? interruption.finish(brew.id, brew.executionRun ?? 1) : interruption.discard(brew.id, brew.executionRun ?? 1);
-    if (result.ok) router.replace(finish ? `/journal/${brew.id}?justCompleted=1` : `/brew/${brew.id}/prepare`);
+    if (result.ok) router.replace(finish ? `/brew/${brew.id}/complete` : `/brew/${brew.id}/prepare`);
     else { setState({ ...state, notice: result.message }); actionLock.current = false; }
   };
   if (steps.length === 0) return <main className="state-page"><p className="eyebrow">Brew data issue</p><h1>This Brew has no stages.</h1><p>Start is unavailable because the immutable Recipe Snapshot has no guidance steps.</p><div className="form-actions"><Link className="primary-button" href={`/recipes/${brew.sourceRecipeId}`}>Recipe Detail</Link><Link className="secondary-button" href="/discover">Discover</Link></div></main>;

@@ -72,7 +72,7 @@ export const quickPrepareSchema = z.object({
 export const flavorOverallImpressionSchema = z.enum(["liked", "neutral", "disliked"]);
 export const flavorRatingSchema = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]);
 export const flavorNoteSchema = z.enum(["floral", "citrus", "berry", "stone_fruit", "tropical", "nutty", "chocolate", "caramel", "tea_like", "spicy", "fermented", "clean", "juicy", "dry", "bitter", "sour"]);
-export const tasteTagSchema=z.enum(["sweet","sour","bitter","clean","full","light","aromatic","astringent","balanced"]);
+export const tasteTagSchema=z.enum(["sweet","sour","bitter","clean","full","light","aromatic","astringent","balanced","bright","smooth"]);
 const flavorFeedbackFields = z.object({
   stars:flavorRatingSchema.optional(), aroma:flavorRatingSchema.optional(), tasteTags:z.array(tasteTagSchema).refine(tags=>new Set(tags).size===tags.length,"Taste tags cannot be repeated.").optional(),
   overallImpression: flavorOverallImpressionSchema.optional(),

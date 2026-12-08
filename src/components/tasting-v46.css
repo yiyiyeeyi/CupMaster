@@ -1,0 +1,77 @@
+/* 沖完「喝一口」與這杯的結尾頁（原型 v46 rec2 / end）。只用 Base UI 2.3 token。 */
+body:has(.cm-taste) .app-shell { padding-bottom: 0; max-width: none; }
+main.cm-taste-page { padding: 0; min-height: 100svh; background: var(--color-photo-bg); color: var(--color-on-photo); }
+.cm-taste-status { padding: 96px var(--space-6); display: grid; gap: var(--space-3); }
+.cm-taste-status a { color: var(--color-on-photo); }
+
+.cm-taste {
+  position: fixed; inset: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; z-index: var(--z-nav);
+  overflow: hidden; display: flex; flex-direction: column; background: var(--color-photo-bg); color: var(--color-on-photo); font-family: var(--font-ui);
+}
+.cm-taste :is(h1, h2, p) { margin: 0; }
+.cm-taste button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cm-taste a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.cm-taste-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.cm-taste-bg { position: absolute; inset: 0; }
+.cm-taste-bg > img { object-fit: cover; object-position: 50% 30%; filter: var(--photo-film); transition: filter 1.6s ease, transform 1.6s ease; }
+.cm-taste-taste .cm-taste-bg > img { filter: var(--photo-film) blur(7px) brightness(.78) saturate(.8); transform: scale(1.08); }
+.cm-taste-shade { position: absolute; inset: 0; pointer-events: none; }
+.cm-taste-taste .cm-taste-shade { background: linear-gradient(var(--p-umber-a25), transparent 30%, var(--p-umber-a55) 70%, var(--p-umber-a80)); }
+.cm-taste-end .cm-taste-shade { background: linear-gradient(var(--p-umber-a55), transparent 18%, transparent 36%, var(--color-photo-bg) 58%); }
+
+/* 逐步出現 */
+.cm-taste-a1, .cm-taste-a2 { opacity: 0; transition: opacity 1.6s ease; }
+.cm-taste[data-shown="1"] .cm-taste-a1, .cm-taste[data-shown="2"] :is(.cm-taste-a1, .cm-taste-a2) { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .cm-taste-a1, .cm-taste-a2, .cm-taste-bg > img { transition: none; } }
+
+.cm-taste-top { position: absolute; left: var(--space-3); right: var(--space-3); top: max(env(safe-area-inset-top), 20px); height: 56px; z-index: 3; display: flex; align-items: center; gap: var(--space-2); }
+.cm-taste-top > span { flex: 1; }
+.cm-taste-top > button { min-height: 44px; padding: 0 var(--space-1); font-size: 13.5px; color: var(--color-on-photo-soft); }
+.cm-taste-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-pill); }
+.cm-taste-icon svg { width: 20px; height: 20px; fill: none; stroke: var(--color-on-photo); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cm-taste-chip { min-height: 36px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: var(--radius-pill); font-size: 13.5px; font-weight: 500;
+  background: var(--color-glass); backdrop-filter: var(--glass-blur, blur(12px)); -webkit-backdrop-filter: var(--glass-blur, blur(12px)); }
+
+.cm-taste-body { position: relative; z-index: 2; flex: 1; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; padding: 0 26px calc(120px + env(safe-area-inset-bottom)); }
+.cm-taste-sp { flex: 1; min-height: calc(max(env(safe-area-inset-top), 20px) + 120px); }
+
+.cm-taste-big { font: 400 44px/1.2 var(--font-serif); letter-spacing: .02em; }
+.cm-taste-meta { margin-top: 10px; font-size: 13px; line-height: 1.6; color: var(--color-on-photo-soft); }
+.cm-taste-end .cm-taste-meta { margin: 0 0 10px; }
+
+.cm-taste-say { position: relative; margin-top: 30px; border-bottom: 1px solid var(--color-on-photo-faint); }
+.cm-taste-say textarea { display: block; width: 100%; min-height: 76px; border: 0; outline: 0; resize: none; background: none; padding: 0 48px 8px 0; font: 400 24px/1.45 var(--font-serif); color: var(--color-on-photo); }
+.cm-taste-say textarea::placeholder { color: var(--color-on-photo-soft); opacity: .8; }
+.cm-taste-say:focus-within { border-bottom-color: var(--color-on-photo); }
+.cm-taste .cm-taste-mic { position: absolute; right: 0; top: 0; width: 44px; height: 44px; border-radius: var(--radius-pill); display: grid; place-items: center; background: var(--color-glass); transition: background .3s; }
+.cm-taste-mic svg { width: 18px; height: 18px; fill: none; stroke: var(--color-on-photo); stroke-width: 1.4; stroke-linecap: round; }
+.cm-taste .cm-taste-mic[aria-pressed="true"] { background: var(--color-on-photo); }
+.cm-taste-mic[aria-pressed="true"] svg { stroke: var(--color-photo-bg); }
+.cm-taste-heard { min-height: 18px; margin-top: 6px; font-size: 12.5px; color: var(--color-on-photo-soft); }
+.cm-taste-hint { margin-top: 18px; font-size: 12.5px; color: var(--color-on-photo-soft); }
+
+.cm-taste-words { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; }
+.cm-taste .cm-taste-words button { position: relative; min-height: 44px; font: 400 19px var(--font-serif); color: var(--color-on-photo-soft); transition: color .4s; }
+.cm-taste .cm-taste-words button[aria-pressed="true"] { color: var(--color-on-photo); }
+.cm-taste-words svg { position: absolute; left: -4px; bottom: 5px; width: calc(100% + 8px); height: 8px; fill: none; stroke: var(--color-on-photo); stroke-width: 1.6; stroke-linecap: round;
+  stroke-dasharray: 120; stroke-dashoffset: 120; transition: stroke-dashoffset .7s ease; }
+.cm-taste-words button[aria-pressed="true"] svg { stroke-dashoffset: 0; }
+.cm-taste-notice { margin-top: var(--space-3); font-size: 13px; }
+
+.cm-taste .cm-taste-save { position: absolute; left: 20px; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); height: 56px; z-index: 4; border-radius: var(--radius-pill);
+  display: grid; place-items: center; background: var(--color-on-photo); color: var(--color-photo-bg); font-size: 16px; font-weight: 500; letter-spacing: .06em; transition: transform .45s, opacity 1.6s ease; }
+.cm-taste .cm-taste-save:active { transform: scale(.96); transition-duration: .1s; }
+.cm-taste .cm-taste-save:disabled { opacity: .6; }
+.cm-taste .cm-taste-ghost { background: transparent; color: var(--color-on-photo); border: 1px solid var(--color-on-photo-faint); border-radius: 2px; letter-spacing: .12em; }
+
+/* 結尾頁 */
+.cm-taste-head { font: 400 26px/1.4 var(--font-serif); letter-spacing: .02em; }
+.cm-taste-quote { margin-top: 8px; font: 400 16px/1.6 var(--font-serif); color: var(--color-on-photo-soft); }
+.cm-taste-tags { margin-top: 8px; font-size: 13px; color: var(--color-on-photo-soft); }
+.cm-taste-rule { height: 1px; margin: 22px 0; background: var(--color-on-photo-faint); }
+.cm-taste-k { font-size: 11.5px; color: var(--color-on-photo-soft); }
+.cm-taste-next { margin-top: 6px; font: 400 22px/1.4 var(--font-serif); }
+.cm-taste-sub { margin-top: 4px; font-size: 13px; line-height: 1.6; color: var(--color-on-photo-soft); }
+.cm-taste .cm-taste-link { margin-top: var(--space-3); min-height: 44px; font-size: 13.5px; text-decoration: underline; text-underline-offset: 4px; }
+.cm-taste :is(button, a):focus-visible, .cm-taste textarea:focus-visible { outline: none; box-shadow: var(--focus-ring-photo); }

@@ -287,7 +287,7 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
       const result = executionPersistence.persist(brew.id, execution, anchor);
       executionSaveErrorRef.current = result.ok ? null : `${copy.timingSaveFailed} ${result.message}`;
       if (!result.ok) setNotice(`${copy.timingSaveFailed} ${result.message}`);
-      else if (execution.phase === "COMPLETED") router.replace(`/journal/${brew.id}?justCompleted=1`);
+      else if (execution.phase === "COMPLETED") router.replace(`/brew/${brew.id}/complete`);
       if (execution.phase === "COMPLETED") setCompletionSaveFailed(!result.ok);
     });
     const startTimer = window.setTimeout(() => {
@@ -317,7 +317,7 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
     const anchor = executionAnchorRef.current;
     if (!anchor) return;
     const result = executionPersistence.persist(brew.id, session.getSnapshot(), anchor);
-    if (result.ok) router.replace(`/journal/${brew.id}?justCompleted=1`);
+    if (result.ok) router.replace(`/brew/${brew.id}/complete`);
     else setNotice(`${copy.timingSaveFailed} ${result.message}`);
   }
 
@@ -389,7 +389,7 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
     if (!result.ok) { setNotice(result.message); startLock.current = false; return; }
     executionAnchorRef.current = null;
     session.dispose(); stopCamera();
-      router.replace(finish ? `/journal/${brew.id}?justCompleted=1` : `/brew/${brew.id}/prepare`);
+      router.replace(finish ? `/brew/${brew.id}/complete` : `/brew/${brew.id}/prepare`);
   }
 
   function enableVoiceStart() {

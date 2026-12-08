@@ -3,11 +3,12 @@ import type { LocalBrewPreparationRepository } from "@/repositories/local-brew-p
 import { writeBrewWithPreparationCleanup } from "@/application/preparation-completion";
 import type { Brew, BrewQuickRating, BrewRecordDetailsInput, BrewStageResult, FlavorFeedback, FlavorFeedbackInput, QuickPrepareInput, Recipe } from "@/domain";
 import { quickPrepareSchema } from "@/domain";
-import { assessAnalysisDataQuality, brewAnalysisResultSchema, buildBrewAnalysisInput, brewRecordDetailsInputSchema, createAnalysisFingerprint, flavorFeedbackInputSchema, normalizeBrewRecordDetailsInput } from "@/domain";
+import { assessAnalysisDataQuality, brewAnalysisResultSchema, buildBrewAnalysisInput, brewRecordDetailsInputSchema, createAnalysisFingerprint, flavorFeedbackInputSchema, flavorFeedbackSchema, normalizeBrewRecordDetailsInput } from "@/domain";
 import { createBrewDraft, createUniqueId } from "./brew-factory";
 import type { BrewAnalysisProvider } from "./brew-analysis-provider";
 import { RuleBasedBrewAnalysisProvider } from "./rule-based-brew-analysis-provider";
 import { calculateActiveSeconds } from "@/domain/brew-timer";
+import { QUICK_TASTE_TEXT_MAX, quickTastingFields } from "@/domain/quick-tasting";
 import type { BrewRepository, BrewWriteResult } from "@/repositories/brew-repository";
 
 export type BrewDomainErrorCode = "brew_not_found" | "invalid_execution_status" | "no_stages" | "invalid_stage_order" | "duplicate_stage_completion" | "stages_incomplete" | "already_completed" | "already_saved" | "invalid_quick_rating" | "invalid_feedback" | "feedback_not_found" | "already_skipped" | "invalid_record_details" | "analysis_already_pending" | "invalid_analysis_input" | "invalid_analysis_result" | "analysis_provider_failed" | "persistence_failed";
@@ -182,6 +183,24 @@ export class BrewService {
     const now = this.now();
     const feedback: FlavorFeedback = { ...(brew.flavorFeedback ?? { id: this.dependencies.createId?.() ?? createUniqueId(), brewId, flavorNotes: [], createdAt: now }), overallImpression: impression, updatedAt: now };
     const updated: Brew = { ...brew, flavorFeedback: feedback, updatedAt: now };
+    const written = writeBrewWithPreparationCleanup(this.repository, updated, this.dependencies.preparations);
+    return written.ok ? { ok: true, value: written.value } : { ok: false, code: "persistence_failed", message: written.message, latest: brew };
+  }
+
+  /** 沖完「喝一口」：一句話＋幾個感覺詞，不需要星等。沒有內容就不寫。 */
+  saveQuickTasting(brewId: string, input: { text?: string; words: readonly string[] }): BrewOperationResult {
+    const read = this.repository.getById(brewId);
+    if (!read.ok && !read.value) return { ok: false, code: "persistence_failed", message: read.message };
+    const brew = read.value;
+    if (!brew) return { ok: false, code: "brew_not_found", message: "找不到這一杯。" };
+    if (brew.executionStatus !== "completed") return { ok: false, code: "invalid_execution_status", message: "沖完後才能記錄感受。", latest: brew };
+    const text = input.text?.trim().slice(0, QUICK_TASTE_TEXT_MAX) || undefined, fields = quickTastingFields(input.words);
+    if (!text && !fields.flavorNotes.length && !fields.tasteTags.length) return { ok: true, value: brew };
+    const now = this.now(), previous = brew.flavorFeedback;
+    const feedback: FlavorFeedback = { ...(previous ?? { id: this.dependencies.createId?.() ?? createUniqueId(), brewId: brew.id, createdAt: now }), flavorNotes: fields.flavorNotes, tasteTags: fields.tasteTags, freeformNotes: text, updatedAt: now };
+    const parsed = flavorFeedbackSchema.safeParse(feedback);
+    if (!parsed.success) return { ok: false, code: "invalid_feedback", message: parsed.error.issues[0]?.message ?? "這杯的感受格式不對。", latest: brew };
+    const updated: Brew = { ...brew, flavorFeedback: parsed.data, feedbackStatus: "completed", updatedAt: now };
     const written = writeBrewWithPreparationCleanup(this.repository, updated, this.dependencies.preparations);
     return written.ok ? { ok: true, value: written.value } : { ok: false, code: "persistence_failed", message: written.message, latest: brew };
   }
