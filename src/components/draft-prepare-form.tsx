@@ -1,83 +1,56 @@
 "use client";
 import Link from "next/link";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Brew, QuickPrepareInput } from "@/domain";
-import { BrewService } from "@/application/brew-service";
+import type { Brew, Recipe } from "@/domain";
+import { BrewPreparationService } from "@/application/brew-preparation-service";
+import { switchPreparationRecipe, type PreparationSeed } from "@/application/quick-preparation";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
-import { Step } from "./preparation-controls";
-import "./prepare-v46.css";
-import { TextField } from "../../design/base-ui/components/Field";
+import { LocalBrewPreparationRepository } from "@/repositories/local-brew-preparation-repository";
+import { PreparationControls } from "./preparation-controls";
+import { PrepareTopBar } from "./brew-preparation-form";
 import { Button } from "../../design/base-ui/components/Button";
+import "./prepare-v46.css";
 import "./draft-prepare-v46.css";
 
-type Fields = { coffeeDose: number; waterTotal: number; waterTemperature: number; dripper: string; grindSetting: string; beanName: string; equipmentNotes: string; userGoal: string };
-type State = { status: "loading" } | { status: "missing" } | { status: "ready"; brew: Brew; error?: string };
+type State = { status: "loading" } | { status: "missing" } | { status: "ready"; brew: Brew; seed: PreparationSeed; error?: string };
 
-function values(b: Brew): Fields {
-  const s = b.recipeSnapshot;
-  return { coffeeDose: s.doseGrams.value, waterTotal: s.totalWaterGrams.value, waterTemperature: s.temperatureCelsius.value, dripper: s.dripper.value, grindSetting: s.grindDescription?.value ?? "", beanName: s.bean?.name ?? "", equipmentNotes: s.equipment?.notes ?? "", userGoal: s.userGoal ?? "" };
-}
-
-/** 還沒開始的這杯：回到準備，改好再開始（原型 v46 用字與樣式）。 */
-export function DraftPrepareForm({ brewId }: { brewId: string }) {
+/** 還沒開始的這杯：回到同一個準備畫面（原型 v46 從沖煮往回滑就是準備頁），改好再開始。 */
+export function DraftPrepareForm({ brewId, recipes = [] }: { brewId: string; recipes?: Recipe[] }) {
   const router = useRouter(), lock = useRef(false);
-  const [defaults, setDefaults] = useState<Fields | null>(null);
+  const [service] = useState(() => new BrewPreparationService(new LocalBrewRepository(), new LocalBrewPreparationRepository()));
   const [state, setState] = useState<State>({ status: "loading" });
-  const [fields, setFields] = useState<Fields | null>(null);
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      const read = new LocalBrewRepository().getById(brewId);
-      if (!read.value) { setState({ status: "missing" }); return; }
-      const initial = values(read.value); setDefaults(initial); setFields(initial); setState({ status: "ready", brew: read.value });
+      const read = service.loadDraft(brewId);
+      setState(read.ok ? { status: "ready", brew: read.brew, seed: read.seed } : { status: "missing" });
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [brewId]);
+  }, [brewId, service]);
 
-  if (state.status === "loading" || (state.status === "ready" && !fields)) return <main className="cm-draft"><p role="status" className="cm-draft-sub">正在讀取這杯…</p></main>;
-  if (state.status === "missing" || !fields) return <main className="cm-draft"><h1 className="cm-draft-title">找不到這杯</h1><Link className="cm-draft-link" href="/brew/prepare">回到準備 →</Link></main>;
-  const brew = state.brew;
+  if (state.status === "loading") return <main className="cm-draft"><p role="status" className="cm-draft-sub">正在讀取這杯…</p></main>;
+  if (state.status === "missing") return <main className="cm-draft"><h1 className="cm-draft-title">找不到這杯</h1><Link className="cm-draft-link" href="/brew/prepare">回到準備 →</Link></main>;
+  const { brew, seed } = state;
   if (brew.executionStatus !== "not_started") return <main className="cm-draft"><h1 className="cm-draft-title">{brew.executionStatus === "completed" ? "這杯已經沖完了" : "這杯已經開始了"}</h1>
     <Link className="cm-draft-link" href={brew.executionStatus === "completed" ? `/journal/${encodeURIComponent(brew.id)}` : `/brew/${encodeURIComponent(brew.id)}`}>{brew.executionStatus === "completed" ? "看這一杯 →" : "回去繼續沖 →"}</Link></main>;
 
-  const set = <K extends keyof Fields>(key: K, value: Fields[K]) => setFields(current => current && { ...current, [key]: value });
-  const changed = defaults !== null && (["coffeeDose", "waterTotal", "waterTemperature", "dripper", "grindSetting"] as const).some(key => fields[key] !== defaults[key]);
-  const reset = () => { const base = defaults; if (base) setFields(current => current && { ...current, coffeeDose: base.coffeeDose, waterTotal: base.waterTotal, waterTemperature: base.waterTemperature, dripper: base.dripper, grindSetting: base.grindSetting }); };
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (lock.current || !fields) return;
-    lock.current = true;
-    const input: QuickPrepareInput = { recipeVersionId: String(brew.recipeSnapshot.sourceRecipeVersion ?? 1), ...fields };
-    const result = new BrewService(new LocalBrewRepository()).confirmDraftPrepare(brew.id, input);
-    if (result.ok) router.push(`/brew/${encodeURIComponent(brew.id)}`);
-    else { setState({ status: "ready", brew: result.latest ?? brew, error: result.message }); lock.current = false; }
+  const setSeed = (next: PreparationSeed) => setState(current => current.status === "ready" ? { ...current, seed: next, error: undefined } : current);
+  const available = recipes.length ? recipes : [];
+  function restart() {
+    if (lock.current) return; lock.current = true;
+    const result = service.updateDraft(brew.id, seed);
+    if (result.ok) { router.push(`/brew/${encodeURIComponent(brew.id)}`); return; }
+    setState(current => current.status === "ready" ? { ...current, error: result.message } : current); lock.current = false;
   }
-  const ratio = fields.coffeeDose > 0 ? (fields.waterTotal / fields.coffeeDose).toFixed(1) : "—";
-
-  return <main className="cm-draft">
-    <header className="cm-draft-top">
-      <Link href="/brew/prepare" className="cm-draft-icon" aria-label="回到準備"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg></Link>
-    </header>
-    <p className="cm-draft-sub">這杯還沒開始</p>
-    <h1 className="cm-draft-title">{brew.recipeSnapshot.title}</h1>
-    <p className="cm-draft-sub">改好就再開始一次，剛剛那段不會記下來。</p>
-    <form onSubmit={submit} className="cm-draft-form">
-      {state.error && <p role="alert" className="cm-draft-error">{state.error}</p>}
-      <section className="cm-draft-sec" aria-labelledby="cm-draft-ratio">
-        <div className="cm-draft-h"><h2 id="cm-draft-ratio">粉水比</h2><span>1:{ratio}</span></div>
-        <div className="cm-draft-row"><span>粉</span><Step label="粉量" unit="g" value={fields.coffeeDose} onStep={d => set("coffeeDose", Math.min(100, Math.max(1, fields.coffeeDose + d * 0.5)))} /></div>
-        <div className="cm-draft-row"><span>水</span><Step label="水量" unit="g" value={fields.waterTotal} onStep={d => set("waterTotal", Math.min(2000, Math.max(10, fields.waterTotal + d * 5)))} /></div>
-        <div className="cm-draft-row"><span>水溫</span><Step label="水溫" unit="°C" value={fields.waterTemperature} onStep={d => set("waterTemperature", Math.min(100, Math.max(60, fields.waterTemperature + d)))} /></div>
-        {changed && <button type="button" className="cm-draft-link" onClick={reset}>改回這杯原本的數字</button>}
-      </section>
-      <section className="cm-draft-sec">
-        <TextField label="濾杯" value={fields.dripper} maxLength={80} onChange={event => set("dripper", event.currentTarget.value)} />
-        <TextField label="研磨" value={fields.grindSetting} maxLength={100} onChange={event => set("grindSetting", event.currentTarget.value)} />
-        <TextField label="豆子" value={fields.beanName} maxLength={100} onChange={event => set("beanName", event.currentTarget.value)} />
-        <TextField label="這杯想要" value={fields.userGoal} maxLength={120} onChange={event => set("userGoal", event.currentTarget.value)} />
-        <TextField label="器材備註" value={fields.equipmentNotes} maxLength={300} onChange={event => set("equipmentNotes", event.currentTarget.value)} />
-      </section>
-      <div className="cm-draft-cta"><Button type="submit" block>再開始 →</Button></div>
+  return <main className="cm-prep">
+    <PrepareTopBar back="/brew/prepare" title={seed.snapshot.bean?.name ?? seed.snapshot.title} />
+    <form onSubmit={event => { event.preventDefault(); restart(); }}>
+      <PreparationControls key={seed.plan.sourceRecipeId + ":" + seed.snapshot.sourceRecipeVersion} seed={seed} onChange={setSeed} recipes={available} onRecipe={selected => setSeed(switchPreparationRecipe(seed, selected))} />
+      <div className="cm-prep-pad cm-prep-notes-area">
+        {state.error && <p className="cm-prep-error" role="alert">{state.error}</p>}
+      </div>
+      <div className="cm-prep-fade" aria-hidden="true" />
+      <Button type="submit" size="lg" block className="cm-prep-cta">再開始<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12M10.5 4.5 15 9l-4.5 4.5" /></svg></Button>
     </form>
   </main>;
 }

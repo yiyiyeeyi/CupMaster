@@ -199,3 +199,28 @@ describe("local brew preparation", () => {
     expect(graph.valid).toBe(true);
   });
 });
+
+describe("editing a cup that has not started", () => {
+  it("writes the whole edited preparation back onto the same draft and refuses once it has started", () => {
+    const s = seed();
+    const created = s.service.create(s.value);
+    expect(created.ok).toBe(true); if (!created.ok) return;
+    const loaded = s.service.loadDraft(created.value.id);
+    expect(loaded.ok).toBe(true); if (!loaded.ok) return;
+    const edited = structuredClone(loaded.seed);
+    edited.snapshot.equipment = { dripper: edited.snapshot.dripper.value, grinder: "Comandante C40", accessories: ["Lilydrip"] };
+    edited.snapshot.steps[0].pourMethod = "outward";
+    const updated = s.service.updateDraft(created.value.id, edited);
+    expect(updated.ok).toBe(true); if (!updated.ok) return;
+    const reread = s.brews.getById(created.value.id).value;
+    expect(reread?.id).toBe(created.value.id);
+    expect(reread?.executionStatus).toBe("not_started");
+    expect(reread?.recipeSnapshot.equipment).toMatchObject({ grinder: "Comandante C40", accessories: ["Lilydrip"] });
+    expect(reread?.recipeSnapshot.steps[0].pourMethod).toBe("outward");
+    expect(reread?.brewPlan.id).toBe(created.value.brewPlan.id);
+    const started = new BrewService(s.brews).startBrewSession(created.value.id);
+    expect(started.ok).toBe(true);
+    expect(s.service.updateDraft(created.value.id, edited).ok).toBe(false);
+  });
+});
+

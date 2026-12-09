@@ -16,7 +16,7 @@ export const guidedBrewCopy = {
   close: "關閉",
   newBrewReady: "準備好再沖一杯了嗎？",
   chooseRecipe: "挑選食譜",
-  backToPrepare: "返回 Quick Prepare",
+  backToPrepare: "回到準備",
   returnQuestion: "沖煮中，返回將會遺失數據，確認返回？",
   returnYes: "是",
   returnNo: "否",

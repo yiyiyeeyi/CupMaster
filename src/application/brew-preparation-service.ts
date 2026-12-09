@@ -52,4 +52,31 @@ export class BrewPreparationService {
     if (!parsed.success) return { ok: false as const, message: "請檢查沖煮參數。" };
     return this.brews.createDraft(parsed.data);
   }
+  /** 還沒開始的這杯：從草稿讀出準備畫面要用的 seed。 */
+  loadDraft(brewId: string) {
+    const read = this.brews.getById(brewId);
+    if (!read.ok && !read.value) return { ok: false as const, message: read.message };
+    const brew = read.value;
+    if (!brew) return { ok: false as const, code: "missing" as const, message: "找不到這杯。" };
+    const seed: BrewPreparation = { ...(brew.beanId && { beanId: brew.beanId }), snapshot: structuredClone(brew.recipeSnapshot), plan: structuredClone(brew.brewPlan), sourceBrewId: null, appliedAdjustment: null };
+    return { ok: true as const, brew, seed };
+  }
+
+  /** 回到準備改好再開始：把整份準備（豆子、研磨刻度、配件、每段注水…）寫回同一杯草稿。已經開始的杯子不能改。 */
+  updateDraft(brewId: string, seed: BrewPreparation) {
+    const read = this.brews.getById(brewId);
+    if (!read.ok && !read.value) return { ok: false as const, message: read.message };
+    const brew = read.value;
+    if (!brew) return { ok: false as const, message: "找不到這杯。" };
+    if (brew.executionStatus !== "not_started") return { ok: false as const, message: "這杯已經開始了，不能再改準備。" };
+    const normalized = synchronizePreparation(seed), at = this.now();
+    if (normalized.beanId) { const catalog = this.beans.read(); if (!catalog.ok || !catalog.value.beans.some(bean => bean.id === normalized.beanId && !bean.deletedAt)) delete normalized.beanId; }
+    if (!isValidPreparation(normalized)) return { ok: false as const, message: "請檢查沖煮參數與階段秒數。" };
+    const updated: Brew = { ...brew, ...(normalized.beanId && { beanId: normalized.beanId }), sourceRecipeId: normalized.plan.sourceRecipeId,
+      brewPlan: { ...normalized.plan, id: brew.brewPlan.id, createdAt: brew.brewPlan.createdAt }, recipeSnapshot: { ...normalized.snapshot, createdAt: at }, updatedAt: at };
+    if (!normalized.beanId) delete updated.beanId;
+    const parsed = brewPersistenceSchema.safeParse(updated);
+    if (!parsed.success) return { ok: false as const, message: "請檢查沖煮參數。" };
+    return this.brews.updateDraft(parsed.data);
+  }
 }

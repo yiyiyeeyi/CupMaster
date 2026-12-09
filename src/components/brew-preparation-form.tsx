@@ -69,7 +69,7 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
 }
 
 /** 頂部列：返回固定在上面，往下捲時豆名／沖法收成小標題。 */
-function PrepareTopBar({ back, title }: { back: string; title: string }) {
+export function PrepareTopBar({ back, title }: { back: string; title: string }) {
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const update = () => { const p = Math.min(1, Math.max(0, (window.scrollY - 150) / 70)); bar.current?.style.setProperty("--p", String(p)); bar.current?.toggleAttribute("data-solid", p > .5); };
