@@ -22,6 +22,7 @@ import { LiveBrewHud, LivePauseSheet } from "./live-brew-hud";
 import Image from "next/image";
 import { PourPathGuide } from "./pour-path-guide";
 import { useLiveLayout } from "./live-layout";
+import { BrewTasting } from "./brew-tasting";
 import { brewSheetCopy as sheetCopy } from "./brew-sheet-copy";
 import { guidedBrewCopy as copy } from "./guided-brew-copy";
 import "./guided-brew-camera.css";
@@ -230,6 +231,16 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
     analyzer.reset();
   }, [analyzer, camera]);
 
+  /**
+   * 原型 v46 live.js toRecord()：沖完不換頁。鏡頭畫面原地起霧，「喝一口。」直接寫在上面。
+   * 網址換成 /complete，重新整理或返回時會回到同一個記錄。
+   */
+  const beginRecord = useCallback(() => {
+    samplerRef.current?.stop();
+    setHaze(true);
+    window.history.replaceState(null, "", `/brew/${encodeURIComponent(brew.id)}/complete`);
+  }, [brew.id]);
+
   function chooseTimerVoice() {
     stopCamera();
     session.selectMode("timer_voice");
@@ -308,12 +319,7 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
       const result = executionPersistence.persist(brew.id, execution, anchor);
       executionSaveErrorRef.current = result.ok ? null : `${copy.timingSaveFailed} ${result.message}`;
       if (!result.ok) setNotice(`${copy.timingSaveFailed} ${result.message}`);
-      else if (execution.phase === "COMPLETED") {
-        // 原型 v46：沖完畫面原地起霧，再接到記錄這杯
-        setHaze(true);
-        const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-        window.setTimeout(() => router.replace(`/brew/${brew.id}/complete`), calm ? 0 : 1100);
-      }
+      else if (execution.phase === "COMPLETED") beginRecord();
       if (execution.phase === "COMPLETED") setCompletionSaveFailed(!result.ok);
     });
     const startTimer = window.setTimeout(() => {
@@ -337,13 +343,14 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
       window.clearTimeout(startTimer);
       resources.dispose();
     };
-  }, [brew.id, camera, executionPersistence, router, session, startCamera, startGuidedBrew, stopCamera]);
+  }, [beginRecord, brew.id, camera, executionPersistence, router, session, startCamera, startGuidedBrew, stopCamera]);
+
 
   function retryCompletion() {
     const anchor = executionAnchorRef.current;
     if (!anchor) return;
     const result = executionPersistence.persist(brew.id, session.getSnapshot(), anchor);
-    if (result.ok) router.replace(`/brew/${brew.id}/complete`);
+    if (result.ok) beginRecord();
     else setNotice(`${copy.timingSaveFailed} ${result.message}`);
   }
 
@@ -521,7 +528,7 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
         backdrop={backdrop}
         message={message}
         actions={actions}
-        overlay={paused && !overrun ? <LivePauseSheet onResume={() => session.resume(executionNow())} onDiscard={() => decideOverrun(false)} /> : null}
+        overlay={haze ? <BrewTasting brewId={brew.id} live /> : paused && !overrun ? <LivePauseSheet onResume={() => session.resume(executionNow())} onDiscard={() => decideOverrun(false)} /> : null}
       />
       <div className="cm-live-wake"><LiveBrewWakeLock preparing={isSetup} active={snapshot.phase !== "COMPLETED"} /></div>
     </main>

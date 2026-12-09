@@ -218,3 +218,8 @@ main.cm-taste-page { padding: 0; min-height: 100svh; background: var(--color-pho
 .cm-taste-end .cm-shr button:nth-child(2) path { animation-delay: 6.5s; } .cm-taste-end .cm-shr button:nth-child(3) path { animation-delay: 6.8s; }
 .cm-taste-end.is-all :is(.cm-rv, .cm-pdl path, .cm-shr path) { animation-duration: .5s; animation-delay: 0s !important; }
 @media (prefers-reduced-motion: reduce) { .cm-taste-end .cm-rv { animation: none; opacity: 1; transform: none; } .cm-pdl path { animation: none; stroke-dashoffset: 0; } }
+
+/* 沖完直接疊在沖煮畫面上：背景透明，看得到起霧的鏡頭（原型 v46 .lv.haze + .rec2） */
+.cm-taste.is-live { background: transparent; animation: cm-taste-live-in .8s ease .4s both; }
+@keyframes cm-taste-live-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cm-taste.is-live { animation: none; } }

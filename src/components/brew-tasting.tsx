@@ -29,7 +29,10 @@ function Underline() {
 }
 
 /** 沖完：先「喝一口」說一句，再到這杯的結尾頁。原型 v46 的 rec2 ＋ end.html。 */
-export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: boolean }) {
+/**
+ * 記錄這杯。live：沖完直接疊在沖煮畫面上（原型 v46），背景是起霧的鏡頭畫面，不另外放照片。
+ */
+export function BrewTasting({ brewId, edit = false, live = false }: { brewId: string; edit?: boolean; live?: boolean }) {
   const router = useRouter();
   const [state, setState] = useState<State>({ status: "loading" });
   const [text, setText] = useState(""), [words, setWords] = useState<string[]>([]);
@@ -61,7 +64,7 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
   useEffect(() => () => dictation.current?.dispose(), []);
 
   const cupPhoto = useBrewPhoto(brewId);
-  if (state.status === "loading") return <main className="cm-taste-page"><p className="cm-taste-status" role="status">正在讀取這一杯…</p></main>;
+  if (state.status === "loading") return live ? null : <main className="cm-taste-page"><p className="cm-taste-status" role="status">正在讀取這一杯…</p></main>;
   if (state.status === "missing") return <main className="cm-taste-page"><div className="cm-taste-status"><h1>找不到這一杯</h1><p>{state.message}</p><Link href="/journal">回日誌</Link></div></main>;
 
   const { brew } = state, plan = brew.brewPlan, snapshot = brew.recipeSnapshot;
@@ -107,12 +110,13 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
   const when = new Date(brew.completedAt ?? brew.updatedAt).toLocaleString("zh-TW", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
   const again = `/brew/prepare?sourceBrewId=${encodeURIComponent(brew.id)}`;
 
-  return <main className="cm-taste-page">
-    <section className={`cm-taste cm-taste-${state.step}${state.step === "end" && allShown ? " is-all" : ""}`} data-shown={shown} aria-labelledby="cm-taste-h" onClick={state.step === "end" ? event => { if (!(event.target as Element).closest("a, button, input, textarea")) setAllShown(true); } : undefined}>
-      <div className="cm-taste-bg" aria-hidden="true">{cupPhoto
+  const Shell = live ? "div" : "main";
+  return <Shell className={live ? "cm-taste-live" : "cm-taste-page"}>
+    <section className={`cm-taste${live ? " is-live" : ""} cm-taste-${state.step}${state.step === "end" && allShown ? " is-all" : ""}`} data-shown={shown} aria-labelledby="cm-taste-h" onClick={state.step === "end" ? event => { if (!(event.target as Element).closest("a, button, input, textarea")) setAllShown(true); } : undefined}>
+      {!live && <div className="cm-taste-bg" aria-hidden="true">{cupPhoto
         // eslint-disable-next-line @next/next/no-img-element -- 這杯鏡頭取的照片（本機 blob）；沖完就在它上面起霧、寫字。
         ? <img src={cupPhoto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
-        : <Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" />}</div>
+        : <Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" />}</div>}
       <div className="cm-taste-shade" aria-hidden="true" />
       {state.step === "pick" ? <>
         <div className="cm-taste-top cm-taste-a1"><span /><button type="button" onClick={() => finishTasting(true)} disabled={saving}>先跳過</button></div>
@@ -185,5 +189,5 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
         {share === "qr" && <QrSlip url={shareData().url} onClose={() => setShare(null)} />}
       </>}
     </section>
-  </main>;
+  </Shell>;
 }
