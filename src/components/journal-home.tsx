@@ -13,6 +13,7 @@ import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { LocalBrewPreparationRepository } from "@/repositories/local-brew-preparation-repository";
 import { HandNote } from "../../design/base-ui/components/Cupmaster";
 import { BeanBag } from "./bean-bag";
+import { CupPicture, useBrewPhoto } from "./cup-picture";
 import { flyIntoJournal } from "./journal-fly";
 import { journalCopy as copy } from "./journal-copy";
 import "./journal-v46.css";
@@ -30,6 +31,13 @@ function DayBags({ brews }: { brews: Brew[] }) {
 }
 
 /** 日誌：一週的小月曆、下一杯一句話、一天一篇（原型 v46）。 */
+/** 一篇的大照片（沖煮時鏡頭取的）；沒有就留灰底，豆袋站在右下角。 */
+function EntryPhoto({ brewId }: { brewId: string }) {
+  const photo = useBrewPhoto(brewId);
+  // eslint-disable-next-line @next/next/no-img-element -- 手機本機的 blob 圖，不經 next/image。
+  return photo ? <img className="cm-cup-photo" src={photo} alt="" /> : null;
+}
+
 export function JournalHome() {
   const search = useSearchParams(), fresh = search.get("new");
   const [service] = useState(() => new JournalService(new LocalBrewRepository(), new LocalBrewPreparationRepository()));
@@ -89,6 +97,7 @@ export function JournalHome() {
     return <article className={`cm-jr-entry${isNew ? " is-new" : ""}${picked === journalDateKey(at(brew)) ? " is-picked" : ""}`} key={brew.id} id={`cup-${brew.id}`} data-day={journalDateKey(at(brew))}>
       <div className="cm-jr-dh"><i>{dayLabel(done)}</i><span>週{WEEKDAY[done.getDay()]} · {journalTimeOfDay(done)}</span>{isNew && <HandNote className="cm-jr-new">just now</HandNote>}</div>
       <Link className="cm-jr-ph" href={`/journal/${encodeURIComponent(brew.id)}`} aria-label={`打開 ${dayLabel(done)} 這一杯`}>
+        <EntryPhoto brewId={brew.id} />
         <span className="cm-jr-still"><BeanBag beanId={brew.beanId} name={beanOf(brew) ?? ""} /></span>
       </Link>
       {next.title !== "照這樣再沖一次" && <HandNote lang="zh" className="cm-jr-nx">{next.title}</HandNote>}
@@ -113,7 +122,7 @@ export function JournalHome() {
     return <div className="cm-jr-grid">{cups.map(brew => {
       const done = new Date(at(brew)), head = done.getMonth() !== month ? <p className="cm-jr-gm" key={`m-${brew.id}`}>{done.getMonth() + 1} 月</p> : null;
       month = done.getMonth();
-      return [head, <Link key={brew.id} className="cm-jr-t" href={`/journal/${encodeURIComponent(brew.id)}`} aria-label={`打開 ${dayLabel(done)} 這一杯`}><span className="cm-jr-tp"><BeanBag beanId={brew.beanId} name={beanOf(brew) ?? ""} /></span><i>{dayLabel(done)}</i></Link>];
+      return [head, <Link key={brew.id} className="cm-jr-t" href={`/journal/${encodeURIComponent(brew.id)}`} aria-label={`打開 ${dayLabel(done)} 這一杯`}><span className="cm-jr-tp"><CupPicture brewId={brew.id} beanId={brew.beanId} bean={beanOf(brew) ?? ""} /></span><i>{dayLabel(done)}</i></Link>];
     })}</div>;
   }
 

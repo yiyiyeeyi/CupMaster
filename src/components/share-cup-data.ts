@@ -3,7 +3,7 @@ import { formatGrindSetting, grindSettingGrinderName } from "@/domain/grinders";
 import type { ShareCupData } from "./share-cards";
 
 /** 這杯要放上分享卡的數字：有量到的用量到的，沒有就用這杯當時的配方；研磨、時間沒有就不寫。 */
-export function shareCupData(brew: Brew, feel: string, origin: string): ShareCupData {
+export function shareCupData(brew: Brew, feel: string, origin: string, photo?: string | null): ShareCupData {
   const s = brew.recipeSnapshot, d = brew.recordDetails;
   const g = d?.equipment?.grind ?? s.grind;
   const grind = g ? `${grindSettingGrinderName(g)} ${formatGrindSetting(g)}` : [d?.equipment?.grinder, d?.equipment?.grinderSetting].filter(Boolean).join(" ") || [s.equipment?.grinder, s.equipment?.grinderSetting].filter(Boolean).join(" ") || null;
@@ -21,7 +21,8 @@ export function shareCupData(brew: Brew, feel: string, origin: string): ShareCup
     grind,
     seconds: brew.actualTotalTimeSeconds ?? null,
     pours: steps.filter(step => step.targetWaterGrams > 0).map(step => ({ grams: step.targetWaterGrams, start: steps.slice(0, steps.indexOf(step)).reduce((sum, prev) => sum + (prev.durationSeconds ?? 0), 0) })),
-    photo: "/images/prepare-cover.jpg",
+    // 這杯有鏡頭取的照片就用它；沒有時先用準備頁那張沖煮照當底。
+    photo: photo ?? "/images/prepare-cover.jpg",
     url: `${origin}${path}`,
   };
 }

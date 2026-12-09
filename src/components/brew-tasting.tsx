@@ -1,4 +1,5 @@
 "use client";
+import { useBrewPhoto } from "./cup-picture";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -59,6 +60,7 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
   }, [step]);
   useEffect(() => () => dictation.current?.dispose(), []);
 
+  const cupPhoto = useBrewPhoto(brewId);
   if (state.status === "loading") return <main className="cm-taste-page"><p className="cm-taste-status" role="status">正在讀取這一杯…</p></main>;
   if (state.status === "missing") return <main className="cm-taste-page"><div className="cm-taste-status"><h1>找不到這一杯</h1><p>{state.message}</p><Link href="/journal">回日誌</Link></div></main>;
 
@@ -96,7 +98,7 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
   };
   const saveGuide = (guided: GuidedTasting) => saveMode(() => service().saveGuidedTasting(brew.id, guided));
   const saveCooled = (cooled: CooledTastingValue) => { let ok = false; saveMode(() => { const result = service().saveCooled(brew.id, cooled); ok = result.ok; return result; }); return ok; };
-  const shareData = () => shareCupData(brew, cupHeadline(saidText, savedWords), window.location.origin);
+  const shareData = () => shareCupData(brew, cupHeadline(saidText, savedWords), window.location.origin, cupPhoto);
   const saveSheet = (sheet: CuppingSheet) => saveMode(() => service().saveCupping(brew.id, sheet));
 
   const saidText = brew.flavorFeedback?.freeformNotes, savedGuide = brew.flavorFeedback?.guided, savedWords = savedGuide ? guidedWords(savedGuide) : quickTasteWordsFrom(brew.flavorFeedback);
@@ -107,7 +109,10 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
 
   return <main className="cm-taste-page">
     <section className={`cm-taste cm-taste-${state.step}${state.step === "end" && allShown ? " is-all" : ""}`} data-shown={shown} aria-labelledby="cm-taste-h" onClick={state.step === "end" ? event => { if (!(event.target as Element).closest("a, button, input, textarea")) setAllShown(true); } : undefined}>
-      <div className="cm-taste-bg" aria-hidden="true"><Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" /></div>
+      <div className="cm-taste-bg" aria-hidden="true">{cupPhoto
+        // eslint-disable-next-line @next/next/no-img-element -- 這杯鏡頭取的照片（本機 blob）；沖完就在它上面起霧、寫字。
+        ? <img src={cupPhoto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+        : <Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" />}</div>
       <div className="cm-taste-shade" aria-hidden="true" />
       {state.step === "pick" ? <>
         <div className="cm-taste-top cm-taste-a1"><span /><button type="button" onClick={() => finishTasting(true)} disabled={saving}>先跳過</button></div>

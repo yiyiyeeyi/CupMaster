@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { Brew, Recipe } from "@/domain";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { LocalSavedRecipeRepository } from "@/repositories/local-saved-recipe-repository";
-import { BeanBag } from "./bean-bag";
+import { CupPicture } from "./cup-picture";
 import "./recipe-v46.css";
 import { cupTasteWords } from "@/domain/cup-tasting";
 
@@ -50,7 +50,7 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
     {mine.length ? <>
       <p className="cm-rc-sum"><b>{mine.length}</b> 杯{top ? ` · 最常說${top}` : ""}</p>
       <div className="cm-rc-grid">{mine.slice(0, 12).map(brew => { const words = cupTasteWords(brew.flavorFeedback); const bean = brew.recordDetails?.bean?.name ?? brew.recipeSnapshot.bean?.name ?? null; return <Link key={brew.id} className="cm-rc-card" href={`/journal/${encodeURIComponent(brew.id)}`}>
-        <span className="cp" aria-hidden="true"><BeanBag beanId={brew.beanId} name={bean ?? ""} className="still" /></span>
+        <span className="cp" aria-hidden="true"><CupPicture brewId={brew.id} beanId={brew.beanId} bean={bean ?? ""} stillClass="still" /></span>
         <b>{words.length ? `喝起來${words.join("、")}` : brew.flavorFeedback?.freeformNotes || "安安靜靜地喝完了"}</b>
         <small>{bean ?? "沒有記錄豆子"}</small>
       </Link>; })}</div>

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Brew, BrewRecipeSnapshot } from "@/domain";
+import { CupPicture } from "./cup-picture";
 import { formatGrindSetting, grindSettingGrinderName } from "@/domain/grinders";
 import { journalTimeOfDay } from "@/domain/journal-week";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
@@ -60,7 +61,7 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
     <div className="cm-cup-tb is-split">{back}{brew.recordStatus === "saved" && <Link href={`/journal/${encodeURIComponent(brew.id)}/edit`} className="cm-cup-bk" aria-label="編輯這杯"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16h3.2L15.6 7.6a1.6 1.6 0 0 0 0-2.3l-.9-.9a1.6 1.6 0 0 0-2.3 0L4 12.8Z" /></svg></Link>}</div>
     {state.notice && <p className="cm-cup-notice" role="status">{state.notice}</p>}
 
-    <div className="cm-cup-cov" aria-hidden="true"><BeanBag beanId={brew.beanId} name={bean ?? ""} className="cm-cup-still" /></div>
+    <div className="cm-cup-cov" aria-hidden="true"><CupPicture brewId={brew.id} beanId={brew.beanId} bean={bean ?? ""} stillClass="cm-cup-still" /></div>
 
     <p className="cm-cup-k">{bean ? `${bean} × ${s.title}` : s.title}</p>
     <h1 className="cm-cup-qt">
