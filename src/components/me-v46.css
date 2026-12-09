@@ -107,3 +107,10 @@ main.cm-me, main.cm-set { min-height: 100svh; max-width: var(--page-max, 440px);
 .cm-me-lrn a.is-ok { color: var(--color-text); }
 .cm-me-lrn a.is-ok .cm-learn-ic { stroke: var(--color-text); }
 @media (prefers-reduced-motion: reduce) { .cm-me-gr b.is-sw { animation: none; } }
+
+/* 一個選項一頁：從右邊推進來，左上角退回去（原型 me.js page/pick） */
+.cm-set-pg { position: fixed; inset: 0; z-index: 40; overflow-y: auto; max-width: var(--page-max, 440px); margin: 0 auto; padding: 0 24px 40px; background: var(--color-bg); animation: cm-set-in .38s cubic-bezier(.2, .9, .25, 1) both; box-shadow: -12px 0 30px rgba(0, 0, 0, .06); }
+.cm-set-pg.is-out { animation: cm-set-out .28s ease-in both; }
+@keyframes cm-set-in { from { transform: translateX(100%); } }
+@keyframes cm-set-out { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .cm-set-pg, .cm-set-pg.is-out { animation-duration: .01s; } }

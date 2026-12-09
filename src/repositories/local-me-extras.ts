@@ -22,3 +22,14 @@ export function readGearExtra(storage?: Port): GearExtra {
 export function saveGearExtra(value: GearExtra, storage?: Port): boolean {
   try { port(storage)?.setItem(GEAR_KEY, JSON.stringify(gearExtraSchema.parse(value))); return true; } catch { return false; }
 }
+
+/** 設定裡的小開關，只存在這台裝置。沒設過就是預設（開）。 */
+const PREFS_KEY = "cupmaster:prefs";
+export const mePrefsSchema = z.object({ coolReminder: z.boolean().optional() });
+export type MePrefs = z.infer<typeof mePrefsSchema>;
+export function readPrefs(storage?: Port): MePrefs {
+  try { const raw = port(storage)?.getItem(PREFS_KEY); return raw ? mePrefsSchema.parse(JSON.parse(raw)) : {}; } catch { return {}; }
+}
+export function savePrefs(value: MePrefs, storage?: Port): boolean {
+  try { port(storage)?.setItem(PREFS_KEY, JSON.stringify(mePrefsSchema.parse(value))); return true; } catch { return false; }
+}

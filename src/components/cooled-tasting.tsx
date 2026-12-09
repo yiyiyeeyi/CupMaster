@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { readPrefs } from "@/repositories/local-me-extras";
 import { createPortal } from "react-dom";
 import { COOLED_CHANGES, cooledLine, type CooledChange, type CooledTasting } from "@/domain/cup-tasting";
 
@@ -19,6 +20,7 @@ export function CoolLater({ cooled, hot, bean, saving, onSave }: {
   const [remindAt, setRemindAt] = useState<Date | null>(null);
   const [banner, setBanner] = useState(false);
   const [open, setOpen] = useState(false);
+  const [reminderOn] = useState(() => readPrefs().coolReminder !== false);
   const [pick, setPick] = useState<CooledChange | null>(cooled?.change ?? null);
   const [note, setNote] = useState(cooled?.note ?? "");
   const hide = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -51,7 +53,7 @@ export function CoolLater({ cooled, hot, bean, saving, onSave }: {
     <p className="cm-cool-later">
       {cooled ? <>涼了以後也記下了，跟熱的時候放在同一杯。<button type="button" onClick={openSheet}>改一下</button></>
         : remindAt ? <>涼了味道會變。<button type="button" onClick={openSheet}>好，{clock(remindAt)} 提醒你</button></>
-        : <>涼了味道會變。<button type="button" onClick={remind}>十分鐘後輕輕提醒我</button></>}
+        : <>涼了味道會變。{reminderOn ? <button type="button" onClick={remind}>十分鐘後輕輕提醒我</button> : <button type="button" onClick={openSheet}>現在記下來</button>}</>}
     </p>
 {remindAt && createPortal(<button type="button" className={`cm-cool-ntf${banner ? " is-on" : ""}`} onClick={openSheet} tabIndex={banner ? 0 : -1} aria-hidden={!banner}>
       <b>CupMaster　{remindAt ? clock(remindAt) : ""}</b><span>涼了，再喝一口？跟我說說現在的味道。</span>
