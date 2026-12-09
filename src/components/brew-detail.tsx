@@ -1,4 +1,5 @@
 "use client";
+import { isUserRecipeId } from "@/domain/user-recipe";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Brew, BrewRecipeSnapshot } from "@/domain";
@@ -47,7 +48,8 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
   const dose = d?.actualDoseGrams ?? s.doseGrams.value, water = d?.actualWaterGrams ?? s.totalWaterGrams.value;
   const ratio = dose ? Number((water / dose).toFixed(1)) : null;
   const when = `${done.getMonth() + 1}.${String(done.getDate()).padStart(2, "0")} ${journalTimeOfDay(done)}`;
-  const recipeHref = brew.sourceRecipeId.startsWith("shared-") ? `/cups/${encodeURIComponent(brew.sourceRecipeId.slice(7))}` : `/recipes/${encodeURIComponent(brew.sourceRecipeId)}`;
+  const recipeHref = brew.sourceRecipeId.startsWith("shared-") ? `/cups/${encodeURIComponent(brew.sourceRecipeId.slice(7))}`
+    : isUserRecipeId(brew.sourceRecipeId) ? `/me/recipes/${encodeURIComponent(brew.sourceRecipeId)}` : `/recipes/${encodeURIComponent(brew.sourceRecipeId)}`;
   const author = s.author ?? null;
   const g = d?.equipment?.grind ?? s.grind;
   const grind = g ? `${grindSettingGrinderName(g)} ${formatGrindSetting(g)}` : [d?.equipment?.grinder, d?.equipment?.grinderSetting].filter(Boolean).join(" ") || [s.equipment?.grinder, s.equipment?.grinderSetting].filter(Boolean).join(" ") || s.grindDescription?.value || null;

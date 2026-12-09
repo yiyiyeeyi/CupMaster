@@ -12,6 +12,7 @@ import { safePrepareReturnTo } from "@/domain/start-navigation";
 import { startCopy } from "./start-copy";
 import { BrewPreparationService } from "@/application/brew-preparation-service";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
+import { LocalUserRecipeRepository } from "@/repositories/local-user-recipe-repository";
 import { LocalBrewPreparationRepository } from "@/repositories/local-brew-preparation-repository";
 import { LocalBrewingHabitsRepository } from "@/repositories/local-brewing-habits-repository";
 import type { BrewingHabits } from "@/domain/brewing-habits";
@@ -27,6 +28,9 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
   const [notice, setNotice] = useState<string | null>(null), [switched, setSwitched] = useState(false);
   const [service] = useState(() => new BrewPreparationService(new LocalBrewRepository(), new LocalBrewPreparationRepository()));
   const savedId = useRef<string | null>(preparationId ?? null);
+  // 我的配方存在這支手機上：載入後放進「換沖法」裡一起選
+  const [mine, setMine] = useState<Recipe[]>([]);
+  useEffect(() => { const timer = window.setTimeout(() => { const read = new LocalUserRecipeRepository().list(); if (read.ok) setMine(read.value); }, 0); return () => window.clearTimeout(timer); }, []);
   // 沖煮習慣 are optional defaults; unreadable habits fall back to the recipe silently.
   const habits = useRef<BrewingHabits | null>(null);
   useEffect(() => { const timer = window.setTimeout(() => {
@@ -53,7 +57,7 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
   return <main className="cm-prep">
     <PrepareTopBar back={back} title={seed.snapshot.bean?.name ?? seed.snapshot.title} />
     <form onSubmit={event=>{event.preventDefault();start();}}>
-      <PreparationControls key={seed.plan.sourceRecipeId+":"+seed.snapshot.sourceRecipeVersion} seed={seed} onChange={setSeed} recipes={recipes.length?recipes:recipe?[recipe]:[]} onRecipe={selected=>{setSeed(switchPreparationRecipe(seed,selected,habits.current));setSwitched(true);setOutdated(false);setError(null);}} />
+      <PreparationControls key={seed.plan.sourceRecipeId+":"+seed.snapshot.sourceRecipeVersion} seed={seed} onChange={setSeed} recipes={[...(recipes.length?recipes:[]), ...(recipe?[recipe]:[]), ...mine].filter((item, index, list) => list.findIndex(other => other.id === item.id) === index)} onRecipe={selected=>{setSeed(switchPreparationRecipe(seed,selected,habits.current));setSwitched(true);setOutdated(false);setError(null);}} />
       <div className="cm-prep-pad cm-prep-notes-area">
         {switched && <p className="cm-prep-hint" role="status">{startCopy.switched}</p>}
         {notice && <p className="cm-prep-hint" role="status">{notice}</p>}

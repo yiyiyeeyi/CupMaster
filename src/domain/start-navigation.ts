@@ -18,6 +18,8 @@ export function legacyStartRedirect(path: "/discover" | "/brew/prepare", query: 
 export function isBottomNavigationVisible(path: string, query = "") {
   // 原型 v46：準備頁（沖）也顯示分頁列，沖的頁籤亮起。
   if (/^\/brew\/prepare\/?$/.test(path)) return true;
+  // 改配方、自己創配方：沒有分頁列，下面是「取消／儲存」（原型 v46 .mEdit/.mNew .tabs）
+  if (/^\/me\/recipes\/[^/]+\/?$/.test(path)) return false;
   if (path === "/" || /^\/(brew|auth|onboarding|dev)(\/|$)/.test(path) || /^\/recipes\/[^/]+\/prepare\/?$/.test(path) || /\/complete\/?$/.test(path)) return false;
   return !(/^\/journal\/[^/]+\/?$/.test(path) && new URLSearchParams(query).get("justCompleted") === "1");
 }

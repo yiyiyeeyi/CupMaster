@@ -1,11 +1,12 @@
 "use client";
+import { LocalUserRecipeRepository } from "@/repositories/local-user-recipe-repository";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LocalSavedCupRepository, type SavedCup } from "@/repositories/local-saved-cup-repository";
 import { LocalSavedRecipeRepository, type SavedRecipe } from "@/repositories/local-saved-recipe-repository";
 import { useProfile } from "@/hooks/use-profile";
 import { meSummary } from "@/domain/me-summary";
-import type { Brew } from "@/domain";
+import type { Brew, Recipe } from "@/domain";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { LocalBrewPreparationRepository } from "@/repositories/local-brew-preparation-repository";
 import type { SavedBrewPreparation } from "@/domain/brew-preparation";
@@ -38,12 +39,13 @@ export function ProfileSummary() {
   const { status, storedProfile, notice } = useProfile();
   const auth = useAuth();
   const [brews, setBrews] = useState<Brew[] | null>(null), [plans, setPlans] = useState<SavedBrewPreparation[]>([]), [collected, setCollected] = useState<SavedCup[]>([]), [savedRecipes, setSavedRecipes] = useState<SavedRecipe[]>([]);
+  const [myRecipes, setMyRecipes] = useState<Recipe[]>([]);
   const [today] = useState(() => new Date());
   const [habits, setHabits] = useState<BrewingHabits | null>(null), [extra, setExtra] = useState<GearExtra>({}), [learned, setLearned] = useState<string[]>([]), [swapping, setSwapping] = useState<string | null>(null);
   useEffect(() => {
     const timer = setTimeout(() => {
       const read = new LocalBrewRepository().listJournalEntries(); setBrews(read.ok ? read.value : []);
-      const saved = new LocalBrewPreparationRepository().read(); setPlans(saved.ok ? saved.value.entries : []);
+      const saved = new LocalBrewPreparationRepository().read(); setPlans(saved.ok ? saved.value.entries : []); { const mine = new LocalUserRecipeRepository().list(); setMyRecipes(mine.ok ? mine.value : []); }
       const cups = new LocalSavedCupRepository().list(); setCollected(cups.ok ? cups.value : []); const recipes = new LocalSavedRecipeRepository().list(); setSavedRecipes(recipes.ok ? recipes.value : []);
       const read2 = new LocalBrewingHabitsRepository().load(); setHabits(read2.ok ? read2.value : null); setExtra(readGearExtra()); setLearned(readLearned());
     }, 0);
@@ -109,7 +111,8 @@ export function ProfileSummary() {
     </section>
 
     <section className="cm-me-sec" aria-labelledby="cm-me-plans">
-      <h2 id="cm-me-plans">我存的配方</h2>
+      <h2 id="cm-me-plans" className="cm-me-h2row">我存的配方<Link className="cm-me-more" href="/me/recipes">我的配方 ›</Link></h2>
+      {myRecipes.length > 0 && <ul className="cm-me-plans">{myRecipes.slice(0, 3).map(recipe => <li key={recipe.id}><Link href={`/me/recipes/${encodeURIComponent(recipe.id)}`}><b>{recipe.currentVersion.title}</b><small>我的配方 · {recipe.currentVersion.dripper} · 1:{(recipe.currentVersion.totalWaterGrams / recipe.currentVersion.doseGrams).toFixed(1)}</small></Link></li>)}</ul>}
       {plans.length ? <ul className="cm-me-plans">{plans.slice(0, 3).map(plan => <li key={plan.id}><Link href={`/brew/prepare?preparationId=${encodeURIComponent(plan.id)}`}><b>{plan.snapshot.title}</b><small>{[plan.snapshot.bean?.name, `1:${(plan.snapshot.totalWaterGrams.value / plan.snapshot.doseGrams.value).toFixed(1)}`].filter(Boolean).join(" · ")}</small></Link></li>)}</ul>
         : <p className="cm-me-empty">在準備頁按「先存起來」，下次想沖的就會在這裡。</p>}
     </section>

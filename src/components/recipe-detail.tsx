@@ -58,5 +58,6 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
 
     <div className="cm-rc-fade" aria-hidden="true" />
     <Link className="cm-rc-use" href={`/recipes/${encodeURIComponent(recipe.id)}/prepare`}>用這個配方沖</Link>
+    <Link className="cm-rc-fork" href={`/me/recipes/new?from=${encodeURIComponent(recipe.id)}`}>改成我的配方 ›</Link>
   </main>;
 }

@@ -40,7 +40,7 @@ const PRESET_WATER = ["過濾水", "瓶裝水", "自己調"];
 function Chevron() { return <svg className="cm-prep-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 4.6 6 8l3.4-3.4" /></svg>; }
 
 /** 每一排最後一顆「＋」：按了原地變成輸入框，打完按 Enter 或點別處就加進這一排並選起來（原型 v46 native.js）。 */
-function AddChip({ onAdd }: { onAdd(value: string): void }) {
+export function AddChip({ onAdd }: { onAdd(value: string): void }) {
   const [editing, setEditing] = useState(false), done = useRef(false);
   if (!editing) return <button type="button" className="cm-prep-chip-add" aria-label="自己新增" onClick={() => { done.current = false; setEditing(true); }}>＋</button>;
   const finish = (input: HTMLInputElement) => { if (done.current) return; done.current = true; const value = input.value.trim().slice(0, 40); setEditing(false); if (value) onAdd(value); };

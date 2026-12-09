@@ -49,3 +49,6 @@ main.cm-rc { position: relative; min-height: 100svh; max-width: var(--page-max, 
 .cm-rc-tb .sv svg { transition: fill .3s; }
 .cm-rc-tb .sv.on svg { fill: var(--color-text); }
 .cm-rc-toast { position: fixed; left: 50%; transform: translateX(-50%); top: calc(max(env(safe-area-inset-top), 20px) + 64px); z-index: 5; padding: 8px 16px; border-radius: 18px; background: var(--color-primary); color: var(--color-on-primary); font-size: 13px; }
+
+/* 改成我的配方：小小一行，不搶「用這個配方沖」 */
+.cm-rc-fork { display: block; width: fit-content; margin: 28px auto 0; min-height: 44px; padding: 12px; font-size: 13.5px; color: var(--color-text-muted); }
