@@ -12,7 +12,8 @@ import { LEARN_TOPICS, LearnIcon } from "./learn-topics";
 import { PaperBag } from "./paper-bag";
 import { BeanBag } from "./bean-bag";
 import { useDiscoveryPreferences } from "./discovery-preferences-provider";
-import { CommunityCups } from "./community-cups";
+import { Hand } from "./pick-hand";
+import { CommunityCups, matchCommunityCups, useCommunityCups } from "./community-cups";
 import { useBrewPhoto } from "./cup-picture";
 import { cupTasteWords } from "@/domain/cup-tasting";
 import "./discover-v46.css";
@@ -32,13 +33,6 @@ function RecipeThumb({ brewId, text }: { brewId?: string; text: string }) {
 const minutes = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 type Shelf = { id: string; name: string }[];
-/** 原型的線條手：拇指在豆袋後面、其他手指在前面，像真的捏起來。 */
-function Hand({ thumb = false, style }: { thumb?: boolean; style: React.CSSProperties }) {
-  return <span className={thumb ? "cm-dc-hand is-thumb" : "cm-dc-hand"} style={style} aria-hidden="true"><svg viewBox="130 -300 140 520">
-    <g fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">{thumb
-      ? <><path d="M196 -6V-300" /><path d="M196 -6C196 22 194 48 190 70C178 82 162 98 152 114C146 124 144 134 150 140C158 146 170 134 180 120" /></>
-      : <><path d="M240 -6V-300" /><path d="M180 116C181 126 183 134 183 142L183 202C183 215.2 201 215.2 201 202L200.5 150L201.5 150L201 212C201 225.8 220 225.8 220 212L219.5 152L220.5 152L220 206C220 219.2 238 219.2 238 206L237.5 154L238.5 154L238 188C238 199.9 254 199.9 254 188L254 140C256 128 258 118 257 108C256 94 250 82 244 70C240 48 239 22 240 -6" /></>}</g></svg></span>;
-}
 /** 探索（原型 v46 D 版）：今天的一句話、豆架挑一包、經典配方、第一次手沖、學手沖。 */
 export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
   const { value } = useDiscoveryPreferences();
@@ -87,6 +81,8 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
 
   const q = query.trim().toLowerCase();
   const foundRecipes = q ? sorted.filter(recipe => { const v = recipe.currentVersion; return `${v.title} ${v.author} ${v.dripper} ${v.description}`.toLowerCase().includes(q); }) : [];
+  const community = useCommunityCups();
+  const foundCups = q ? matchCommunityCups(community, q) : [];
   const foundTopics = q ? LEARN_TOPICS.filter(topic => `${topic.title}${topic.hint}`.includes(query.trim())) : [];
   const row = (recipe: Recipe) => { const v = recipe.currentVersion; return <li key={recipe.id}><Link href={`/recipes/${recipe.id}`}>
     <RecipeThumb brewId={recipeStats[recipe.id]?.latest} text={ratio(recipe)} /><b>{v.title}</b><small>{v.author} · {v.dripper} · {ratio(recipe)}</small>
@@ -101,8 +97,9 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
 
     {q ? <section className="cm-dc-res" aria-live="polite">
       {foundRecipes.length > 0 && <><h2>配方</h2><ul className="cm-dc-rl">{foundRecipes.map(row)}</ul></>}
+      {foundCups.length > 0 && <CommunityCups cups={foundCups.slice(0, 6)} />}
       {foundTopics.length > 0 && <><h2>學手沖</h2><ul className="cm-dc-lg">{foundTopics.map(topic => <li key={topic.key}><Link href={`/learn/${topic.key}`}><LearnIcon name={topic.key} /><span>{topic.title}<small>{topic.hint}</small></span></Link></li>)}</ul></>}
-      {!foundRecipes.length && !foundTopics.length && <p className="cm-dc-none">找不到「{query.trim()}」。換個說法試試，例如「V60」或「水溫」。</p>}
+      {!foundRecipes.length && !foundCups.length && !foundTopics.length && <p className="cm-dc-none">找不到「{query.trim()}」。換個說法試試，例如「V60」或「水溫」。</p>}
     </section> : <>
       <p className="cm-dc-meta">{today?.meta ?? " "}</p>
       <h1 className="cm-dc-h">{today ? <>{today.greet[0]}<br />{today.greet[1]}</> : " "}</h1>
@@ -117,7 +114,7 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
         <Link className="cm-dc-all" href="/collection">豆櫃 ›</Link>
       </section>
 
-      <CommunityCups />
+      <CommunityCups cups={community} />
       <section className="cm-dc-sec" aria-labelledby="cm-dc-classic"><div className="cm-dc-sh"><h2 id="cm-dc-classic">經典配方</h2>{sorted.length > 4 && <button type="button" aria-expanded={allRecipes} onClick={() => setAllRecipes(open => !open)}>{allRecipes ? "收起" : "全部 ›"}</button>}</div>
         <ul className="cm-dc-rl">{(allRecipes ? sorted : sorted.slice(0, 4)).map(row)}</ul></section>
 

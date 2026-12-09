@@ -1,18 +1,34 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
+import { useRouter } from "next/navigation";
 import { CollectionService } from "@/application/collection-service";
 import { beanDisplayName, roastAgeDays } from "@/domain/beans";
 import { beanCopy as copy } from "./bean-copy";
 import { PaperBag } from "./paper-bag";
 import { BeanBag } from "./bean-bag";
+import { Hand } from "./pick-hand";
 import "./cabinet-v46.css";
+
+/** 拿豆袋時那一排往上多留的空間，讓手從上面伸下來（跟 .cm-cab-row.is-picking 一致）。 */
+const PICK_ROOM = 220;
 
 /** 豆櫃：層板上的豆袋，點一包就拿出來（原型 v46）。 */
 export function CollectionHome() {
   const [service] = useState(() => new CollectionService()), [state, setState] = useState<ReturnType<CollectionService["load"]> | null>(null);
   const [selected, setSelected] = useState<string[]>([]), [error, setError] = useState<string | null>(null);
   const [today] = useState(() => new Date());
+  const router = useRouter(), [pick, setPick] = useState<{ row: number; id: string; x: number; y: number } | null>(null);
+  /** 原型 v46 cabinet.js pick()：線條手伸下來捏起那包，帶上去，再打開那包。減少動態時直接過去。 */
+  function pickBag(event: MouseEvent<HTMLAnchorElement>, row: number, id: string) {
+    const rowBox = event.currentTarget.closest(".cm-cab-row")?.getBoundingClientRect(), bag = event.currentTarget.querySelector(".cm-cab-slot")?.getBoundingClientRect();
+    if (!rowBox || !bag || pick || window.matchMedia("(prefers-reduced-motion: reduce)").matches || event.metaKey || event.ctrlKey) return;
+    event.preventDefault();
+    const href = event.currentTarget.getAttribute("href") ?? "/collection";
+    setPick({ row, id, x: bag.left - rowBox.left + bag.width / 2 - 56 * .63, y: bag.top - rowBox.top + PICK_ROOM + 46 - 208 });
+    router.prefetch(href);
+    setTimeout(() => router.push(href), 1150);
+  }
   const reload = () => setState(service.load());
   useEffect(() => {
     const refresh = () => setState(service.load()), timer = setTimeout(refresh, 0);
@@ -43,10 +59,11 @@ export function CollectionHome() {
         </div>
       </section>}
 
-      {rows.map((row, index) => <div className="cm-cab-row" key={index}>
+      {rows.map((row, index) => <div className={pick?.row === index ? "cm-cab-row is-picking" : "cm-cab-row"} key={index}>
+        {pick?.row === index && <><Hand thumb style={{ transform: `translate(${pick.x}px, ${pick.y}px)` }} /><Hand style={{ transform: `translate(${pick.x}px, ${pick.y}px)` }} /></>}
         <ul className="cm-cab-bags">{row.map(({ bean, count }) => {
           const days = roastAgeDays(bean.roastDate, today), name = beanDisplayName(bean);
-          return <li key={bean.id}><Link className="cm-cab-bag" href={`/beans/${encodeURIComponent(bean.id)}`} aria-label={`${name}${bean.roaster ? `，${bean.roaster}` : ""}${days !== null ? `，烘焙後第 ${days} 天` : ""}`}>
+          return <li key={bean.id}><Link className={pick?.id === bean.id ? "cm-cab-bag is-lift" : "cm-cab-bag"} onClick={event => pickBag(event, index, bean.id)} href={`/beans/${encodeURIComponent(bean.id)}`} aria-label={`${name}${bean.roaster ? `，${bean.roaster}` : ""}${days !== null ? `，烘焙後第 ${days} 天` : ""}`}>
             <span className="cm-cab-slot"><BeanBag beanId={bean.id} name={name} /></span>
             <span className="cm-cab-day" aria-hidden="true">{days !== null ? `day ${days}` : ""}</span>
             <span className="cm-cab-nm" aria-hidden="true"><b>{name}</b>{[bean.roaster, count ? `沖過 ${count} 次` : null].filter(Boolean).join(" · ")}</span>

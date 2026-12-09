@@ -77,13 +77,8 @@ main.cm-dc { min-height: 100svh; max-width: var(--page-max, 440px); margin: 0 au
 /* 線條手：伸下來碰一下豆袋，一起往上帶走 */
 main.cm-dc { overflow-x: clip; }
 .cm-dc-all { right: 0; }
-.cm-dc-hand { position: absolute; left: 0; top: 0; z-index: 3; width: 56px; height: 208px; color: var(--color-text); pointer-events: none; }
-.cm-dc-hand.is-thumb { z-index: 0; }
 .cm-dc-bags { z-index: 1; }
-.cm-dc-hand svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: cm-dc-hand 1.1s cubic-bezier(.5, 0, .2, 1) forwards; }
-@keyframes cm-dc-hand { 0% { transform: translateY(-240px); } 38%, 55% { transform: translateY(0); } 100% { transform: translateY(-300px); } }
 .cm-dc-bags > li > a.is-lift { animation: cm-dc-bag-up 1.1s cubic-bezier(.5, 0, .2, 1) forwards; }
-@keyframes cm-dc-bag-up { 0%, 52% { transform: translateY(0); } 100% { transform: translateY(-300px) rotate(-4deg); } }
 
 /* 大家在沖 */
 .cm-dc-feed { display: grid; gap: 10px; padding: 0 24px; }
@@ -119,3 +114,6 @@ main.cm-dc { overflow-x: clip; }
 .cm-dc-rail small, .cm-dc-rail .n, .cm-dc-rail .who { display: block; margin-top: 3px; font-size: 12.5px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cm-dc-rail .n { font-variant-numeric: tabular-nums; }
 .cm-dc-rail .who { color: var(--color-text-faint); }
+.cm-dc-res .cm-dc-sec { margin-left: 0; margin-right: 0; }
+.cm-dc-res .cm-dc-sh { padding: 0; }
+.cm-dc-res .cm-dc-rail { margin: 0 -24px; }
