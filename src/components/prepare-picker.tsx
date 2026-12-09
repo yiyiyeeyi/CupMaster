@@ -3,18 +3,20 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { prepareCopy as copy } from "./prepare-copy";
 
 export interface PickerOption { value: string; label: string; }
-export function PreparePicker({ label, value, options, onChange, searchable = false, addLabel, onAdd, children, multiple = false, extraContent, onClose }: {
+/** 抽屜最下面的「發現更多」：有 items 就在抽屜裡換頁列出來、可以加入；有 href 就帶去那一頁。 */
+export interface PickerMore { label: string; hint: string; title?: string; items?: Array<{ name: string; note: string }>; href?: string; has?(name: string): boolean; onPick?(name: string): void; }
+export function PreparePicker({ label, value, options, onChange, searchable = false, addLabel, onAdd, children, multiple = false, extraContent, onClose, more }: {
   label:string; value:string | string[]; options:PickerOption[]; onChange(value:string):void; searchable?:boolean;
-  addLabel?:string; onAdd?(value:string):void; children?:ReactNode; multiple?:boolean; extraContent?:ReactNode; onClose():void;
+  addLabel?:string; onAdd?(value:string):void; children?:ReactNode; multiple?:boolean; extraContent?:ReactNode; onClose():void; more?:PickerMore;
 }) {
   const root=useRef<HTMLDivElement>(null), trigger=useRef<HTMLButtonElement>(null), [open,setOpen]=useState(false), [above,setAbove]=useState(false);
-  const [query,setQuery]=useState(""),[adding,setAdding]=useState(false),[custom,setCustom]=useState(""),[error,setError]=useState<string|null>(null);
+  const [query,setQuery]=useState(""),[adding,setAdding]=useState(false),[custom,setCustom]=useState(""),[error,setError]=useState<string|null>(null),[discover,setDiscover]=useState(false);
   const chosen=Array.isArray(value)?value:[value];
   const filtered=options.filter(option=>option.label.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
-  function close(){setOpen(false);setAdding(false);setQuery("");onClose();trigger.current?.focus();}
+  function close(){setOpen(false);setAdding(false);setDiscover(false);setQuery("");onClose();trigger.current?.focus();}
   useEffect(()=>{
     if(!open)return;
-    function outside(event:PointerEvent){if(event.target instanceof Node && !root.current?.contains(event.target)){setOpen(false);setAdding(false);setQuery("");onClose();}}
+    function outside(event:PointerEvent){if(event.target instanceof Node && !root.current?.contains(event.target)){setOpen(false);setAdding(false);setDiscover(false);setQuery("");onClose();}}
     document.addEventListener("pointerdown",outside);
     return()=>document.removeEventListener("pointerdown",outside);
   },[open,onClose]);
@@ -24,10 +26,18 @@ export function PreparePicker({ label, value, options, onChange, searchable = fa
     </button>
     {open && <div className={`prepare-popover${above?" above":""}`} role="dialog" aria-label={label} onKeyDown={event=>{if(event.key==="Escape"){event.stopPropagation();close();}}}>
       <header><span>{label}</span><button type="button" onClick={close}>{copy.close}</button></header>
-      {searchable && <input type="search" aria-label={copy.search} placeholder={copy.search} value={query} onChange={event=>setQuery(event.target.value)} />}
-      {extraContent ?? (adding ? <div className="prepare-picker-add"><label>{copy.customName}<input autoFocus maxLength={100} value={custom} onChange={event=>setCustom(event.target.value)} /></label>{error && <p role="alert">{error}</p>}<button type="button" onClick={()=>{if(!custom.trim() || custom.trim().length>80){setError(copy.invalidName);return;}onAdd?.(custom.trim());setCustom("");setQuery("");setAdding(false);}}>{copy.add}</button></div>
-        : filtered.length ? <PickerWheel key={query} label={label} options={filtered} selected={chosen} multiple={multiple} onChange={onChange} /> : <p>{copy.empty}</p>)}
+      {searchable && !discover && <input type="search" aria-label={copy.search} placeholder={copy.search} value={query} onChange={event=>setQuery(event.target.value)} />}
+      {!discover && (extraContent ?? (adding ? <div className="prepare-picker-add"><label>{copy.customName}<input autoFocus maxLength={100} value={custom} onChange={event=>setCustom(event.target.value)} /></label>{error && <p role="alert">{error}</p>}<button type="button" onClick={()=>{if(!custom.trim() || custom.trim().length>80){setError(copy.invalidName);return;}onAdd?.(custom.trim());setCustom("");setQuery("");setAdding(false);}}>{copy.add}</button></div>
+        : filtered.length ? <PickerWheel key={query} label={label} options={filtered} selected={chosen} multiple={multiple} onChange={onChange} /> : <p>{copy.empty}</p>))}
+      {discover && more?.items ? <div className="prepare-picker-disc">
+        <button type="button" className="sback" onClick={()=>setDiscover(false)}>‹ {label}</button>
+        <h3>{more.title ?? more.label}</h3>
+        {more.items.map(item=>{const added=more.has?.(item.name) ?? false;return <div className="disc" key={item.name}><div><b>{item.name}</b><small>{item.note}</small></div><button type="button" className={added?"ad on":"ad"} disabled={added} onClick={()=>more.onPick?.(item.name)}>{added?"已加入":"加入"}</button></div>;})}
+      </div> : <>
       {addLabel && <button className="prepare-picker-add-link" type="button" onClick={()=>setAdding(true)}>{addLabel}</button>}
+      {more && (more.href ? <a className="prepare-picker-more" href={more.href}>{more.label}<span>{more.hint}</span><i aria-hidden="true">›</i></a>
+        : <button type="button" className="prepare-picker-more" onClick={()=>setDiscover(true)}>{more.label}<span>{more.hint}</span><i aria-hidden="true">›</i></button>)}
+      </>}
     </div>}
   </div>;
 }

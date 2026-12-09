@@ -248,3 +248,23 @@
 .cm-prep-mhint { font-size: 12.5px; color: var(--color-text-faint); margin: 6px 0 0; }
 .cm-prep-mhint button { border: 0; background: none; padding: 0 0 0 10px; min-height: 32px; font: inherit; color: var(--color-text-muted); text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: 3px; cursor: pointer; }
 .cm-prep-mi .cm-prep-chips + .cm-prep-row { margin-top: 12px; }
+
+/* 每一排最後的「＋」與原地輸入（原型 .chip.add / .chip.inp） */
+button.cm-prep-chip-add { min-width: 38px; height: 38px; padding: 0 12px; border: 0; background: none; font-size: 16px; justify-content: center; cursor: pointer; }
+.cm-prep-chip-inp { display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--color-text); }
+.cm-prep-chip-inp input { width: 7.5em; border: 0; outline: 0; background: none; font: 14px var(--font-ui); color: var(--color-text); }
+
+/* 抽屜裡：發現更多（原型 .sx.lnk / .disc / .sback） */
+.cm-prep .prepare-picker-more { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0; border: 0; border-top: var(--line-hair) solid var(--color-border); background: none; font: 15px var(--font-ui); color: var(--color-text-muted); text-align: left; text-decoration: none; cursor: pointer; }
+.cm-prep .prepare-picker-more span { margin-left: auto; font-size: 12.5px; color: var(--color-text-faint); }
+.cm-prep .prepare-picker-more i { font-style: normal; color: var(--color-text-faint); }
+.cm-prep .prepare-picker-disc .sback { border: 0; background: none; padding: 0; min-height: 44px; font: 14px var(--font-ui); color: var(--color-text-muted); cursor: pointer; }
+.cm-prep .prepare-picker-disc h3 { font: 400 22px/1.3 var(--font-serif); margin: 4px 0 8px; }
+.cm-prep .prepare-picker-disc .disc { display: flex; align-items: center; gap: 12px; min-height: 60px; border-bottom: var(--line-hair) solid var(--color-border); }
+.cm-prep .prepare-picker-disc .disc > div { flex: 1; display: grid; gap: 2px; }
+.cm-prep .prepare-picker-disc .disc b { font: 400 17px var(--font-serif); }
+.cm-prep .prepare-picker-disc .disc small { font-size: 12.5px; color: var(--color-text-faint); }
+.cm-prep .prepare-picker-disc .ad { height: 34px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--color-border-strong); background: none; font: 13.5px var(--font-ui); color: var(--color-text); cursor: pointer; }
+.cm-prep .prepare-picker-disc .ad.on { box-shadow: none; color: var(--color-text-faint); cursor: default; }
+/* 抽屜打開時，把它所在的那一層抬到最上面，不被「開始沖」和豆袋蓋住 */
+.cm-prep-pad:has(.prepare-popover), .cm-prep-bean:has(.prepare-popover) { z-index: var(--z-dialog); }

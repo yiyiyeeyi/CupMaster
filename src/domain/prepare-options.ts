@@ -7,7 +7,7 @@ export const prepareExtrasShape = {
   /** 攪拌：不攪／悶蒸時攪一下／最後輕搖。沒選就是沒記。 */
   agitation: z.enum(["none","bloom","swirl"]).optional(),
   /** 用什麼水；TDS 只有使用者自己填才有，不猜。 */
-  waterType: z.enum(["filtered","bottled","custom"]).optional(),
+  water: z.string().trim().min(1).max(40).optional(),
   waterTds: z.number().finite().min(0).max(1000).optional(),
 };
 export const prepareExtrasSchema = z.object(prepareExtrasShape).superRefine((value,context)=>{

@@ -31,11 +31,23 @@ const noop = () => {};
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const ratioText = (dose: number, water: number) => `1:${Number((water / dose).toFixed(1))}`;
 const PRESET_ACCESSORIES = ["Lilydrip", "濾杯蓋"];
+/** 原型 v46 native.js MORE_D：抽屜裡「發現更多濾杯」。 */
+const MORE_DRIPPERS = [{ name: "Hario Switch", note: "可切換浸泡" }, { name: "April Brewer", note: "平底 · 兩孔" }, { name: "Orea V4", note: "平底 · 快流速" }, { name: "Kono 名門", note: "錐形 · 慢流速" }, { name: "Melitta", note: "梯形 · 單孔" }];
 const PRESET_PAPERS = ["V60 原廠漂白", "Cafec Abaca", "Sibarist Fast", "Kalita 波浪", "金屬濾網"];
 const AGITATION = [["none", "不攪"], ["bloom", "悶蒸時攪一下"], ["swirl", "最後輕搖"]] as const;
-const WATER = [["filtered", "過濾水"], ["bottled", "瓶裝水"], ["custom", "自己調"]] as const;
+const PRESET_WATER = ["過濾水", "瓶裝水", "自己調"];
 
 function Chevron() { return <svg className="cm-prep-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 4.6 6 8l3.4-3.4" /></svg>; }
+
+/** 每一排最後一顆「＋」：按了原地變成輸入框，打完按 Enter 或點別處就加進這一排並選起來（原型 v46 native.js）。 */
+function AddChip({ onAdd }: { onAdd(value: string): void }) {
+  const [editing, setEditing] = useState(false), done = useRef(false);
+  if (!editing) return <button type="button" className="cm-prep-chip-add" aria-label="自己新增" onClick={() => { done.current = false; setEditing(true); }}>＋</button>;
+  const finish = (input: HTMLInputElement) => { if (done.current) return; done.current = true; const value = input.value.trim().slice(0, 40); setEditing(false); if (value) onAdd(value); };
+  return <label className="cm-prep-chip-inp"><input autoFocus placeholder="輸入名稱" enterKeyHint="done" maxLength={40} aria-label="自己新增的名稱"
+    onBlur={event => finish(event.currentTarget)}
+    onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); } if (event.key === "Escape") { event.currentTarget.value = ""; event.currentTarget.blur(); } }} /></label>;
+}
 
 /** − 數字 ＋：按一下改一格，按住會連續改，數字本身可以左右滑。 */
 export function Step({ label, unit, value, onStep, big }: { label: string; unit: string; value: ReactNode; onStep(direction: -1 | 1): void; big?: boolean }) {
@@ -70,7 +82,7 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
   const [locked, setLocked] = useState(true);
   const [settingNotice, setSettingNotice] = useState<string | null>(null), [preview, setPreview] = useState<GrindSetting | null>(null);
   const [more, setMore] = useState(false), [customGrinders, setCustomGrinders] = useState<string[]>([]), [customDrippers, setCustomDrippers] = useState<string[]>([]), [customAccessories, setCustomAccessories] = useState<string[]>([]);
-  const [customPapers, setCustomPapers] = useState<string[]>([]);
+  const [customPapers, setCustomPapers] = useState<string[]>([]), [customWater, setCustomWater] = useState<string[]>([]);
   const [goalText, setGoalText] = useState(() => parseBrewGoal(seed.snapshot.userGoal).text);
   const [listening, setListening] = useState(false), [voiceNote, setVoiceNote] = useState<string | null>(null);
   const dictation = useRef<WebDictationAdapter | null>(null), onDictated = useRef<(text: string) => void>(noop);
@@ -128,6 +140,7 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
 
   const totalWater = s.totalWaterGrams.value, expected = s.expectedTimeSeconds.value;
   const iced = (s.brewTemperatureMode ?? "hot") === "iced";
+  const waterOptions = [...new Set([...PRESET_WATER, ...(s.water ? [s.water] : []), ...customWater])];
   const paperOptions = [...new Set([...PRESET_PAPERS, ...(gear?.filterPaper ? [gear.filterPaper] : []), ...customPapers])];
   const sourceRecipe = recipes.find(recipe => recipe.id === (s.sourceRecipeId ?? seed.plan.sourceRecipeId))?.currentVersion;
   const restored = sourceRecipe ? restorePours(sourceRecipe.steps, sourceRecipe.totalWaterGrams, totalWater) : null;
@@ -144,8 +157,8 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
     <div className="cm-prep-pad">
       <p className="cm-prep-kick">{bean?.name ?? "今天沖"}</p>
       {(() => {
-        const recipePicker = <PreparePicker label="換沖法" value={seed.plan.sourceRecipeId} options={recipes.map(recipe => ({ value: recipe.id, label: recipe.currentVersion.title }))} onChange={value => { const selected = recipes.find(recipe => recipe.id === value); if (selected) onRecipe(selected); }} onClose={noop}><span>{s.title}</span><Chevron /></PreparePicker>;
-        const dripperPicker = <PreparePicker label="換濾杯" value={s.dripper.value} options={dripperOptions} searchable addLabel={copy.addDripper} onAdd={value => { setCustomDrippers(previous => [...previous, value]); setDripper(value); }} onChange={setDripper} onClose={noop}><span>{s.dripper.value}</span><Chevron /></PreparePicker>;
+        const recipePicker = <PreparePicker label="換沖法" more={{ label: "發現更多配方", hint: "看大家怎麼沖", href: "/discover#cm-dc-classic" }} value={seed.plan.sourceRecipeId} options={recipes.map(recipe => ({ value: recipe.id, label: recipe.currentVersion.title }))} onChange={value => { const selected = recipes.find(recipe => recipe.id === value); if (selected) onRecipe(selected); }} onClose={noop}><span>{s.title}</span><Chevron /></PreparePicker>;
+        const dripperPicker = <PreparePicker label="換濾杯" value={s.dripper.value} options={dripperOptions} searchable addLabel={copy.addDripper} onAdd={value => { setCustomDrippers(previous => [...previous, value]); setDripper(value); }} more={{ label: "發現更多濾杯", hint: "新的、少見的", items: MORE_DRIPPERS, has: name => dripperOptions.some(option => option.value === name), onPick: name => setCustomDrippers(previous => [...previous, name]) }} onChange={setDripper} onClose={noop}><span>{s.dripper.value}</span><Chevron /></PreparePicker>;
         // 原型 v46：上面一行小字是豆名（沒豆子就是「今天沖」），沖法當大標題，濾杯跟在旁邊。
         return <><h1 className="cm-prep-sr">{[bean?.name, s.title].filter(Boolean).join(" · ")}</h1><div className="cm-prep-mline cm-prep-head"><div className="cm-prep-title">{recipePicker}</div>{dripperPicker}</div></>;
       })()}
@@ -208,13 +221,13 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
             <div className="h">濾紙<span className="r">會影響流速</span></div>
             <div className="cm-prep-chips">
               {paperOptions.map(item => <Chip key={item} className="cm-prep-chip" pressed={gear?.filterPaper === item} onPressedChange={() => patch(snapshot => { const g = equipment(snapshot); if (g.filterPaper === item) delete g.filterPaper; else g.filterPaper = item; })}>{item}</Chip>)}
-              <PreparePicker label="新增濾紙" value="" options={[]} addLabel={copy.addPaper} onAdd={value => { setCustomPapers(previous => [...previous, value]); patch(snapshot => { equipment(snapshot).filterPaper = value; }); }} onChange={noop} onClose={noop}><span className="cm-prep-chip-add">＋ 其他</span></PreparePicker>
+              <AddChip onAdd={value => { setCustomPapers(previous => [...previous, value]); patch(snapshot => { equipment(snapshot).filterPaper = value; }); }} />
             </div>
             <div className="h cm-prep-h2">配件<span className="r">放在濾杯裡的</span></div>
             <div className="cm-prep-chips">
               <Chip className="cm-prep-chip" pressed={accessories.length === 0} onPressedChange={() => patch(snapshot => { equipment(snapshot).accessories = []; })}>不加</Chip>
               {accessoryOptions.map(item => <Chip key={item} className="cm-prep-chip" pressed={accessories.includes(item)} onPressedChange={() => accessory(item)}>{item}</Chip>)}
-              <PreparePicker label="新增配件" value="" options={[]} addLabel={copy.addAccessory} onAdd={value => { setCustomAccessories(previous => [...previous, value]); accessory(value); }} onChange={noop} onClose={noop}><span className="cm-prep-chip-add">＋ 其他</span></PreparePicker>
+              <AddChip onAdd={value => { setCustomAccessories(previous => [...previous, value]); accessory(value); }} />
             </div>
           </div>
           <div className="cm-prep-mi"><div className="cm-prep-subh">注水</div>
@@ -236,7 +249,8 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
           </div>
           <div className="cm-prep-mi"><div className="cm-prep-subh">水</div>
             <div className="h">用什麼水</div>
-            <div className="cm-prep-chips">{WATER.map(([value, label]) => <Chip key={value} className="cm-prep-chip" pressed={s.waterType === value} onPressedChange={() => patch(snapshot => { if (snapshot.waterType === value) delete snapshot.waterType; else snapshot.waterType = value; })}>{label}</Chip>)}</div>
+            <div className="cm-prep-chips">{waterOptions.map(item => <Chip key={item} className="cm-prep-chip" pressed={s.water === item} onPressedChange={() => patch(snapshot => { if (snapshot.water === item) delete snapshot.water; else snapshot.water = item; })}>{item}</Chip>)}
+              <AddChip onAdd={value => { setCustomWater(previous => [...previous, value]); patch(snapshot => { snapshot.water = value; }); }} /></div>
             <div className="cm-prep-row"><span className="lab">TDS</span><Step label="TDS" unit={s.waterTds === undefined ? "" : "ppm"} value={s.waterTds ?? "不填"} onStep={d => patch(snapshot => { snapshot.waterTds = snapshot.waterTds === undefined ? 80 : clamp(snapshot.waterTds + d * 5, 0, 300); })} /></div>
             <p className="cm-prep-mhint">不知道就留「不填」，滑一下或按 ＋ 就會開始記{s.waterTds !== undefined && <button type="button" onClick={() => patch(snapshot => { delete snapshot.waterTds; })}>改回不填</button>}</p>
           </div>

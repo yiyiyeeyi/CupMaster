@@ -17,12 +17,10 @@ type State = { status: "loading" } | { status: "ready"; brew: Brew; notice?: str
 const Arrow = () => <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.4 10.6 8 6 12.6" /></svg>;
 
 const AGITATION_LABEL = { none: "不攪", bloom: "悶蒸時攪一下", swirl: "最後輕搖" } as const;
-const WATER_LABEL = { filtered: "過濾水", bottled: "瓶裝水", custom: "自己調的水" } as const;
 /** 準備頁「更多設定」記下的：濾紙、配件、攪拌、水。沒記的就不寫。 */
 function brewExtras(s: BrewRecipeSnapshot): string {
   return [s.equipment?.filterPaper && `濾紙 ${s.equipment.filterPaper}`, s.equipment?.accessories?.length ? `加 ${s.equipment.accessories.join("、")}` : "",
-    s.agitation && AGITATION_LABEL[s.agitation], s.waterType && `${WATER_LABEL[s.waterType]}${s.waterTds !== undefined ? ` TDS ${s.waterTds}` : ""}`,
-    s.waterType === undefined && s.waterTds !== undefined ? `水 TDS ${s.waterTds}` : "", s.brewTemperatureMode === "iced" && s.iceGrams ? `冰塊 ${s.iceGrams} g` : ""].filter(Boolean).join("、");
+    s.agitation && AGITATION_LABEL[s.agitation], s.water || s.waterTds !== undefined ? `${s.water ?? "水"}${s.waterTds !== undefined ? ` TDS ${s.waterTds}` : ""}` : "", s.brewTemperatureMode === "iced" && s.iceGrams ? `冰塊 ${s.iceGrams} g` : ""].filter(Boolean).join("、");
 }
 
 /** 日誌裡自己的一杯（原型 v46 lib.js openCup，mine）：封面、豆子 × 配方、喝起來的話、這杯用的、分享這一杯。 */
