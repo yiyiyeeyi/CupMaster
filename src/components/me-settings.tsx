@@ -33,7 +33,6 @@ export function MeSettings() {
           {auth.profileBootstrap === "ready"
             ? <button type="button" className="setrow" disabled={busy || otherOwner} onClick={async () => { if (!userId) return; setBusy(true); await runCloudSync(userId); setBusy(false); }}><span>同步<small>登入時會在背景自動同步</small></span><em role="status">{busy ? "同步中…" : syncLine}</em></button>
             : <Link className="setrow" href="/auth?next=/me/settings"><span>填暱稱<small>完成之後才能同步</small></span><Chevron /></Link>}
-          {auth.profileBootstrap === "ready" && <Link className="setrow" href="/migration"><span>把這台裝置的紀錄搬上去<small>先看一遍要搬哪些，再決定</small></span><Chevron /></Link>}
         </> : <Link className="setrow" href="/auth?next=/me/settings"><span>登入或註冊<small>換手機時，日誌和配方都還在</small></span><Chevron /></Link>}
     </div>
 
