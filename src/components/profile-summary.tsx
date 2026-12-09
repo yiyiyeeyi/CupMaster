@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LocalSavedCupRepository, type SavedCup } from "@/repositories/local-saved-cup-repository";
+import { LocalSavedRecipeRepository, type SavedRecipe } from "@/repositories/local-saved-recipe-repository";
 import { useProfile } from "@/hooks/use-profile";
 import { meSummary } from "@/domain/me-summary";
 import type { Brew } from "@/domain";
@@ -19,13 +20,13 @@ const ARC = "M" + Array.from({ length: 37 }, (_, index) => { const hour = 6 + in
 export function ProfileSummary() {
   const { status, storedProfile, notice } = useProfile();
   const auth = useAuth();
-  const [brews, setBrews] = useState<Brew[] | null>(null), [plans, setPlans] = useState<SavedBrewPreparation[]>([]), [collected, setCollected] = useState<SavedCup[]>([]);
+  const [brews, setBrews] = useState<Brew[] | null>(null), [plans, setPlans] = useState<SavedBrewPreparation[]>([]), [collected, setCollected] = useState<SavedCup[]>([]), [savedRecipes, setSavedRecipes] = useState<SavedRecipe[]>([]);
   const [today] = useState(() => new Date());
   useEffect(() => {
     const timer = setTimeout(() => {
       const read = new LocalBrewRepository().listJournalEntries(); setBrews(read.ok ? read.value : []);
       const saved = new LocalBrewPreparationRepository().read(); setPlans(saved.ok ? saved.value.entries : []);
-      const cups = new LocalSavedCupRepository().list(); setCollected(cups.ok ? cups.value : []);
+      const cups = new LocalSavedCupRepository().list(); setCollected(cups.ok ? cups.value : []); const recipes = new LocalSavedRecipeRepository().list(); setSavedRecipes(recipes.ok ? recipes.value : []);
     }, 0);
     return () => clearTimeout(timer);
   }, []);
@@ -73,8 +74,8 @@ export function ProfileSummary() {
     </section>
     <section className="cm-me-sec" aria-labelledby="cm-me-collected">
       <h2 id="cm-me-collected">收藏</h2>
-      {collected.length ? <ul className="cm-me-plans">{collected.map(({ detail: { cup } }) => <li key={cup.id}><Link href={`/cups/${encodeURIComponent(cup.id)}`}><b>{cup.recipeTitle}</b><small>{[cup.nickname, cup.beanName, cup.ratio !== null ? `1:${Number.isInteger(cup.ratio) ? cup.ratio : cup.ratio.toFixed(1)}` : null].filter(Boolean).join(" · ")}</small></Link></li>)}</ul>
-        : <p className="cm-me-empty">在「大家在沖」看到想試的，按「收藏這杯」就會在這裡。</p>}
+      {collected.length || savedRecipes.length ? <ul className="cm-me-plans">{savedRecipes.map(item => <li key={`r-${item.recipeId}`}><Link href={`/recipes/${encodeURIComponent(item.recipeId)}`}><b>{item.title}</b><small>配方 · {item.byline}</small></Link></li>)}{collected.map(({ detail: { cup } }) => <li key={cup.id}><Link href={`/cups/${encodeURIComponent(cup.id)}`}><b>{cup.recipeTitle}</b><small>{[cup.nickname, cup.beanName, cup.ratio !== null ? `1:${Number.isInteger(cup.ratio) ? cup.ratio : cup.ratio.toFixed(1)}` : null].filter(Boolean).join(" · ")}</small></Link></li>)}</ul>
+        : <p className="cm-me-empty">在「大家在沖」看到想試的，按右上角存起來，就會在這裡。</p>}
     </section>
   </main>;
 }

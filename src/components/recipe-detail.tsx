@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Brew, Recipe } from "@/domain";
 import { quickTasteWordsFrom } from "@/domain/quick-tasting";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
+import { LocalSavedRecipeRepository } from "@/repositories/local-saved-recipe-repository";
 import { BeanBag } from "./bean-bag";
 import "./recipe-v46.css";
 
@@ -12,9 +13,9 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.ro
 /** 配方頁（原型 v46 lib.js openCups({r})）：配方、四個數字、每段注水，下面是用這個配方沖過的杯子，最後「用這個配方沖」。 */
 export function RecipeDetail({ recipe }: { recipe: Recipe }) {
   const v = recipe.currentVersion, steps = [...v.steps].sort((a, b) => a.order - b.order);
-  const [open, setOpen] = useState(false), [mine, setMine] = useState<Brew[]>([]);
+  const [open, setOpen] = useState(false), [mine, setMine] = useState<Brew[]>([]), [saved, setSaved] = useState(false), [toast, setToast] = useState<string | null>(null);
   useEffect(() => {
-    const timer = setTimeout(() => { const read = new LocalBrewRepository().listJournalEntries(); setMine(read.ok ? read.value.filter(brew => brew.sourceRecipeId === recipe.id) : []); }, 0);
+    const timer = setTimeout(() => { setSaved(new LocalSavedRecipeRepository().has(recipe.id)); const read = new LocalBrewRepository().listJournalEntries(); setMine(read.ok ? read.value.filter(brew => brew.sourceRecipeId === recipe.id) : []); }, 0);
     return () => clearTimeout(timer);
   }, [recipe.id]);
   const pours = steps.map((step, index) => ({ id: step.id, grams: step.targetWaterGrams, start: steps.slice(0, index).reduce((sum, prev) => sum + (prev.durationSeconds ?? 0), 0) }));
@@ -22,8 +23,16 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
   for (const brew of mine) for (const word of quickTasteWordsFrom(brew.flavorFeedback)) counts.set(word, (counts.get(word) ?? 0) + 1);
   const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([word]) => `「${word}」`).join("");
 
+  useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), 1800); return () => clearTimeout(timer); }, [toast]);
+  function toggleSave() {
+    const repo = new LocalSavedRecipeRepository(), result = saved ? repo.remove(recipe.id) : repo.save({ recipeId: recipe.id, title: v.title, byline: `${v.author} · ${v.dripper}` });
+    if (result.ok) { setSaved(!saved); setToast(saved ? "已取消" : "已存起來"); } else setToast(result.message);
+  }
+
   return <main className="cm-rc">
-    <nav className="cm-rc-tb"><Link href="/discover" aria-label="回探索"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.6 4.2C10.4 6.3 8.4 8.2 6.6 10c1.9 1.8 3.9 3.8 6 5.9" /></svg></Link></nav>
+    <nav className="cm-rc-tb"><Link href="/discover" aria-label="回探索"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.6 4.2C10.4 6.3 8.4 8.2 6.6 10c1.9 1.8 3.9 3.8 6 5.9" /></svg></Link>
+      <button type="button" className={saved ? "sv on" : "sv"} aria-pressed={saved} aria-label="存起來" onClick={toggleSave}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.4 3.4h9.2v13.4L10 13.2l-4.6 3.6z" /></svg></button></nav>
+    {toast && <p className="cm-rc-toast" role="status">{toast}</p>}
     <div className="cm-rc-hd">
       <p className="k">配方</p>
       <h1>{v.title}</h1>
