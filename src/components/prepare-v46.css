@@ -272,5 +272,5 @@ button.cm-prep-chip-add { min-width: 38px; height: 38px; padding: 0 12px; border
 .cm-prep-cta, .cm-prep-fade { transition: opacity var(--dur-base), transform var(--dur-base) var(--ease-out); }
 .cm-prep:has(:is(input, textarea):focus) .cm-prep-fade { opacity: 0; pointer-events: none; }
 .cm-prep:has(:is(input, textarea):focus) .cm-prep-cta { opacity: 0; transform: translateX(-50%) translateY(24px); pointer-events: none; }
-body:has(.cm-prep :is(input, textarea):focus) .cm-tabbar { opacity: 0; pointer-events: none; transition: opacity var(--dur-base); }
+body:has(.cm-prep :is(input, textarea):focus) .cm-navbar { opacity: 0; pointer-events: none; transition: opacity var(--dur-base); }
 .cm-prep-val[data-coast] { color: var(--color-text); }

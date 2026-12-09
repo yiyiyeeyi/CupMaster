@@ -1,5 +1,6 @@
-/* App 底部五分頁（原型 v46 的浮動膠囊列）。只用 Base UI token；數值照原型。 */
-.cm-tabbar {
+/* App 底部五分頁（原型 v46 的浮動膠囊列）。只用 Base UI token；數值照原型。
+   class 用 cm-navbar：Base UI 的 .cm-tabbar 是另一個元件（只有字＋底線），同名會把高度和內距蓋掉。 */
+.cm-navbar {
   position: fixed;
   left: 50%;
   bottom: calc(16px + env(safe-area-inset-bottom));
@@ -21,7 +22,7 @@
   user-select: none;
   -webkit-touch-callout: none;
 }
-.cm-tabbar-ind {
+.cm-navbar-ind {
   position: absolute;
   top: 5px;
   left: 6px;
@@ -32,7 +33,7 @@
   transition: transform var(--dur-slow) var(--ease-out);
   pointer-events: none;
 }
-.cm-tabbar-item {
+.cm-navbar-item {
   position: relative;
   z-index: 1;
   flex: 1;
@@ -50,7 +51,7 @@
   -webkit-tap-highlight-color: transparent;
   transition: color var(--dur-base) var(--ease-standard);
 }
-.cm-tabbar-item svg {
+.cm-navbar-item svg {
   width: 24px;
   height: 24px;
   fill: none;
@@ -60,9 +61,9 @@
   stroke-linejoin: round;
   transition: transform var(--dur-base) var(--ease-out);
 }
-.cm-tabbar-item .fl { fill: transparent; transition: fill var(--dur-base) var(--ease-standard); }
-.cm-tabbar-item[data-on] { color: var(--color-text); font-weight: 500; }
-.cm-tabbar-item[data-on] .fl { fill: currentColor; }
-.cm-tabbar-item[data-on] .in { stroke: var(--color-bg); }
-.cm-tabbar-item:active svg { transform: scale(.86); }
-.cm-tabbar-item:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-pill); }
+.cm-navbar-item .fl { fill: transparent; transition: fill var(--dur-base) var(--ease-standard); }
+.cm-navbar-item[data-on] { color: var(--color-text); font-weight: 500; }
+.cm-navbar-item[data-on] .fl { fill: currentColor; }
+.cm-navbar-item[data-on] .in { stroke: var(--color-bg); }
+.cm-navbar-item:active svg { transform: scale(.86); }
+.cm-navbar-item:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-pill); }

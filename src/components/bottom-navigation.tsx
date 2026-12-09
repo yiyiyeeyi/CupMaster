@@ -28,12 +28,12 @@ export function BottomNavigation() {
   const isActive = (item: (typeof items)[number]) => item.icon === "brew" ? active === "/brew/prepare" : item.href === active;
   const activeIndex = items.findIndex(isActive);
   return (
-    <nav aria-label="主選單" className="cm-tabbar">
-      {activeIndex >= 0 && <i className="cm-tabbar-ind" aria-hidden="true" style={{ transform: `translateX(${activeIndex * 100}%)` }} />}
+    <nav aria-label="主選單" className="cm-navbar">
+      {activeIndex >= 0 && <i className="cm-navbar-ind" aria-hidden="true" style={{ transform: `translateX(${activeIndex * 100}%)` }} />}
       {items.map(item => {
         const current = isActive(item);
         return (
-          <Link key={item.label} href={item.href} aria-current={current ? "page" : undefined} className="cm-tabbar-item" data-on={current || undefined}>
+          <Link key={item.label} href={item.href} aria-current={current ? "page" : undefined} className="cm-navbar-item" data-on={current || undefined}>
             <svg viewBox="0 0 24 24" aria-hidden="true">{icons[item.icon]}</svg>
             <span>{item.label}</span>
           </Link>
