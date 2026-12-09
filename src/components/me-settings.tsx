@@ -98,13 +98,20 @@ function Notifications() {
     <span>{label}{hint && <small>{hint}</small>}</span>
     <button type="button" className="sw" role="switch" aria-checked={prefs[key] !== false} aria-label={label} onClick={() => toggle(key)} />
   </div>;
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useState<"theme" | "lang" | "unit" | null>(null);
   const THEMES = [["light", "白底"], ["dark", "深色"], ["system", "跟著手機"]] as const;
   const theme = prefs.theme ?? "light";
   return <>
     <h2>偏好</h2>
-    <div className="cm-set-grp"><button type="button" className="setrow" onClick={() => setPicking(true)}><span>外觀</span><em>{THEMES.find(([key]) => key === theme)?.[1]}</em><Chevron /></button></div>
-    {picking && <PickPage title="外觀" options={THEMES.map(([key, label]) => ({ key, label, on: theme === key, pick: () => { const next = { ...prefs, theme: key }; if (savePrefs(next)) { setPrefs(next); applyTheme(key); } } }))} onClose={() => setPicking(false)} />}
+    <div className="cm-set-grp">
+      <button type="button" className="setrow" onClick={() => setPicking("lang")}><span>語言</span><em>繁體中文</em><Chevron /></button>
+      <button type="button" className="setrow" onClick={() => setPicking("unit")}><span>單位</span><em>公克 · °C</em><Chevron /></button>
+      <button type="button" className="setrow" onClick={() => setPicking("theme")}><span>外觀</span><em>{THEMES.find(([key]) => key === theme)?.[1]}</em><Chevron /></button>
+    </div>
+    {picking === "theme" && <PickPage title="外觀" options={THEMES.map(([key, label]) => ({ key, label, on: theme === key, pick: () => { const next = { ...prefs, theme: key }; if (savePrefs(next)) { setPrefs(next); applyTheme(key); } } }))} onClose={() => setPicking(null)} />}
+    {/* 原型 v46 me.js 有四種語言、兩種單位，但原型本身也只有繁體中文和公克。先誠實列出現在有的，不放點了沒用的選項。 */}
+    {picking === "lang" && <PickPage title="語言" note="現在只有繁體中文。简体中文、English、日本語之後會加。" options={[{ key: "zh-TW", label: "繁體中文", on: true, pick: () => undefined }]} onClose={() => setPicking(null)} />}
+    {picking === "unit" && <PickPage title="單位" note="豆子和水用公克、水溫用 °C。盎司和 °F 之後會加。" options={[{ key: "metric", label: "公克 · °C", on: true, pick: () => undefined }]} onClose={() => setPicking(null)} />}
     <h2>沖煮</h2>
     <div className="cm-set-grp">{row("camera", "沖的時候開鏡頭", "關掉就只看步驟和計時，沖的時候還是可以打開")}{row("voice", "聲音", "用講的提醒你注到幾克、等幾秒")}</div>
     <h2>通知</h2>
@@ -122,12 +129,13 @@ function SubPage({ title, leaving, onLeave, onClose, children }: { title: string
 }
 
 /** 一個選項一頁（原型 me.js pick）：點了打勾、自己退回去。 */
-function PickPage({ title, options, onClose }: { title: string; options: { key: string; label: string; on: boolean; pick(): void }[]; onClose(): void }) {
+function PickPage({ title, options, note, onClose }: { title: string; options: { key: string; label: string; on: boolean; pick(): void }[]; note?: string; onClose(): void }) {
   const [leaving, setLeaving] = useState(false), [chosen, setChosen] = useState<string | null>(null);
   return <SubPage title={title} leaving={leaving} onLeave={() => setLeaving(true)} onClose={onClose}>
     <div className="cm-set-grp" role="radiogroup" aria-label={title}>{options.map(option => { const on = chosen ? chosen === option.key : option.on;
       return <button type="button" role="radio" aria-checked={on} className="setrow opt" key={option.key} onClick={() => { setChosen(option.key); option.pick(); window.setTimeout(() => setLeaving(true), 260); }}>
         <span>{option.label}</span><svg className={`mck${on ? " on" : ""}`} viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg></button>; })}</div>
+    {note && <p className="cm-set-note">{note}</p>}
   </SubPage>;
 }
 
