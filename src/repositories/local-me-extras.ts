@@ -25,7 +25,15 @@ export function saveGearExtra(value: GearExtra, storage?: Port): boolean {
 
 /** 設定裡的小開關，只存在這台裝置。沒設過就是預設（開）。 */
 const PREFS_KEY = "cupmaster:prefs";
-export const mePrefsSchema = z.object({ coolReminder: z.boolean().optional() });
+export const mePrefsSchema = z.object({
+  coolReminder: z.boolean().optional(),
+  /** 沖的時候開鏡頭；關掉就只看步驟和計時，沖的時候還是可以再打開。 */
+  camera: z.boolean().optional(),
+  /** 用講的提醒（注到幾克、等幾秒）。 */
+  voice: z.boolean().optional(),
+  /** 每到一段輕輕震一下（支援的手機才有）。 */
+  haptic: z.boolean().optional(),
+});
 export type MePrefs = z.infer<typeof mePrefsSchema>;
 export function readPrefs(storage?: Port): MePrefs {
   try { const raw = port(storage)?.getItem(PREFS_KEY); return raw ? mePrefsSchema.parse(JSON.parse(raw)) : {}; } catch { return {}; }

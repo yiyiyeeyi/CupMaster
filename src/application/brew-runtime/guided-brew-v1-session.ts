@@ -1,4 +1,5 @@
 import type { BrewGuidanceEvent, BrewSessionRuntime } from "@/domain/brew-runtime";
+import { readPrefs } from "@/repositories/local-me-extras";
 import { BrewRuntimeController } from "./brew-runtime-controller";
 import {
   DripperPositioningTracker,
@@ -45,7 +46,8 @@ export class GuidedBrewV1Session {
   private readonly notifiedStageIndexes = new Set<number>();
   private unsubscribeGuidance: (() => void) | undefined;
   private started = false;
-  private mode: GuidedBrewMode = "camera";
+  // 設定裡關掉「沖的時候開鏡頭」就從計時＋語音開始；沖的時候還是可以切回鏡頭。
+  private mode: GuidedBrewMode = readPrefs().camera === false ? "timer_voice" : "camera";
   private completionNotified = false;
   private startSource: GuidedBrewStartSource | null = null;
   private currentGuidance: BrewGuidanceEvent | null = null;

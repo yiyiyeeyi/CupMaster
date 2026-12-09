@@ -89,17 +89,20 @@ function Preferences() {
   </>;
 }
 
-/** 喝完以後的提醒；只存在這台裝置。 */
+/** 沖煮和通知的小開關；只存在這台裝置，沒設過就是開。 */
 function Notifications() {
   const [prefs, setPrefs] = useState<MePrefs>({});
   useEffect(() => { const timer = setTimeout(() => setPrefs(readPrefs()), 0); return () => clearTimeout(timer); }, []);
-  const coolOn = prefs.coolReminder !== false;
+  const toggle = (key: keyof MePrefs) => { const next = { ...prefs, [key]: prefs[key] === false }; if (savePrefs(next)) setPrefs(next); };
+  const row = (key: keyof MePrefs, label: string, hint?: string) => <div className="setrow" key={key}>
+    <span>{label}{hint && <small>{hint}</small>}</span>
+    <button type="button" className="sw" role="switch" aria-checked={prefs[key] !== false} aria-label={label} onClick={() => toggle(key)} />
+  </div>;
   return <>
+    <h2>沖煮</h2>
+    <div className="cm-set-grp">{row("camera", "沖的時候開鏡頭", "關掉就只看步驟和計時，沖的時候還是可以打開")}{row("voice", "聲音", "用講的提醒你注到幾克、等幾秒")}{row("haptic", "震動", "每到一段輕輕震一下，支援的手機才有")}</div>
     <h2>通知</h2>
-    <div className="cm-set-grp"><div className="setrow">
-      <span>喝完十分鐘提醒<small>記下涼了以後的味道</small></span>
-      <button type="button" className="sw" role="switch" aria-checked={coolOn} aria-label="喝完十分鐘提醒" onClick={() => { const next = { ...prefs, coolReminder: !coolOn }; if (savePrefs(next)) setPrefs(next); }} />
-    </div></div>
+    <div className="cm-set-grp">{row("coolReminder", "喝完十分鐘提醒", "記下涼了以後的味道")}</div>
   </>;
 }
 

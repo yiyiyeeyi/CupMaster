@@ -1,3 +1,4 @@
+import { readPrefs } from "@/repositories/local-me-extras";
 import type { BrewGuidanceEvent } from "@/domain/brew-runtime";
 
 export interface GuidanceVoiceSnapshot {
@@ -50,7 +51,8 @@ export class WebGuidanceVoiceAdapter implements GuidanceVoicePort {
     this.createUtterance = options.createUtterance
       ?? (typeof SpeechSynthesisUtterance === "function" ? browserUtterance : undefined);
     this.language = options.language ?? "zh-TW";
-    this.enabled = options.enabled ?? true;
+    // 設定裡關掉「聲音」就不講；沒設過就照呼叫端。
+    this.enabled = (options.enabled ?? true) && readPrefs().voice !== false;
   }
 
   speak(event: Readonly<BrewGuidanceEvent>): void {
@@ -58,6 +60,8 @@ export class WebGuidanceVoiceAdapter implements GuidanceVoicePort {
     this.consumedIds.add(event.id);
     this.lastMessage = event.message;
     if (this.enabled) this.speakMessage(event.message);
+    // 每一段提醒也輕輕震一下（設定「震動」，支援的手機才有）。
+    if (readPrefs().haptic !== false && typeof navigator !== "undefined" && typeof navigator.vibrate === "function") { try { navigator.vibrate(14); } catch { /* 不支援就算了 */ } }
   }
 
   replay(): boolean {
