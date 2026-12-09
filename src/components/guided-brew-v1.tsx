@@ -21,6 +21,7 @@ import { LiveBrewWakeLock } from "./live-brew-wake-lock";
 import { LiveBrewHud, LivePauseSheet } from "./live-brew-hud";
 import Image from "next/image";
 import { PourPathGuide } from "./pour-path-guide";
+import { useLiveLayout } from "./live-layout";
 import { brewSheetCopy as sheetCopy } from "./brew-sheet-copy";
 import { guidedBrewCopy as copy } from "./guided-brew-copy";
 import "./guided-brew-camera.css";
@@ -78,6 +79,8 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
   const cameraPreviewRef = useRef<HTMLDivElement>(null);
   const dripperRegionRef = useRef<NormalizedRect>({ ...DRIPPER_REGION });
   const regionDragRef = useRef<DripperRegionDrag | null>(null);
+  const [haze, setHaze] = useState(false);
+  const [layout, setLayout] = useLiveLayout();
   const [dripperRegion, setDripperRegion] = useState<NormalizedRect>(() => ({ ...DRIPPER_REGION }));
   const samplerRef = useRef<FrameSampler | null>(null);
   const samplerUnsubscribeRef = useRef<(() => void) | null>(null);
@@ -305,7 +308,12 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
       const result = executionPersistence.persist(brew.id, execution, anchor);
       executionSaveErrorRef.current = result.ok ? null : `${copy.timingSaveFailed} ${result.message}`;
       if (!result.ok) setNotice(`${copy.timingSaveFailed} ${result.message}`);
-      else if (execution.phase === "COMPLETED") router.replace(`/brew/${brew.id}/complete`);
+      else if (execution.phase === "COMPLETED") {
+        // 原型 v46：沖完畫面原地起霧，再接到記錄這杯
+        setHaze(true);
+        const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        window.setTimeout(() => router.replace(`/brew/${brew.id}/complete`), calm ? 0 : 1100);
+      }
       if (execution.phase === "COMPLETED") setCompletionSaveFailed(!result.ok);
     });
     const startTimer = window.setTimeout(() => {
@@ -494,6 +502,9 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
   return (
     <main className="cm-live-page">
       <LiveBrewHud
+        layout={layout}
+        onLayoutChange={setLayout}
+        haze={haze}
         title={title}
         stage={currentStage?.name ?? sheetCopy.complete}
         target={step?.targetWaterGrams}
