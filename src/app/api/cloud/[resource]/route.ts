@@ -3,6 +3,7 @@ import { getServerServices } from "@/lib/auth";
 import { cloudOperations } from "@/infrastructure/cloud/cloud-operations";
 import { OwnerStore } from "@/infrastructure/cloud/owner-store";
 import { handleNickname } from "@/infrastructure/cloud/nickname";
+import { handleShare } from "@/infrastructure/cloud/shared-brews";
 import { remoteFailure } from "@/infrastructure/cloud/repository-errors";
 import type { RemoteResult } from "@/infrastructure/cloud/remote-repository-contracts";
 
@@ -40,6 +41,7 @@ export async function POST(request: Request, context: { params: Promise<{ resour
 
     const { resource } = await context.params;
     const store = new OwnerStore(services.database, owner.data);
+    if (resource === "share") return reply(await handleShare(services.database, owner.data, input.data.action, input.data.args));
     if (resource === "nickname") return reply(await handleNickname(store, session.user, input.data.action, input.data.args));
 
     const groups: Record<string, Record<string, Operation>> = cloudOperations(store);

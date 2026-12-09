@@ -81,3 +81,15 @@ main.cm-dc { overflow-x: clip; }
 @keyframes cm-dc-hand { 0% { transform: translateY(-240px); } 38%, 55% { transform: translateY(0); } 100% { transform: translateY(-300px); } }
 .cm-dc-bags > li > a.is-lift { animation: cm-dc-bag-up 1.1s cubic-bezier(.5, 0, .2, 1) forwards; }
 @keyframes cm-dc-bag-up { 0%, 52% { transform: translateY(0); } 100% { transform: translateY(-300px) rotate(-4deg); } }
+
+/* 大家在沖 */
+.cm-dc-feed { display: grid; gap: 10px; padding: 0 24px; }
+.cm-dc-feed-none { padding: 0 24px; }
+.cm-dc-feed > li > :is(a, div) { display: grid; gap: 4px; padding: 16px 18px; border-radius: 18px; background: var(--color-surface-sunk); }
+.cm-dc-feed small { font-size: 12.5px; color: var(--color-text-muted); }
+.cm-dc-feed b { font: 400 19px/1.3 var(--font-serif); }
+.cm-dc-feed .n { font-size: 13px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.cm-dc-feed q { margin-top: 4px; font: 400 18px/1.45 var(--font-hand-zh, var(--font-hand)); quotes: "「" "」"; }
+.cm-dc-feed .t { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 12.5px; }
+.cm-dc-feed .t i { font-style: normal; padding: 2px 10px; border-radius: var(--radius-pill); border: 1px solid var(--color-border-strong); }
+.cm-dc-feed-none { font-size: 14px; line-height: 1.8; color: var(--color-text-muted); }

@@ -7,6 +7,7 @@ import { previousRatingDelta } from "@/domain/brew-ratings";
 import { quickNextTry, quickTasteWordsFrom } from "@/domain/quick-tasting";
 import { journalTimeOfDay } from "@/domain/journal-week";
 import { BrewRating } from "./brew-rating";
+import { ShareCupToggle } from "./share-cup-toggle";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { BrewParameterGrid, BrewSteps } from "./brew-sheet";
 import { cupCopy as copy } from "./cup-copy";
@@ -82,6 +83,7 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
       {d?.notes && <p className="cm-cup-sub">{d.notes}</p>}
     </details>
 
+    {brew.recordStatus === "saved" && <ShareCupToggle brewId={brew.id} />}
     <nav className="cm-cup-links" aria-label="這杯還可以">
       <Link href={`/brew/${id}/complete?edit=1`}>{f ? "改這杯說的話" : "補一句這杯的味道"}<Arrow /></Link>
       <Link href={`/journal/${id}/feedback`}>{f?.stars !== undefined ? copy.editFeedback : "細一點的評分"}<Arrow /></Link>

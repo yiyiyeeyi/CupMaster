@@ -11,6 +11,7 @@ import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { LEARN_TOPICS, LearnIcon } from "./learn-topics";
 import { PaperBag } from "./paper-bag";
 import { useDiscoveryPreferences } from "./discovery-preferences-provider";
+import { CommunityCups } from "./community-cups";
 import "./discover-v46.css";
 
 const LEVEL: Record<RecipeDifficulty, string> = { beginner: "入門", easy: "好上手", intermediate: "中等", advanced: "進階" };
@@ -101,6 +102,8 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
 
       <section className="cm-dc-sec" aria-labelledby="cm-dc-learn"><div className="cm-dc-sh"><h2 id="cm-dc-learn">學手沖</h2></div>
         <ul className="cm-dc-lg">{LEARN_TOPICS.map(topic => <li key={topic.key}><Link href={`/learn/${topic.key}`}><LearnIcon name={topic.key} /><span>{topic.title}<small>{topic.hint}</small></span></Link></li>)}</ul></section>
+
+      <CommunityCups />
     </>}
   </main>;
 }
