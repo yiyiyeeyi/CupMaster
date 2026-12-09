@@ -18,6 +18,17 @@ export function TastingPick({ onPick }: { onPick: (mode: "guide" | "line" | "she
   </div>;
 }
 
+
+/** 杯子上的白色筆畫（2026-12-07 定案：不畫人，只在自己那杯上畫）。聞＝呼吸的圈和熱氣、喝＝漣漪、留下＝一條線慢慢飄走、喜歡＝筆圈住這杯。 */
+function CupPen({ step }: { step: string }) {
+  return <svg className="cm-tm-pen" data-step={step} viewBox="0 0 390 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    {step === "smell" && <><circle className="breath" cx="195" cy="200" r="92" /><path className="wisp" d="M175 150c-10-18 8-30-2-50s6-30 0-46" /><path className="wisp w2" d="M205 152c-8-16 10-28 0-48s8-28 2-44" /><path className="wisp w3" d="M232 156c-6-14 8-24 0-40" /></>}
+    {step === "sip" && <><circle className="rip" cx="195" cy="200" r="30" /><circle className="rip r2" cx="195" cy="200" r="30" /><circle className="rip r3" cx="195" cy="200" r="30" /></>}
+    {step === "after" && <path className="drift" d="M196 206c30-10 54 6 82-6s44-36 74-34 30 22 44 16" />}
+    {step === "like" && <path className="ring" d="M120 190c-4-58 60-92 112-82 52 10 82 56 70 104-12 50-74 74-126 62-40-9-62-40-58-78 3-30 26-52 58-62" />}
+  </svg>;
+}
+
 const emptyGuide = (): GuidedTasting => ({ smell: { words: [] }, sip: { words: [] }, after: { words: [] }, like: { words: [] } });
 
 /** 慢慢品（原型 end.html #vGuide）：聞、喝、留下、喜不喜歡。點畫面任何地方就下一步。 */
@@ -31,6 +42,7 @@ export function TastingGuide({ initial, saving, onBack, onDone }: { initial?: Gu
     return { ...state, [key]: { ...state[key], words: nextWords } };
   });
   return <div className="cm-tm-guide" onClick={event => { if (!(event.target instanceof Element) || event.target.closest("button, input")) return; go(1); }}>
+    <CupPen step={key} key={`pen-${key}`} />
     <p className="cm-tm-cnt" aria-live="polite">{index + 1} / {GUIDE_STEPS.length}</p>
     <div className="cm-tm-gbody" key={key}>
       <p className="cm-tm-lab">{step.label}</p>

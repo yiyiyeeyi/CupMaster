@@ -148,3 +148,19 @@ main.cm-taste-page { padding: 0; min-height: 100svh; background: var(--color-pho
 .cm-tm-chg tbody th { width: 52px; color: var(--color-on-photo); }
 .cm-tm-chg td { padding: 4px 12px 4px 0; }
 .cm-tm-chg .bar { display: block; height: 4px; border-radius: 2px; background: var(--color-on-photo); }
+/* 慢慢品：在自己那杯上畫的白線 */
+.cm-tm-pen { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 52%; pointer-events: none; }
+.cm-tm-pen :is(path, circle) { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cm-tm-pen .breath { transform-box: fill-box; transform-origin: center; animation: cm-pen-br 8s ease-in-out infinite; }
+@keyframes cm-pen-br { 0%, 100% { transform: scale(.9); opacity: .45; } 50% { transform: scale(1.08); opacity: .95; } }
+.cm-tm-pen .wisp { stroke-dasharray: 120; stroke-dashoffset: 120; animation: cm-pen-wisp 5.5s ease-in-out infinite; }
+.cm-tm-pen .w2 { animation-delay: .8s; } .cm-tm-pen .w3 { animation-delay: 1.6s; }
+@keyframes cm-pen-wisp { 0% { stroke-dashoffset: 120; opacity: 0; transform: translateY(16px); } 30% { opacity: .9; } 70% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; transform: translateY(-30px); } }
+.cm-tm-pen .rip { transform-box: fill-box; transform-origin: center; animation: cm-pen-rip 4.5s ease-out infinite; opacity: 0; }
+.cm-tm-pen .r2 { animation-delay: 1.5s; } .cm-tm-pen .r3 { animation-delay: 3s; }
+@keyframes cm-pen-rip { 0% { transform: scale(.4); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
+.cm-tm-pen .drift { stroke-dasharray: 260; stroke-dashoffset: 260; animation: cm-pen-drift 6s ease-in-out infinite; }
+@keyframes cm-pen-drift { 0% { stroke-dashoffset: 260; opacity: 1; transform: none; } 55% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; transform: translate(30px, -24px); } }
+.cm-tm-pen .ring { stroke-dasharray: 620; stroke-dashoffset: 620; animation: cm-pen-ring 2.4s ease-out .3s forwards; }
+@keyframes cm-pen-ring { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .cm-tm-pen * { animation: none !important; stroke-dashoffset: 0 !important; opacity: .8 !important; } }
