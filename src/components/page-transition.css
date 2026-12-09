@@ -1,0 +1,24 @@
+/* 換頁轉場。分頁列有自己的名字，不跟著頁面滑。彈簧感用同一條 ease-out 曲線（全站共用的那組）。 */
+.cm-navbar { view-transition-name: cm-navbar; }
+
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .9, .25, 1); }
+
+/* 往裡走：新頁從右邊推進來，舊頁往左退一點、變暗 */
+html[data-vt="push"]::view-transition-new(root) { animation-name: cm-vt-in-right; z-index: 2; box-shadow: -12px 0 32px rgba(0, 0, 0, .08); }
+html[data-vt="push"]::view-transition-old(root) { animation-name: cm-vt-out-left; z-index: 1; }
+/* 往外退：舊頁往右滑走，底下那頁從左邊回到原位 */
+html[data-vt="pop"]::view-transition-old(root) { animation-name: cm-vt-out-right; z-index: 2; box-shadow: -12px 0 32px rgba(0, 0, 0, .08); }
+html[data-vt="pop"]::view-transition-new(root) { animation-name: cm-vt-in-left; z-index: 1; }
+/* 切分頁：換情境，乾脆一點，只淡入 */
+html[data-vt="tab"]::view-transition-old(root),
+html[data-vt="tab"]::view-transition-new(root) { animation-duration: .16s; animation-timing-function: ease-out; }
+
+@keyframes cm-vt-in-right { from { transform: translateX(100%); } }
+@keyframes cm-vt-out-left { to { transform: translateX(-28%); filter: brightness(.94); } }
+@keyframes cm-vt-out-right { to { transform: translateX(100%); } }
+@keyframes cm-vt-in-left { from { transform: translateX(-28%); filter: brightness(.94); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}

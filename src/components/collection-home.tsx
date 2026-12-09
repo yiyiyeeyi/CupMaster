@@ -63,7 +63,7 @@ export function CollectionHome() {
         {pick?.row === index && <><Hand thumb style={{ transform: `translate(${pick.x}px, ${pick.y}px)` }} /><Hand style={{ transform: `translate(${pick.x}px, ${pick.y}px)` }} /></>}
         <ul className="cm-cab-bags">{row.map(({ bean, count }) => {
           const days = roastAgeDays(bean.roastDate, today), name = beanDisplayName(bean);
-          return <li key={bean.id}><Link className={pick?.id === bean.id ? "cm-cab-bag is-lift" : "cm-cab-bag"} onClick={event => pickBag(event, index, bean.id)} href={`/beans/${encodeURIComponent(bean.id)}`} aria-label={`${name}${bean.roaster ? `，${bean.roaster}` : ""}${days !== null ? `，烘焙後第 ${days} 天` : ""}`}>
+          return <li key={bean.id}><Link data-no-vt className={pick?.id === bean.id ? "cm-cab-bag is-lift" : "cm-cab-bag"} onClick={event => pickBag(event, index, bean.id)} href={`/beans/${encodeURIComponent(bean.id)}`} aria-label={`${name}${bean.roaster ? `，${bean.roaster}` : ""}${days !== null ? `，烘焙後第 ${days} 天` : ""}`}>
             <span className="cm-cab-slot"><BeanBag beanId={bean.id} name={name} /></span>
             <span className="cm-cab-day" aria-hidden="true">{days !== null ? `day ${days}` : ""}</span>
             <span className="cm-cab-nm" aria-hidden="true"><b>{name}</b>{[bean.roaster, count ? `沖過 ${count} 次` : null].filter(Boolean).join(" · ")}</span>

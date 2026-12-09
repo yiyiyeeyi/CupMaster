@@ -200,7 +200,7 @@ export function BrewTasting({ brewId, edit = false, live = false }: { brewId: st
         </div>
         {notice && <p className="cm-taste-notice cm-shr-note" role="status">{notice}</p>}
         </div>
-        <Link href={`/journal?new=${encodeURIComponent(brew.id)}`} onClick={() => rememberFlyFrom(brew.id)} className="cm-taste-save cm-taste-ghost cm-rv" style={{ ["--d" as string]: "7s" }}>收進日誌</Link>
+        <Link data-no-vt href={`/journal?new=${encodeURIComponent(brew.id)}`} onClick={() => rememberFlyFrom(brew.id)} className="cm-taste-save cm-taste-ghost cm-rv" style={{ ["--d" as string]: "7s" }}>收進日誌</Link>
         {share === "cards" && <ShareCards data={shareData()} onClose={() => setShare(null)} />}
         {share === "qr" && <QrSlip url={shareData().url} onClose={() => setShare(null)} />}
       </>}
