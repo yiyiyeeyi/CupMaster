@@ -78,7 +78,7 @@ main.cm-bean { padding-bottom: calc(var(--bottom-nav-height, 88px) + 96px); }
 .cm-bean-mine small { font-size: 12px; color: var(--color-text-muted); }
 .cm-bean-all { min-height: 44px; font-size: 13px; color: var(--color-text-muted); }
 .cm-bean-acts { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--bottom-nav-height, 88px) + 12px + env(safe-area-inset-bottom)); width: calc(100% - 40px); max-width: 400px; z-index: 15; display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
-.cm-bean-acts a { height: 52px; border-radius: var(--radius-pill); display: grid; place-items: center; font-size: 15px; font-weight: 500; letter-spacing: .04em; }
+.cm-bean-acts :is(a, button) { height: 52px; border-radius: var(--radius-pill); display: grid; place-items: center; font-size: 15px; font-weight: 500; letter-spacing: .04em; }
 .cm-bean-acts .is-put { border: 1px solid var(--color-border-strong); background: var(--color-bg); }
 .cm-bean-acts .is-go { background: var(--color-primary); color: var(--color-on-primary); }
 
@@ -104,3 +104,18 @@ main.cm-bean { padding-bottom: calc(var(--bottom-nav-height, 88px) + 96px); }
 .cm-bagcap-act { display: flex; gap: 12px; }
 .cm-bagcap-act button:last-child { background: var(--color-primary); color: var(--color-on-primary); border-color: transparent; min-width: 140px; }
 .cm-bagcap .cm-bagcap-raw { border: 0; min-height: 40px; font-size: 13px; color: var(--color-text-muted); background: none; }
+
+/* 沖這包：先打開袋子（原型 cabinet.js .cdt.open：封口往後翻、豆子跳出來落下、smells good!） */
+.cm-bean-acts button.is-go { font: inherit; border: 0; cursor: pointer; }
+.cm-bean-big .lip { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .8s cubic-bezier(.3, .7, .2, 1); }
+.cm-bean-stage.is-open .cm-bean-big .lip { transform: scaleY(-1.4); }
+.cm-bean-smell { position: absolute; left: 22px; top: 30px; z-index: 3; font: 400 26px/1 var(--font-hand); color: var(--color-text-muted); transform: rotate(-6deg); opacity: 0; transition: opacity .4s ease .9s; }
+.cm-bean-stage.is-open .cm-bean-smell { opacity: 1; }
+.cm-bean-pop { position: absolute; left: 50%; bottom: 190px; width: 14px; height: 10px; margin-left: -7px; z-index: 2; opacity: 0; animation: cm-bean-pop 1s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes cm-bean-pop {
+  0% { opacity: 0; transform: translate(0, 10px) rotate(0); }
+  15% { opacity: 1; }
+  55% { transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px)) rotate(var(--r)); }
+  100% { opacity: 1; transform: translate(calc(var(--x) * 1.25px), calc(var(--y) * .2px + 150px)) rotate(var(--r)); }
+}
+@media (prefers-reduced-motion: reduce) { .cm-bean-pop { display: none; } .cm-bean-smell, .cm-bean-big .lip { transition: none; } }

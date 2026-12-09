@@ -9,6 +9,9 @@ import { bestStars } from "@/domain/brew-ratings";
 import { BeanBag } from "./bean-bag";
 import { BagPhotoCapture } from "./bag-photo-capture";
 import "./cabinet-v46.css";
+
+/** 打開袋子時跳出來的豆子：x、y 位移與旋轉（原型 POPS）。 */
+const POPS: Array<[number, number, number]> = [[-70, -90, 200], [-30, -130, -140], [10, -115, 260], [48, -140, -90], [80, -95, 160]];
 import { cupTasteWords } from "@/domain/cup-tasting";
 
 const dayLabel = (at: string) => { const date = new Date(at); return `${date.getMonth() + 1}.${String(date.getDate()).padStart(2, "0")}`; };
@@ -16,7 +19,7 @@ const dayLabel = (at: string) => { const date = new Date(at); return `${date.get
 /** 拿出來的這包豆子（原型 v46）。 */
 export function BeanDetailPage({ beanId }: { beanId: string }) {
   const [service] = useState(() => new CollectionService()), [state, setState] = useState<ReturnType<CollectionService["load"]> | null>(null);
-  const [more, setMore] = useState(false), [all, setAll] = useState(false), [today] = useState(() => new Date());
+  const [more, setMore] = useState(false), [all, setAll] = useState(false), [opened, setOpened] = useState(false), [today] = useState(() => new Date());
   const reload = () => setState(service.load());
   useEffect(() => {
     const refresh = () => setState(service.load()), timer = setTimeout(refresh, 0);
@@ -37,9 +40,11 @@ export function BeanDetailPage({ beanId }: { beanId: string }) {
 
   return <main className="cm-bean">
     <header className="cm-bean-top"><Link href="/collection">‹ 豆櫃</Link><Link href={`/beans/${id}/edit`}>{copy.edit}</Link></header>
-    <div className="cm-bean-stage" aria-hidden="true">
+    <div className={opened ? "cm-bean-stage is-open" : "cm-bean-stage"} aria-hidden="true">
       {days !== null && <span className="cm-cab-day">day {days}</span>}
+      <span className="cm-bean-smell">smells good!</span>
       <BeanBag beanId={bean.id} name={name} className="cm-bean-big" />
+      {opened && POPS.map(([x, y, turn], index) => <svg key={index} className="cm-bean-pop" viewBox="0 0 14 10" style={{ ["--x" as string]: x, ["--y" as string]: y, ["--r" as string]: `${turn}deg`, animationDelay: `${.5 + index * .06}s` }}><ellipse cx="7" cy="5" rx="6" ry="4.2" fill="#3B2E26" /><path d="M3 5c2-1 6 1 8 0" stroke="#2A1F17" strokeWidth=".8" fill="none" /></svg>)}
       <span className="cm-bean-shelf" />
     </div>
     <BagPhotoCapture beanId={bean.id} />
@@ -68,7 +73,9 @@ export function BeanDetailPage({ beanId }: { beanId: string }) {
 
     <div className="cm-bean-acts">
       <Link href="/collection" className="is-put">放回去</Link>
-      <Link href={`/brew/prepare?beanId=${id}&returnTo=${encodeURIComponent(`/beans/${bean.id}`)}`} className="is-go">沖這包</Link>
+      {/* 原型 v46 cabinet.js：先按一下把袋子打開（豆子跳出來、smells good!），再按一下去準備頁 */}
+      {opened ? <Link href={`/brew/prepare?beanId=${id}&returnTo=${encodeURIComponent(`/beans/${bean.id}`)}`} className="is-go">去沖煮前 →</Link>
+        : <button type="button" className="is-go" onClick={() => setOpened(true)}>沖這包</button>}
     </div>
   </main>;
 }
