@@ -1,0 +1,28 @@
+/* 原生手感的底：所有點得到的東西，按下去當下就有反應。
+   有自己按壓樣式的元件（.cm-prep-chip:active 之類）照自己的；其他連結和按鈕按下時變淡，
+   跟原型 .mline 的做法一樣。整段包在 :where() 裡，特異度是 0，任何元件自己的規則都會蓋過它。 */
+:where(a[href], button, [role="button"], summary) {
+  transition: opacity .25s var(--ease-out, ease-out);
+}
+:where(a[href], button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary):where(:not(
+  .cm-btn, .cm-cab-bag, .cm-cup-use, .cm-jr-day, .cm-jr-ph, .cm-jr-t, .cm-live-pill, .cm-ls-act, .cm-navbar-item,
+  .cm-obtn, .cm-pick-row, .cm-prep-arw, .cm-prep-chip, .cm-prep-cta, .cm-prep-lock, .cm-prep-mic, .cm-prep-sb,
+  .cm-rc-card, .cm-rc-use, .cm-set-row, .cm-taste-save, .go, .is-save, .primary-button, .recipe-card,
+  .secondary-button, .setrow, .sw
+)):active {
+  opacity: .5;
+  transition-duration: .04s;
+}
+
+/* 點擊範圍：畫面上小，手指碰得到的範圍至少 44px。用透明的 ::before 往外撐，不動版面。 */
+.cm-set .sw::before { content: ""; position: absolute; inset: -8px -6px; }
+.cm-me-h2row a,
+.cm-rc-hd .more,
+.cm-lgn-later { position: relative; }
+.cm-me-h2row a::before,
+.cm-rc-hd .more::before,
+.cm-lgn-later::before { content: ""; position: absolute; inset: -6px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  :where(a[href], button, [role="button"], summary) { transition: none; }
+}
