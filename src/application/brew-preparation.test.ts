@@ -46,6 +46,20 @@ describe("local brew preparation", () => {
     expect(reread?.brewPlan.stages[0].pourMethod).toBe("outward");
     expect(s.brews.getById(s.value.sourceBrewId!).value?.recipeSnapshot).toEqual(original);
   });
+  it("carries optional room temperature and humidity into the saved cup and rejects impossible humidity",()=>{
+    const s=seed();
+    s.value.snapshot.roomTemperatureCelsius=24;s.value.snapshot.humidityPercent=78;
+    expect(s.preparations.save(s.value,"env","2026-12-09T00:00:00.000Z").ok).toBe(true);
+    const loaded=s.service.load({preparationId:"env"});
+    expect(loaded.ok).toBe(true);if(!loaded.ok)return;
+    const created=s.service.create(loaded.value,"env");
+    expect(created.ok).toBe(true);if(!created.ok)return;
+    const reread=s.brews.getById(created.value.id).value;
+    expect(reread?.recipeSnapshot).toMatchObject({roomTemperatureCelsius:24,humidityPercent:78});
+    expect(reread?.brewPlan).toMatchObject({roomTemperatureCelsius:24,humidityPercent:78});
+    s.value.snapshot.humidityPercent=120;
+    expect(s.preparations.save(s.value,"bad-env","2026-12-09T00:00:00.000Z").ok).toBe(false);
+  });
   it("keeps legacy options absent and rejects iced preparation without ice grams",()=>{
     const s=seed();
     expect(s.preparations.save(s.value,"old","2026-10-27T00:00:00.000Z").ok).toBe(true);

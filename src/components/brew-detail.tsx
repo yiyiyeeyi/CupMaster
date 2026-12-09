@@ -77,6 +77,7 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
     <details className="cm-cup-more">
       <summary>這杯的數字和每一段</summary>
       <BrewParameterGrid label={copy.parameters} values={{ dose, doseSource: d?.actualDoseGrams == null ? copy.target : copy.actual, water, waterSource: d?.actualWaterGrams == null ? copy.target : copy.actual, temperature: d?.actualTemperatureCelsius ?? s.temperatureCelsius.value, temperatureSource: d?.actualTemperatureCelsius == null ? copy.target : copy.actual, grind: s.grindDescription?.value ?? s.equipment?.grinderSetting, grinder: s.equipment?.grinder, seconds: brew.actualTotalTimeSeconds ?? s.expectedTimeSeconds.value, secondsSource: brew.actualTotalTimeSeconds == null ? copy.target : copy.actual, timeReference: brew.actualTotalTimeSeconds == null ? undefined : s.expectedTimeSeconds.value }} />
+      {(s.roomTemperatureCelsius !== undefined || s.humidityPercent !== undefined) && <p className="cm-cup-sub">當時環境：{[s.roomTemperatureCelsius !== undefined && `室溫 ${s.roomTemperatureCelsius}°C`, s.humidityPercent !== undefined && `濕度 ${s.humidityPercent}%`].filter(Boolean).join("・")}</p>}
       <BrewSteps steps={s.steps} results={brew.stageResults} startedAt={brew.startedAt} />
       {d?.notes && <p className="cm-cup-sub">{d.notes}</p>}
     </details>

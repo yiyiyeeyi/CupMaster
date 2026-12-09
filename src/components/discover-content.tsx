@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useRouter } from "next/navigation";
 import type { Recipe, RecipeDifficulty } from "@/domain";
 import { sortRecipesForExperience } from "@/domain/recipe-utils";
 import { beginnerRecipe } from "@/application/quick-preparation";
@@ -18,6 +19,13 @@ const ratio = (recipe: Recipe) => { const v = recipe.currentVersion; const r = v
 const minutes = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 type Shelf = { id: string; name: string }[];
+/** 原型的線條手：拇指在豆袋後面、其他手指在前面，像真的捏起來。 */
+function Hand({ thumb = false, style }: { thumb?: boolean; style: React.CSSProperties }) {
+  return <span className={thumb ? "cm-dc-hand is-thumb" : "cm-dc-hand"} style={style} aria-hidden="true"><svg viewBox="130 -300 140 520">
+    <g fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">{thumb
+      ? <><path d="M196 -6V-300" /><path d="M196 -6C196 22 194 48 190 70C178 82 162 98 152 114C146 124 144 134 150 140C158 146 170 134 180 120" /></>
+      : <><path d="M240 -6V-300" /><path d="M180 116C181 126 183 134 183 142L183 202C183 215.2 201 215.2 201 202L200.5 150L201.5 150L201 212C201 225.8 220 225.8 220 212L219.5 152L220.5 152L220 206C220 219.2 238 219.2 238 206L237.5 154L238.5 154L238 188C238 199.9 254 199.9 254 188L254 140C256 128 258 118 257 108C256 94 250 82 244 70C240 48 239 22 240 -6" /></>}</g></svg></span>;
+}
 /** 探索（原型 v46 D 版）：今天的一句話、豆架挑一包、經典配方、第一次手沖、學手沖。 */
 export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
   const { value } = useDiscoveryPreferences();
@@ -29,6 +37,18 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
   const [today, setToday] = useState<{ meta: string; greet: [string, string] } | null>(null);
   const [shelf, setShelf] = useState<Shelf | null>(null);
   const [query, setQuery] = useState(""), [searching, setSearching] = useState(false);
+  const router = useRouter(), shelfRef = useRef<HTMLElement>(null);
+  const [pick, setPick] = useState<{ id: string; x: number; y: number } | null>(null);
+  /** 線條手伸下來碰一下豆袋，一起往上帶走，再進準備頁。減少動態時直接過去。 */
+  function pickBag(event: MouseEvent<HTMLAnchorElement>, id: string, href: string) {
+    const shelfBox = shelfRef.current?.getBoundingClientRect(), bag = event.currentTarget.getBoundingClientRect();
+    if (!shelfBox || pick || window.matchMedia("(prefers-reduced-motion: reduce)").matches || event.metaKey || event.ctrlKey) return;
+    event.preventDefault();
+    setPick({ id, x: bag.left - shelfBox.left + bag.width / 2 - 56 * .63, y: bag.top - shelfBox.top + 46 - 208 });
+    try { navigator.vibrate?.(12); } catch { /* 不支援震動 */ }
+    router.prefetch(href);
+    setTimeout(() => router.push(href), 1150);
+  }
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -64,9 +84,10 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
       <p className="cm-dc-meta">{today?.meta ?? " "}</p>
       <h1 className="cm-dc-h">{today ? <>{today.greet[0]}<br />{today.greet[1]}</> : " "}</h1>
 
-      <section className="cm-dc-shelf" aria-label="從豆櫃挑一包">
+      <section className="cm-dc-shelf" aria-label="從豆櫃挑一包" ref={shelfRef}>
+        {pick && <><Hand thumb style={{ transform: `translate(${pick.x}px, ${pick.y}px)` }} /><Hand style={{ transform: `translate(${pick.x}px, ${pick.y}px)` }} /></>}
         {shelf && shelf.length > 0 && <><span className="cm-dc-pk" aria-hidden="true">pick one</span><svg className="cm-dc-ar" viewBox="0 0 54 40" aria-hidden="true"><path d="M50 4C40 14 28 22 8 32M8 32l9-1.6M8 32l3.6-8.4" /></svg></>}
-        <ul className="cm-dc-bags">{shelf?.map(bean => <li key={bean.id}><Link href={`/brew/prepare?beanId=${encodeURIComponent(bean.id)}&returnTo=%2Fdiscover`} aria-label={`沖「${bean.name}」`}><PaperBag name={bean.name} /></Link></li>)}
+        <ul className="cm-dc-bags">{shelf?.map(bean => <li key={bean.id}><Link className={pick?.id === bean.id ? "is-lift" : undefined} onClick={event => pickBag(event, bean.id, `/brew/prepare?beanId=${encodeURIComponent(bean.id)}&returnTo=%2Fdiscover`)} href={`/brew/prepare?beanId=${encodeURIComponent(bean.id)}&returnTo=%2Fdiscover`} aria-label={`沖「${bean.name}」`}><PaperBag name={bean.name} /></Link></li>)}
           {shelf && shelf.length === 0 && <li className="cm-dc-nobag"><Link href="/beans/new"><PaperBag name="＋" /></Link><span>豆櫃還是空的。<Link href="/beans/new">放一包進來</Link>，或<Link href="/brew/prepare">直接沖</Link>。</span></li>}
         </ul>
         <svg className="cm-dc-plank" viewBox="0 0 340 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5C40 3.6 90 6 140 4.4S240 3 300 5.2 336 4 340 5V12C300 13.4 250 11 190 12.6S80 13.6 40 11.8 6 12.6 0 12Z" /></svg>

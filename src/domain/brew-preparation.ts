@@ -56,6 +56,8 @@ export function synchronizePreparation(seed: BrewPreparation): BrewPreparation {
   if (s.grind) p.grind=structuredClone(s.grind); else delete p.grind;
   if (s.brewTemperatureMode) p.brewTemperatureMode = s.brewTemperatureMode; else delete p.brewTemperatureMode;
   if (s.iceGrams !== undefined) p.iceGrams = s.iceGrams; else delete p.iceGrams;
+  if (s.roomTemperatureCelsius !== undefined) p.roomTemperatureCelsius = s.roomTemperatureCelsius; else delete p.roomTemperatureCelsius;
+  if (s.humidityPercent !== undefined) p.humidityPercent = s.humidityPercent; else delete p.humidityPercent;
   if (s.equipment) p.equipment = { ...(s.equipment.grinderId && {grinderId:s.equipment.grinderId}), ...(s.equipment.grinder && {grinder:s.equipment.grinder}), ...(s.equipment.grinderSetting && {grinderSetting:s.equipment.grinderSetting}), ...(s.equipment.accessories && {accessories:[...s.equipment.accessories]}) }; else delete p.equipment;
   p.stages = s.steps.map(step => ({ id: step.id, order: step.order, title: step.title, targetWaterGrams: step.targetWaterGrams,
     targetDurationSeconds: step.durationSeconds, pourMethod: step.pourMethod, pattern: step.pattern, instruction: step.instruction, guidance: step.guidance }));

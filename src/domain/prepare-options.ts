@@ -2,6 +2,8 @@ import { z } from "zod";
 export const prepareExtrasShape = {
   brewTemperatureMode: z.enum(["hot","iced"]).optional(),
   iceGrams: z.number().finite().positive().max(1000).optional(),
+  roomTemperatureCelsius: z.number().finite().min(-10).max(50).optional(),
+  humidityPercent: z.number().finite().min(0).max(100).optional(),
 };
 export const prepareExtrasSchema = z.object(prepareExtrasShape).superRefine((value,context)=>{
   if (value.brewTemperatureMode === "iced" && value.iceGrams === undefined) context.addIssue({code:"custom",path:["iceGrams"],message:"請填冰塊克數。"});

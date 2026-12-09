@@ -192,11 +192,15 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
       </section>
 
       <div className={more ? "cm-prep-more open" : "cm-prep-more"}>
-        <button type="button" className="cm-prep-more-btn" aria-expanded={more} onClick={() => setMore(!more)}><b>{copy.more}</b><span>冷熱 · 配件 · 每段注水</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 6 8 10.6 12.6 6" /></svg></button>
+        <button type="button" className="cm-prep-more-btn" aria-expanded={more} onClick={() => setMore(!more)}><b>{copy.more}</b><span>冷熱 · 環境 · 配件 · 每段注水</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 6 8 10.6 12.6 6" /></svg></button>
         <div className="cm-prep-mbody"><div>
           <div className="cm-prep-mi"><div className="h">冷熱</div>
             <div className="cm-prep-seg" role="group" aria-label="冷熱">{(["hot", "iced"] as const).map(mode => <button key={mode} type="button" aria-pressed={(s.brewTemperatureMode ?? "hot") === mode} onClick={() => patch(snapshot => { snapshot.brewTemperatureMode = mode; if (mode === "hot") delete snapshot.iceGrams; else snapshot.iceGrams ??= 100; })}>{mode === "hot" ? copy.hot : copy.iced}</button>)}</div>
             {iced && <div className="cm-prep-row"><span className="lab">{copy.ice}</span><Step label={copy.ice} unit="g" value={s.iceGrams ?? 100} onStep={d => patch(snapshot => { snapshot.iceGrams = clamp((snapshot.iceGrams ?? 100) + d * 10, 5, 1000); })} /></div>}
+          </div>
+          <div className="cm-prep-mi"><div className="h">今天的環境<span className="r">選填，之後可以對照</span></div>
+            <div className="cm-prep-env">{([["roomTemperatureCelsius", "室溫", "°C", -10, 50], ["humidityPercent", "濕度", "%", 0, 100]] as const).map(([key, label, unit, min, max]) => <label key={key}><span>{label}</span>
+              <input type="number" inputMode="decimal" min={min} max={max} placeholder="—" value={s[key] ?? ""} onChange={event => { const raw = event.target.value, value = Number(raw); patch(snapshot => { if (raw === "" || !Number.isFinite(value)) delete snapshot[key]; else snapshot[key] = clamp(value, min, max); }); }} /><i>{unit}</i></label>)}</div>
           </div>
           <div className="cm-prep-mi"><div className="h">配件<span className="r">放在濾杯裡的</span></div>
             <div className="cm-prep-chips">

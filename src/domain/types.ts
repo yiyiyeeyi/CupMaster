@@ -43,7 +43,7 @@ export interface Recipe { id: Id; type: RecipeType; currentVersion: RecipeVersio
 
 export interface QuickPrepareInput { recipeVersionId: Id; coffeeDose: number; waterTotal: number; waterTemperature: number; dripper: string; grindSetting?: string; beanName?: string; equipmentNotes?: string; userGoal?: string; }
 export interface PreparationGear { grinderId?: string; grinder?: string; grinderSetting?: string; accessories?: string[]; }
-export interface BrewPlan { grind?: GrindSetting; equipment?: PreparationGear; brewTemperatureMode?: "hot" | "iced"; iceGrams?: number; id: Id; sourceRecipeId: Id; sourceRecipeVersion: number; recipeTitle: string; method: Method; coffeeDose: ResolvedParameter<number>; waterTotal: ResolvedParameter<number>; waterTemperature: ResolvedParameter<number>; ratio: number; dripper: ResolvedParameter<string>; grindSetting?: ResolvedParameter<string>; beanMetadata?: { name: string }; equipmentNotes?: string; userGoal?: string; expectedTotalTime: number; stages: BrewStage[]; createdAt: ISODateTime; }
+export interface BrewPlan { grind?: GrindSetting; equipment?: PreparationGear; brewTemperatureMode?: "hot" | "iced"; iceGrams?: number; roomTemperatureCelsius?: number; humidityPercent?: number; id: Id; sourceRecipeId: Id; sourceRecipeVersion: number; recipeTitle: string; method: Method; coffeeDose: ResolvedParameter<number>; waterTotal: ResolvedParameter<number>; waterTemperature: ResolvedParameter<number>; ratio: number; dripper: ResolvedParameter<string>; grindSetting?: ResolvedParameter<string>; beanMetadata?: { name: string }; equipmentNotes?: string; userGoal?: string; expectedTotalTime: number; stages: BrewStage[]; createdAt: ISODateTime; }
 export interface BrewStage { pourMethod?: PourMethod; pourPath?: PourPath; id: Id; order: number; title: string; targetWaterGrams: number; targetDurationSeconds?: number; pattern?: RecipeStep["pattern"]; instruction: string; guidance?: RecipeStepGuidance; }
 export interface BrewStageResult { stageOrder: number; stageId: Id; actualStartedAt: ISODateTime; actualCompletedAt: ISODateTime; actualDurationSeconds: number; actualWeight: null; weightDifference: null; wasSkipped: false; }
 
@@ -51,6 +51,9 @@ export interface BrewRecipeSnapshot {
   grind?: GrindSetting;
   brewTemperatureMode?: "hot" | "iced";
   iceGrams?: number;
+  /** 選填：沖的時候的室溫與濕度，使用者自己填，不自動抓。 */
+  roomTemperatureCelsius?: number;
+  humidityPercent?: number;
   sourceRecipeId?: Id;
   sourceRecipeVersion?: number;
   recipeType: RecipeType;
