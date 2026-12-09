@@ -278,3 +278,5 @@ dd { font-weight:700; margin:.2rem 0 0; overflow-wrap:anywhere; }
 :root { --page-max: 440px; }
 @media (min-width: 700px) { :root { --page-max: 600px; } }
 html, body { background: var(--color-bg); }
+/* 沒有分頁列的頁面（推進來的頁），底部按鈕往下貼到離底 12px，不再空出分頁列的位置。 */
+:root:not(:has(nav.cm-navbar)) { --bottom-nav-height: calc(12px + env(safe-area-inset-bottom)); }

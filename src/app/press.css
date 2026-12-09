@@ -17,10 +17,8 @@
 /* 點擊範圍：畫面上小，手指碰得到的範圍至少 44px。用透明的 ::before 往外撐，不動版面。 */
 .cm-set .sw::before { content: ""; position: absolute; inset: -8px -6px; }
 .cm-me-h2row a,
-.cm-rc-hd .more,
 .cm-lgn-later { position: relative; }
 .cm-me-h2row a::before,
-.cm-rc-hd .more::before,
 .cm-lgn-later::before { content: ""; position: absolute; inset: -6px 0; }
 
 @media (prefers-reduced-motion: reduce) {

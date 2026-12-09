@@ -16,7 +16,7 @@ const icons = {
 
 export function BottomNavigation() {
   const pathname = usePathname(), params = useSearchParams();
-  if (!isBottomNavigationVisible(pathname, params.toString())) return null;
+  if (!isBottomNavigationVisible(pathname)) return null;
   const active = getActiveNavigationHref(pathname), returnTo = safePrepareReturnTo(`${pathname}${params.size ? `?${params}` : ""}`);
   const items = [
     { href: "/discover", label: "探索", icon: "discover" },

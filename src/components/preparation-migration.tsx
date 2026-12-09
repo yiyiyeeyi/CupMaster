@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { LocalBrewPreparationRepository } from "@/repositories/local-brew-preparation-repository";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { preparationCopy as copy } from "./brew-preparation-copy";
+import "@/app/not-found.css";
 
 export function PreparationMigration() {
   const pathname = usePathname();
@@ -29,6 +30,8 @@ export function LegacyPreparationGate({ brewId, planId, children }: { brewId?: s
     if (brew?.value?.sourceSuggestedPlanId && brew.value.executionStatus === "not_started") { setError(copy.legacyMissing); return; }
     setReady(true);
   }, 0); return () => window.clearTimeout(timer); }, [brewId, planId, router]);
-  if (!ready) return <main className="state-page"><p role="status">{error ?? copy.loading}</p><Link href="/journal">Journal</Link></main>;
+  if (!ready) return error
+    ? <main className="cm-nf"><p className="cm-nf-k">舊紀錄</p><h1>這份舊紀錄打不開。</h1><p className="cm-nf-s" role="status">{error}</p><Link className="cm-nf-go" href="/journal">回日誌</Link></main>
+    : <main className="cm-nf"><p className="cm-nf-k" role="status">{copy.loading}</p></main>;
   return children;
 }

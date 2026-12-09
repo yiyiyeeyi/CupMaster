@@ -15,13 +15,13 @@ export function legacyStartRedirect(path: "/discover" | "/brew/prepare", query: 
   for (const [key, value] of Object.entries(forced)) if (!params.has(key)) params.set(key, value);
   return `${path}${params.size ? `?${params}` : ""}`;
 }
-export function isBottomNavigationVisible(path: string, query = "") {
-  // 原型 v46：準備頁（沖）也顯示分頁列，沖的頁籤亮起。
-  if (/^\/brew\/prepare\/?$/.test(path)) return true;
-  // 改配方、自己創配方：沒有分頁列，下面是「取消／儲存」（原型 v46 .mEdit/.mNew .tabs）
-  if (/^\/me\/recipes\/[^/]+\/?$/.test(path)) return false;
-  if (path === "/" || /^\/(brew|auth|onboarding|dev)(\/|$)/.test(path) || /^\/recipes\/[^/]+\/prepare\/?$/.test(path) || /\/complete\/?$/.test(path)) return false;
-  return !(/^\/journal\/[^/]+\/?$/.test(path) && new URLSearchParams(query).get("justCompleted") === "1");
+/**
+ * 分頁列只在五個分頁的首頁出現（原型 v46：推進來的頁面 .pg 疊在分頁列上面，蓋住它）。
+ * 點進配方、杯子、豆子、設定、我的配方這些頁，畫面下方留給那一頁自己的按鈕。
+ */
+const TAB_ROOT = /^\/(discover|collection|journal|me|brew\/prepare)\/?$/;
+export function isBottomNavigationVisible(path: string) {
+  return TAB_ROOT.test(path);
 }
 export function getActiveNavigationHref(path: string) {
   if (path === "/discover" || path.startsWith("/recipes/")) return "/discover";
