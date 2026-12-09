@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { LocalSavedCupRepository, type SavedCup } from "@/repositories/local-saved-cup-repository";
 import { useProfile } from "@/hooks/use-profile";
 import { meSummary } from "@/domain/me-summary";
 import type { Brew } from "@/domain";
@@ -18,12 +19,13 @@ const ARC = "M" + Array.from({ length: 37 }, (_, index) => { const hour = 6 + in
 export function ProfileSummary() {
   const { status, storedProfile, notice } = useProfile();
   const auth = useAuth();
-  const [brews, setBrews] = useState<Brew[] | null>(null), [plans, setPlans] = useState<SavedBrewPreparation[]>([]);
+  const [brews, setBrews] = useState<Brew[] | null>(null), [plans, setPlans] = useState<SavedBrewPreparation[]>([]), [collected, setCollected] = useState<SavedCup[]>([]);
   const [today] = useState(() => new Date());
   useEffect(() => {
     const timer = setTimeout(() => {
       const read = new LocalBrewRepository().listJournalEntries(); setBrews(read.ok ? read.value : []);
       const saved = new LocalBrewPreparationRepository().read(); setPlans(saved.ok ? saved.value.entries : []);
+      const cups = new LocalSavedCupRepository().list(); setCollected(cups.ok ? cups.value : []);
     }, 0);
     return () => clearTimeout(timer);
   }, []);
@@ -68,6 +70,11 @@ export function ProfileSummary() {
       <h2 id="cm-me-plans">我存的配方</h2>
       {plans.length ? <ul className="cm-me-plans">{plans.slice(0, 3).map(plan => <li key={plan.id}><Link href={`/brew/prepare?preparationId=${encodeURIComponent(plan.id)}`}><b>{plan.snapshot.title}</b><small>{[plan.snapshot.bean?.name, `1:${(plan.snapshot.totalWaterGrams.value / plan.snapshot.doseGrams.value).toFixed(1)}`].filter(Boolean).join(" · ")}</small></Link></li>)}</ul>
         : <p className="cm-me-empty">在準備頁按「先存起來」，下次想沖的就會在這裡。</p>}
+    </section>
+    <section className="cm-me-sec" aria-labelledby="cm-me-collected">
+      <h2 id="cm-me-collected">收藏</h2>
+      {collected.length ? <ul className="cm-me-plans">{collected.map(({ detail: { cup } }) => <li key={cup.id}><Link href={`/cups/${encodeURIComponent(cup.id)}`}><b>{cup.recipeTitle}</b><small>{[cup.nickname, cup.beanName, cup.ratio !== null ? `1:${Number.isInteger(cup.ratio) ? cup.ratio : cup.ratio.toFixed(1)}` : null].filter(Boolean).join(" · ")}</small></Link></li>)}</ul>
+        : <p className="cm-me-empty">在「大家在沖」看到想試的，按「收藏這杯」就會在這裡。</p>}
     </section>
   </main>;
 }

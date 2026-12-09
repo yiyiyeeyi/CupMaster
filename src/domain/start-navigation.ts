@@ -3,7 +3,7 @@ export function safePrepareReturnTo(value?: string) {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/discover";
   try {
     const url = new URL(value, "https://cupmaster.local");
-    return url.origin === "https://cupmaster.local" && (["/discover", "/journal", "/me", "/collection"].includes(url.pathname) || /^\/beans\/[^/]+(?:\/edit)?$/.test(url.pathname))
+    return url.origin === "https://cupmaster.local" && (["/discover", "/journal", "/me", "/collection"].includes(url.pathname) || /^\/beans\/[^/]+(?:\/edit)?$/.test(url.pathname) || /^\/cups\/[0-9a-f-]{36}$/.test(url.pathname))
       ? `${url.pathname}${url.search}${url.hash}` : "/discover";
   } catch { return "/discover"; }
 }

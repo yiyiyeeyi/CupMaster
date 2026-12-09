@@ -64,7 +64,7 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
       <div className="cm-cup-lk">
         <span className="cm-cup-im"><Bag /></span><span><small>豆子</small><b>{bean ?? "沒有記錄豆子"}</b></span>
       </div>
-      <Link className="cm-cup-lk" href={`/recipes/${encodeURIComponent(brew.sourceRecipeId)}`}>
+      <Link className="cm-cup-lk" href={brew.sourceRecipeId.startsWith("shared-") ? `/cups/${encodeURIComponent(brew.sourceRecipeId.slice(7))}` : `/recipes/${encodeURIComponent(brew.sourceRecipeId)}`}>
         <span className="cm-cup-im is-text">{ratio ? `1:${ratio}` : "—"}</span><span><small>配方</small><b>{s.title}</b></span><Arrow />
       </Link>
     </section>

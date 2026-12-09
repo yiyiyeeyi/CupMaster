@@ -44,3 +44,5 @@ main.cm-rc { position: relative; min-height: 100svh; max-width: 440px; margin: 0
 .cm-rc-fade { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--bottom-nav-height, 88px) + 110px); background: linear-gradient(transparent, var(--color-bg) 45%); pointer-events: none; z-index: 2; }
 .cm-rc-use { position: fixed; left: 50%; bottom: calc(var(--bottom-nav-height, 88px) + 20px); z-index: 3; width: min(400px, calc(100% - 40px)); height: 56px; transform: translateX(-50%); display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-on-primary) !important; font-size: 16px; font-weight: 500; letter-spacing: .06em; }
 .cm-rc-use:active { transform: translateX(-50%) scale(.96); }
+.cm-sc-save { min-height: 48px; padding: 0 22px; margin-bottom: 10px; border-radius: var(--radius-pill) !important; border: 1px solid var(--color-border-strong) !important; font-size: 15px; }
+.cm-sc-save[aria-pressed="true"] { background: var(--color-surface-sunk) !important; }

@@ -5,6 +5,8 @@
 create table if not exists public.shared_brews (
   user_id uuid not null,
   brew_id text not null,
+  -- 對外用的 id：連結裡只出現這個，不露出帳號 id 或原本的紀錄 id。
+  public_id uuid not null default gen_random_uuid() unique,
   shared_at timestamptz not null default timezone('utc', now()),
   primary key (user_id, brew_id),
   constraint shared_brews_brew_fk foreign key (user_id, brew_id) references public.brews (user_id, id) on delete cascade
