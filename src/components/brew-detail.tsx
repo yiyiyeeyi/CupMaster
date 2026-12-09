@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Brew } from "@/domain";
 import { quickTasteWordsFrom } from "@/domain/quick-tasting";
+import { formatGrindSetting, grindSettingGrinderName } from "@/domain/grinders";
 import { journalTimeOfDay } from "@/domain/journal-week";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { BeanBag } from "./bean-bag";
@@ -38,9 +39,16 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
   const when = `${done.getMonth() + 1}.${String(done.getDate()).padStart(2, "0")} ${journalTimeOfDay(done)}`;
   const recipeHref = brew.sourceRecipeId.startsWith("shared-") ? `/cups/${encodeURIComponent(brew.sourceRecipeId.slice(7))}` : `/recipes/${encodeURIComponent(brew.sourceRecipeId)}`;
   const author = s.author ?? null;
+  const g = d?.equipment?.grind ?? s.grind;
+  const grind = g ? `${grindSettingGrinderName(g)} ${formatGrindSetting(g)}` : [d?.equipment?.grinder, d?.equipment?.grinderSetting].filter(Boolean).join(" ") || [s.equipment?.grinder, s.equipment?.grinderSetting].filter(Boolean).join(" ") || s.grindDescription?.value || null;
+  const temp = d?.actualTemperatureCelsius ?? s.temperatureCelsius.value, seconds = brew.actualTotalTimeSeconds ?? s.expectedTimeSeconds.value;
+  const steps = [...s.steps].sort((a, b) => a.order - b.order);
+  const pours = steps.map((step, index) => ({ id: step.id, grams: step.targetWaterGrams, start: steps.slice(0, index).reduce((sum, prev) => sum + (prev.durationSeconds ?? 0), 0) }));
+  const clock = (value: number) => `${Math.floor(value / 60)}:${String(Math.round(value % 60)).padStart(2, "0")}`;
+  const measured = [d?.actualDoseGrams != null && "粉", d?.actualWaterGrams != null && "水", d?.actualTemperatureCelsius != null && "水溫", brew.actualTotalTimeSeconds != null && "時間"].filter(Boolean);
 
   return <main className={`cm-cup${justCompleted ? " is-fresh" : ""}`}>
-    <div className="cm-cup-tb">{back}</div>
+    <div className="cm-cup-tb is-split">{back}{brew.recordStatus === "saved" && <Link href={`/journal/${encodeURIComponent(brew.id)}/edit`} className="cm-cup-bk" aria-label="編輯這杯"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16h3.2L15.6 7.6a1.6 1.6 0 0 0 0-2.3l-.9-.9a1.6 1.6 0 0 0-2.3 0L4 12.8Z" /></svg></Link>}</div>
     {state.notice && <p className="cm-cup-notice" role="status">{state.notice}</p>}
 
     <div className="cm-cup-cov" aria-hidden="true"><BeanBag beanId={brew.beanId} name={bean ?? ""} className="cm-cup-still" /></div>
@@ -58,6 +66,20 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
         : <div className="cm-cup-lk"><span className="im"><BeanBag name="" /></span><small>豆子</small><b>{bean ?? "沒有記錄豆子"}</b></div>}
       <Link className="cm-cup-lk" href={recipeHref}><span className="im tx">{ratio ? `1:${ratio}` : "—"}</span><small>配方{author ? ` · ${author}` : ""}</small><b>{s.title}</b><Arrow /></Link>
     </section>
+
+    <section className="cm-cup-sec" aria-labelledby="cm-cup-nums">
+      <h2 id="cm-cup-nums">這杯的數字</h2>
+      <dl className="cm-cup-nums">
+        <div><dt>粉</dt><dd>{dose}<i>g</i></dd></div>
+        <div><dt>水</dt><dd>{water}<i>g</i></dd></div>
+        <div><dt>水溫</dt><dd>{temp}<i>°</i></dd></div>
+        <div><dt>時間</dt><dd>{clock(seconds)}</dd></div>
+      </dl>
+      <p className="cm-cup-sub">{measured.length ? `${measured.join("、")}是你量的，其他照配方。` : "都是配方的數字；量了可以按右上角補上。"}{grind ? ` 研磨 ${grind}。` : ""}</p>
+      {pours.length > 0 && <div className="cm-cup-pl">{pours.map(pour => <span key={pour.id}><span>{clock(pour.start)}</span><i style={{ ["--w" as string]: `${Math.min(100, pour.grams / s.totalWaterGrams.value * 100)}%` }} /><b>{pour.grams} g</b></span>)}</div>}
+      {d?.notes && <p className="cm-cup-sub">{d.notes}</p>}
+    </section>
+    {brew.recordStatus === "saved" && <Link className="cm-cup-say" href={`/brew/${encodeURIComponent(brew.id)}/complete?edit=1`}>{f ? "改這杯說的話" : "補一句這杯的味道"}<Arrow /></Link>}
     <p className="cm-cup-cnt" role="status">{sharing.note ?? (sharing.shared ? "這杯也放到「大家在沖」了。" : "這杯只有你看得到。分享出去，大家會在「大家在沖」看到豆子、配方和你說的話。")}</p>
 
     {brew.recordStatus === "saved" && <><div className="cm-cup-fade" aria-hidden="true" />

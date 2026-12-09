@@ -41,3 +41,4 @@ main.cm-bed-page { min-height: 100svh; max-width: var(--page-max, 440px); margin
 .cm-bed-del p { font-size: 13px; line-height: 1.6; color: var(--color-text-muted); }
 .cm-bed-del button { margin: 8px 6px 0; padding: 8px 10px; border: 0; background: none; font: inherit; font-size: 13px; color: var(--color-text-muted); cursor: pointer; }
 .cm-bed-del button.arm { color: var(--color-danger); }
+.cm-bed-pairs.cm-bed-3 { grid-template-columns: 1fr 1fr 1fr; }
