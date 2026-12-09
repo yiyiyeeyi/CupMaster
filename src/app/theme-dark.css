@@ -1,0 +1,33 @@
+/* 深色外觀（原型 index.html .dark）：暖深底、米白字。照片頁本來就是深底，不用動。
+ * 只換第 2 層語意 token 和舊頁還在用的舊變數；頁面 CSS 不用各自寫深色。 */
+html.cm-dark {
+  color-scheme: dark;
+  --color-bg: #16120E;
+  --color-surface: #211B16;
+  --color-surface-sunk: rgba(245, 243, 239, .09);
+  --color-text: #F5F3EF;
+  --color-text-muted: rgba(245, 243, 239, .72);
+  --color-text-faint: rgba(245, 243, 239, .5);
+  --color-decor-faint: rgba(245, 243, 239, .34);
+  --color-border: rgba(245, 243, 239, .12);
+  --color-border-strong: rgba(245, 243, 239, .28);
+  --color-outline-offset: #F5F3EF;
+  --color-primary: #F5F3EF;
+  --color-primary-pressed: #FFFFFF;
+  --color-primary-soft: rgba(245, 243, 239, .09);
+  --color-on-primary: #16120E;
+  --color-ink-line: #F5F3EF;
+  --color-focus: #F5F3EF;
+  --color-danger: #E8776E;
+  --color-danger-soft: rgba(232, 119, 110, .14);
+  --color-secondary: #CDB8A6;
+  /* 舊頁的變數 */
+  --bg: #16120E; --ink: #F5F3EF; --ink-2: rgba(245, 243, 239, .8); --mute: rgba(245, 243, 239, .56); --rule: rgba(245, 243, 239, .14);
+  --tile: #211B16; --popover: #2A241E; --line-off: rgba(245, 243, 239, .28); --star-off: rgba(245, 243, 239, .2);
+}
+html.cm-dark body { background: var(--color-bg); color: var(--color-text); }
+html.cm-dark :is(img.cm-photo, .cm-bag) { filter: brightness(.94); }
+/* 沒照片時的灰框，深色下換成暖深灰（原型 .dark .jph .cp.np） */
+html.cm-dark :is(.cm-cup-cov, .cm-rc-card .cp) { background: #241D17; }
+html.cm-dark .cm-sc-qr .slip { --ink: #1E1F22; }
+html.cm-dark .cm-set .sw[aria-checked="true"]::after { background: #16120E; }

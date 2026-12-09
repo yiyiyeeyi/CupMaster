@@ -8,7 +8,7 @@ import { useAuth } from "./auth-provider";
 import { useDiscoveryPreferences } from "./discovery-preferences-provider";
 import { startCopy as copy } from "./start-copy";
 import { changePassword, deleteAccount, hasPassword } from "@/auth/account-actions";
-import { readPrefs, savePrefs, type MePrefs } from "@/repositories/local-me-extras";
+import { applyTheme, readPrefs, savePrefs, type MePrefs } from "@/repositories/local-me-extras";
 import "./me-v46.css";
 
 const LEVEL_SHORT: Record<ExperienceLevel, string> = { beginner: "剛開始", developing: "會沖，還不穩", intermediate: "會調參數", advanced: "經驗多" };
@@ -98,7 +98,13 @@ function Notifications() {
     <span>{label}{hint && <small>{hint}</small>}</span>
     <button type="button" className="sw" role="switch" aria-checked={prefs[key] !== false} aria-label={label} onClick={() => toggle(key)} />
   </div>;
+  const [picking, setPicking] = useState(false);
+  const THEMES = [["light", "白底"], ["dark", "深色"], ["system", "跟著手機"]] as const;
+  const theme = prefs.theme ?? "light";
   return <>
+    <h2>偏好</h2>
+    <div className="cm-set-grp"><button type="button" className="setrow" onClick={() => setPicking(true)}><span>外觀</span><em>{THEMES.find(([key]) => key === theme)?.[1]}</em><Chevron /></button></div>
+    {picking && <PickPage title="外觀" options={THEMES.map(([key, label]) => ({ key, label, on: theme === key, pick: () => { const next = { ...prefs, theme: key }; if (savePrefs(next)) { setPrefs(next); applyTheme(key); } } }))} onClose={() => setPicking(false)} />}
     <h2>沖煮</h2>
     <div className="cm-set-grp">{row("camera", "沖的時候開鏡頭", "關掉就只看步驟和計時，沖的時候還是可以打開")}{row("voice", "聲音", "用講的提醒你注到幾克、等幾秒")}{row("haptic", "震動", "每到一段輕輕震一下，支援的手機才有")}</div>
     <h2>通知</h2>

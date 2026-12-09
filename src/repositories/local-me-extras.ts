@@ -33,6 +33,8 @@ export const mePrefsSchema = z.object({
   voice: z.boolean().optional(),
   /** 每到一段輕輕震一下（支援的手機才有）。 */
   haptic: z.boolean().optional(),
+  /** 外觀：白底、深色、跟著手機。沒設過是白底。 */
+  theme: z.enum(["light", "dark", "system"]).optional(),
 });
 export type MePrefs = z.infer<typeof mePrefsSchema>;
 export function readPrefs(storage?: Port): MePrefs {
@@ -40,4 +42,11 @@ export function readPrefs(storage?: Port): MePrefs {
 }
 export function savePrefs(value: MePrefs, storage?: Port): boolean {
   try { port(storage)?.setItem(PREFS_KEY, JSON.stringify(mePrefsSchema.parse(value))); return true; } catch { return false; }
+}
+
+/** 套用外觀到 <html>；開頁時 layout 的小段 script 也做同一件事，避免閃一下白。 */
+export function applyTheme(theme: MePrefs["theme"]): void {
+  if (typeof document === "undefined") return;
+  const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.classList.toggle("cm-dark", dark);
 }
