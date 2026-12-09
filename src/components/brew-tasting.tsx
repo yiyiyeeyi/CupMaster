@@ -7,6 +7,7 @@ import type { Brew } from "@/domain";
 import { BrewService } from "@/application/brew-service";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { CoolLater } from "./cooled-tasting";
+import { rememberFlyFrom } from "./journal-fly";
 import { QrSlip, ShareCards, shareCupLink } from "./share-cards";
 import { shareCupData } from "./share-cup-data";
 import { QUICK_TASTE_TEXT_MAX, QUICK_TASTE_WORDS, cupHeadline, nextTryFromFeedback, quickTasteWordsFrom } from "@/domain/quick-tasting";
@@ -33,7 +34,7 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
   const [text, setText] = useState(""), [words, setWords] = useState<string[]>([]);
   const [saving, setSaving] = useState(false), [notice, setNotice] = useState<string | null>(null);
   const [listening, setListening] = useState(false), [heard, setHeard] = useState("");
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useState(0), [allShown, setAllShown] = useState(false);
   const [share, setShare] = useState<"cards" | "qr" | null>(null);
   const lock = useRef(false), dictation = useRef<WebDictationAdapter | null>(null);
 
@@ -105,7 +106,7 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
   const again = `/brew/prepare?sourceBrewId=${encodeURIComponent(brew.id)}`;
 
   return <main className="cm-taste-page">
-    <section className={`cm-taste cm-taste-${state.step}`} data-shown={shown} aria-labelledby="cm-taste-h">
+    <section className={`cm-taste cm-taste-${state.step}${state.step === "end" && allShown ? " is-all" : ""}`} data-shown={shown} aria-labelledby="cm-taste-h" onClick={state.step === "end" ? event => { if (!(event.target as Element).closest("a, button, input, textarea")) setAllShown(true); } : undefined}>
       <div className="cm-taste-bg" aria-hidden="true"><Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" /></div>
       <div className="cm-taste-shade" aria-hidden="true" />
       {state.step === "pick" ? <>
@@ -147,32 +148,34 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
         </div>
         <div className="cm-taste-body">
           <div className="cm-taste-sp" />
-          <div className="cm-taste-a1">
-            <p className="cm-taste-meta">{when}{bean ? ` · ${bean}` : ""}</p>
-            <h1 id="cm-taste-h" className="cm-taste-head">{cupHeadline(saidText, savedWords)}</h1>
-            {saidText && cupHeadline(saidText, []) !== saidText && <p className="cm-taste-quote">「{saidText}」</p>}
-            {!!savedWords.length && <p className="cm-taste-tags">{savedWords.join(" · ")}</p>}
-            {cupping && cupping.rounds.length > 0 && <p className="cm-taste-tags">分次記了 {cupping.rounds.length} 輪{cupping.rounds.some(round => round.liking !== undefined) ? ` · 喜歡程度 ${cupping.rounds.filter(round => round.liking !== undefined).map(round => round.liking).join(" → ")}` : ""}</p>}
+          <div>
+            <p className="cm-taste-meta cm-rv" style={{ ["--d" as string]: ".3s" }}>{when}{bean ? ` · ${bean}` : ""}</p>
+            <h1 id="cm-taste-h" className="cm-taste-head cm-rv" style={{ ["--d" as string]: "1.2s" }}>{cupHeadline(saidText, savedWords)}</h1>
+            {saidText && cupHeadline(saidText, []) !== saidText && <p className="cm-taste-quote cm-rv" style={{ ["--d" as string]: "1.8s" }}>「{saidText}」</p>}
+            {!!savedWords.length && <p className="cm-taste-tags cm-rv" style={{ ["--d" as string]: "2.2s" }}>{savedWords.join(" · ")}</p>}
+            {cupping && cupping.rounds.length > 0 && <p className="cm-taste-tags cm-rv" style={{ ["--d" as string]: "2.2s" }}>分次記了 {cupping.rounds.length} 輪{cupping.rounds.some(round => round.liking !== undefined) ? ` · 喜歡程度 ${cupping.rounds.filter(round => round.liking !== undefined).map(round => round.liking).join(" → ")}` : ""}</p>}
             {cupping && cupping.rounds.length > 1 && <CuppingChange rounds={Object.fromEntries(cupping.rounds.map(round => [round.phase, round]))} phases={cupping.rounds.map(round => round.phase)} />}
           </div>
-          <div className="cm-taste-a2">
-            <div className="cm-taste-rule" aria-hidden="true" />
-            <p className="cm-taste-k">下一杯</p>
+          <div>
+            <svg className="cm-pdl" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path style={{ ["--d" as string]: "3s" }} d="M2 6 C 60 3, 120 8, 180 5 S 270 4, 298 6" /></svg>
+            <div className="cm-rv" style={{ ["--d" as string]: "3.4s" }}><p className="cm-taste-k">下一杯</p>
             <h2 className="cm-taste-next">{next.title}</h2>
             <p className="cm-taste-sub">{next.detail}</p>
-            <p className="cm-taste-sub">{meta}</p>
+            <p className="cm-taste-sub">{meta}</p></div>
+            <div className="cm-rv" style={{ ["--d" as string]: "4.6s" }}>
             {!(cupping && cupping.rounds.length) && <CoolLater cooled={brew.flavorFeedback?.cooled} hot={brew.feedbackStatus === "completed" ? cupHeadline(saidText, savedWords) : ""} bean={bean} saving={saving} onSave={saveCooled} />}
             {brew.feedbackStatus === "skipped" && <button type="button" className="cm-taste-link" onClick={() => go("pick")}>補記這杯的味道</button>}
-            <div className="cm-taste-rule" aria-hidden="true" />
+            </div>
+            <svg className="cm-pdl" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path style={{ ["--d" as string]: "5.6s" }} d="M2 6 C 60 3, 120 8, 180 5 S 270 4, 298 6" /></svg>
           </div>
-          <div className="cm-shr cm-taste-a2">
+          <div className="cm-shr cm-rv" style={{ ["--d" as string]: "5.9s" }}>
           <button type="button" onClick={() => setShare("cards")}><svg viewBox="0 0 40 40" aria-hidden="true"><path style={{ ["--l" as string]: 190 }} d="M9 11.5 C 16 10.8, 24 10.6, 31.6 10.9 C 31.9 18, 31.7 25, 31.5 32.2 C 24 32.6, 16 32.5, 8.8 32.3 C 8.4 25, 8.6 18, 9 11.5 M12.5 7.4 C 18 7.1, 24 7.2, 28.4 7.5 M13 26.5 C 17 22, 20 20.5, 22.5 23.5 C 24.5 21.5, 26.5 21.8, 28.6 25" /></svg>做成卡片</button>
           <button type="button" onClick={() => setShare("qr")}><svg viewBox="0 0 40 40" aria-hidden="true"><path style={{ ["--l" as string]: 260 }} d="M7 7.3 C 10.5 7, 13.5 7.2, 16 7.1 C 16.2 10.2, 16 13.4, 16.1 16 C 13 16.2, 10 16, 7.2 16.1 C 7 13, 7.2 10, 7 7.3 M24 7.2 C 27 7, 30 7.3, 33 7.1 C 33.2 10.4, 32.9 13.2, 33.1 16 C 30 16.1, 27 15.9, 24.1 16.2 C 23.9 13, 24.2 10.2, 24 7.2 M7.1 24 C 10.2 24.2, 13 23.9, 16 24.1 C 16.2 27, 15.9 30.2, 16.1 33 C 13 33.1, 10 32.9, 7.2 33.1 C 7 30, 7.3 27, 7.1 24 M24 24.5 L 26 24.4 M30 24.2 L 33 24.4 M24.2 29 L 28.5 28.9 M31.5 29.2 L 33 29 M24 33 L 26.5 33.1 M29.5 33 L 33 32.9" /></svg>掃碼拿配方</button>
           <button type="button" onClick={async () => { const note = await shareCupLink(shareData()); if (note) setNotice(note); }}><svg viewBox="0 0 40 40" aria-hidden="true"><path style={{ ["--l" as string]: 140 }} d="M20 25 C 19.6 18, 20.3 11, 20 6 M13.5 12 C 16 9.6, 18 7.6, 20 5.6 C 22.2 7.8, 24.2 9.8, 26.5 12.2 M12 18.5 C 9.5 18.6, 8.6 19.4, 8.7 22 C 8.6 26.4, 8.8 30.2, 9 33.4 C 16 33.8, 24 33.6, 31.2 33.3 C 31.4 28.6, 31.3 23.8, 31 19.2 C 30.6 18.6, 29.6 18.4, 28 18.5" /></svg>傳給朋友</button>
         </div>
         {notice && <p className="cm-taste-notice cm-shr-note" role="status">{notice}</p>}
         </div>
-        <Link href={`/journal?new=${encodeURIComponent(brew.id)}`} className="cm-taste-save cm-taste-ghost cm-taste-a2">收進日誌</Link>
+        <Link href={`/journal?new=${encodeURIComponent(brew.id)}`} onClick={() => rememberFlyFrom(brew.id)} className="cm-taste-save cm-taste-ghost cm-rv" style={{ ["--d" as string]: "7s" }}>收進日誌</Link>
         {share === "cards" && <ShareCards data={shareData()} onClose={() => setShare(null)} />}
         {share === "qr" && <QrSlip url={shareData().url} onClose={() => setShare(null)} />}
       </>}

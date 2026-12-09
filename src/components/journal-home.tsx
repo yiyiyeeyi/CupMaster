@@ -13,6 +13,7 @@ import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { LocalBrewPreparationRepository } from "@/repositories/local-brew-preparation-repository";
 import { HandNote } from "../../design/base-ui/components/Cupmaster";
 import { BeanBag } from "./bean-bag";
+import { flyIntoJournal } from "./journal-fly";
 import { journalCopy as copy } from "./journal-copy";
 import "./journal-v46.css";
 import styles from "./brew-return-dialog.module.css";
@@ -49,7 +50,12 @@ export function JournalHome() {
   const loaded = data !== null;
   useEffect(() => {
     if (!loaded || !fresh) return;
-    const timer = window.setTimeout(() => document.getElementById(`cup-${fresh}`)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), 500);
+    const entry = document.getElementById(`cup-${fresh}`), photo = entry?.querySelector<HTMLElement>(".cm-jr-ph");
+    if (entry && photo) {
+      entry.scrollIntoView({ behavior: "auto", block: "center" });
+      if (flyIntoJournal(fresh, photo)) { photo.style.animation = "none"; return; }
+    }
+    const timer = window.setTimeout(() => entry?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), 500);
     return () => window.clearTimeout(timer);
   }, [loaded, fresh]);
   useEffect(() => { const rail = weekRail.current; if (rail) rail.scrollLeft = rail.scrollWidth; }, [loaded]);
