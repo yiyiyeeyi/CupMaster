@@ -9,9 +9,9 @@ main.cm-cab, main.cm-bean { min-height: 100svh; max-width: 440px; margin: 0 auto
 /* 共用豆袋 */
 :is(.cm-cab, .cm-bean) .cm-bag { position: relative; display: block; width: 100%; }
 :is(.cm-cab, .cm-bean) .cm-bag svg { display: block; width: 100%; }
-:is(.cm-cab, .cm-bean) .cm-bag .bag { fill: var(--color-paper-kraft); } :is(.cm-cab, .cm-bean) .cm-bag .lip { fill: var(--color-border-strong); } :is(.cm-cab, .cm-bean) .cm-bag .label { fill: var(--color-surface); }
+:is(.cm-cab, .cm-bean) .cm-bag .bag { fill: var(--color-surface-sunk); } :is(.cm-cab, .cm-bean) .cm-bag .lip { fill: var(--color-border); } :is(.cm-cab, .cm-bean) .cm-bag .label { fill: var(--color-surface); }
 :is(.cm-cab, .cm-bean) .cm-bag .fold { fill: none; stroke: var(--color-border-strong); stroke-width: 1; } :is(.cm-cab, .cm-bean) .cm-bag .valve { fill: none; stroke: var(--color-text); stroke-width: 1; }
-:is(.cm-cab, .cm-bean) .cm-bag-name { position: absolute; left: 14%; right: 12%; top: 40%; height: 31%; display: flex; align-items: center; justify-content: center; text-align: center;
+:is(.cm-cab, .cm-bean) .cm-bag-name { position: absolute; left: 20%; right: 19%; top: 38%; height: 31%; display: flex; align-items: center; justify-content: center; text-align: center;
   font: 400 13px/1.15 var(--font-hand-zh); color: var(--color-text); overflow: hidden; overflow-wrap: anywhere; }
 
 .cm-cab-top { display: flex; justify-content: space-between; align-items: center; height: 56px; }
@@ -22,18 +22,17 @@ main.cm-cab, main.cm-bean { min-height: 100svh; max-width: 440px; margin: 0 auto
 .cm-cab-alert button { min-height: 44px; text-decoration: underline; }
 
 /* 層板 */
-.cm-cab-row { position: relative; margin-top: 22px; padding-bottom: 14px; }
-.cm-cab-bags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; position: relative; z-index: 1; }
-.cm-cab-bag { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 20px; }
-.cm-cab-bag .cm-bag { width: 80px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .2)) drop-shadow(0 8px 10px rgba(0, 0, 0, .18)); transition: transform var(--dur-slow, .3s) var(--ease-out, ease); }
-.cm-cab-bag:nth-child(odd) .cm-bag, .cm-cab-bags li:nth-child(2) .cm-bag { transform: rotate(-2deg); }
-.cm-cab-bags li:nth-child(3) .cm-bag { transform: rotate(3deg); }
-.cm-cab-bag:active .cm-bag { transform: translateY(-10px) scale(.97); }
-.cm-cab-day { position: absolute; top: 0; right: 4px; font: 400 18px/1 var(--font-hand); color: var(--color-ink-line); transform: rotate(-6deg); }
-.cm-cab-nm { margin-top: 16px; display: grid; gap: 2px; text-align: center; font-size: 11.5px; line-height: 1.4; color: var(--color-text-muted); }
+.cm-cab-row { position: relative; margin-top: 36px; }
+.cm-cab-bags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; position: relative; z-index: 1; }
+.cm-cab-bag { position: relative; display: flex; flex-direction: column; align-items: center; }
+.cm-cab-slot { height: 150px; width: 100%; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+.cm-cab-bag .cm-bag { width: 86px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .14)) drop-shadow(0 10px 14px rgba(30, 31, 34, .16)); transition: transform var(--dur-slow, .3s) var(--ease-out, ease); transform-origin: 50% 100%; }
+.cm-cab-bag:active .cm-bag { transform: translateY(-10px) rotate(-2deg); }
+.cm-cab-day { margin-top: 22px; min-height: 18px; font: 400 18px/1 var(--font-hand); color: var(--color-text); transform: rotate(-4deg); }
+.cm-cab-nm { margin-top: 8px; display: grid; gap: 2px; text-align: center; font-size: 11.5px; line-height: 1.4; color: var(--color-text-muted); }
 .cm-cab-nm b { font: 400 14px/1.35 var(--font-serif); color: var(--color-text); overflow-wrap: anywhere; }
-.cm-cab-plank { position: absolute; left: -6px; right: -6px; top: 124px; height: 10px; border-radius: 2px;
-  background: var(--color-paper-kraft); box-shadow: 0 6px 10px rgba(0, 0, 0, .12); opacity: .85; }
+.cm-cab-plank { position: absolute; left: 0; right: 0; top: 146px; width: 100%; height: 16px; z-index: 0; filter: drop-shadow(0 7px 8px rgba(22, 18, 14, .16)); }
+.cm-cab-plank path { fill: var(--p-umber-900); }
 .cm-cab-empty { margin-top: 28px; display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 14px; }
 .cm-cab-empty .cm-bag { width: 80px; opacity: .55; }
 .cm-cab-empty .cm-bag-name { font-size: 26px; }
@@ -55,10 +54,10 @@ main.cm-bean { padding-bottom: calc(var(--bottom-nav-height, 88px) + 96px); }
 .cm-bean-top a { min-height: 44px; display: flex; align-items: center; font-size: 14px; }
 .cm-bean-top a:last-child { color: var(--color-text-muted); font-size: 13.5px; }
 .cm-bean-stage { position: relative; height: 260px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; }
-.cm-bean-stage .cm-cab-day { top: 24px; right: 22%; font-size: 24px; }
+.cm-bean-stage .cm-cab-day { position: absolute; margin: 0; top: 24px; right: 22%; font-size: 24px; }
 .cm-bean-big { width: 150px !important; transform: rotate(3deg); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .2)) drop-shadow(0 16px 20px rgba(0, 0, 0, .2)); position: relative; z-index: 1; }
 .cm-bean-big .cm-bag-name { font-size: 19px; }
-.cm-bean-shelf { position: absolute; left: 0; right: 0; bottom: 8px; height: 10px; border-radius: 2px; background: var(--color-paper-kraft); opacity: .85; }
+.cm-bean-shelf { position: absolute; left: 0; right: 0; bottom: 8px; height: 7px; border-radius: 40% 60% 50% 50% / 50%; background: var(--p-umber-900); box-shadow: 0 8px 10px rgba(22, 18, 14, .16); }
 .cm-bean-name { margin-top: 18px !important; font: 400 28px/1.35 var(--font-serif); overflow-wrap: anywhere; }
 .cm-bean-ro { margin-top: 4px !important; font-size: 13px; color: var(--color-text-muted); }
 .cm-bean-flv { margin-top: 16px !important; font: 400 17px/1.5 var(--font-serif); }

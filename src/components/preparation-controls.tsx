@@ -134,14 +134,12 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
     {roastDays !== null && <span className="cm-prep-hnote" aria-hidden="true">烘焙後 {roastDays} 天</span>}
 
     <div className="cm-prep-pad">
-      <p className="cm-prep-kick">今天沖</p>
+      <p className="cm-prep-kick">{bean?.name ?? "今天沖"}</p>
       {(() => {
         const recipePicker = <PreparePicker label="換沖法" value={seed.plan.sourceRecipeId} options={recipes.map(recipe => ({ value: recipe.id, label: recipe.currentVersion.title }))} onChange={value => { const selected = recipes.find(recipe => recipe.id === value); if (selected) onRecipe(selected); }} onClose={noop}><span>{s.title}</span><Chevron /></PreparePicker>;
         const dripperPicker = <PreparePicker label="換濾杯" value={s.dripper.value} options={dripperOptions} searchable addLabel={copy.addDripper} onAdd={value => { setCustomDrippers(previous => [...previous, value]); setDripper(value); }} onChange={setDripper} onClose={noop}><span>{s.dripper.value}</span><Chevron /></PreparePicker>;
-        // 有豆子：豆名當標題，沖法和濾杯在下一行；沒豆子：沖法當標題。
-        return bean
-          ? <><h1 className="cm-prep-title">{bean.name}</h1><div className="cm-prep-mline">{recipePicker}<span className="cm-prep-sep" aria-hidden="true">·</span>{dripperPicker}</div></>
-          : <><h1 className="cm-prep-sr">{s.title}</h1><div className="cm-prep-title">{recipePicker}</div><div className="cm-prep-mline">{dripperPicker}</div></>;
+        // 原型 v46：上面一行小字是豆名（沒豆子就是「今天沖」），沖法當大標題，濾杯跟在旁邊。
+        return <><h1 className="cm-prep-sr">{[bean?.name, s.title].filter(Boolean).join(" · ")}</h1><div className="cm-prep-mline cm-prep-head"><div className="cm-prep-title">{recipePicker}</div>{dripperPicker}</div></>;
       })()}
       {meta && <p className="cm-prep-meta">{meta}</p>}
 

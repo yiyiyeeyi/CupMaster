@@ -1,6 +1,6 @@
 /* 準備頁（原型 v46）。只用 Base UI 2.3 token；舊的 .prepare-* 樣式只剩彈出選單與刻度尺沿用，在這裡蓋掉。 */
 .cm-prep {
-  --prep-hero-h: 250px;
+  --prep-hero-h: 430px;
   --prep-tabbar: calc(16px + 64px + env(safe-area-inset-bottom));
   position: relative; max-width: 440px; margin: 0 auto; min-height: 100svh; font-weight: 400;
   padding: 0 0 calc(var(--prep-tabbar) + 120px);
@@ -15,7 +15,7 @@
 /* 封面 */
 .cm-prep-hero { position: relative; height: var(--prep-hero-h); background: var(--color-photo-bg); overflow: hidden; }
 .cm-prep-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; filter: var(--photo-film); }
-.cm-prep-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--p-umber-a25), transparent 32%, transparent 60%, var(--color-bg)); }
+.cm-prep-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--p-umber-a25), transparent 26%, transparent 52%, color-mix(in srgb, var(--color-bg) 82%, transparent) 78%, var(--color-bg) 96%); }
 
 /* 頂部列：返回鈕一直在；往下捲時標題浮出來 */
 .cm-prep-cbar { --p: 0; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; z-index: var(--z-nav);
@@ -32,15 +32,15 @@
 .cm-prep-ct { position: relative; font: 400 17px var(--font-serif); opacity: var(--p); transform: translateY(calc((1 - var(--p)) * 8px)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* 豆子：剪紙豆袋或「選今天的豆子」 */
-.cm-prep-bean { position: absolute; right: 22px; top: 150px; }
+.cm-prep-bean { position: absolute; right: 22px; top: 286px; z-index: 2; }
 .cm-prep-bean .prepare-picker-trigger { display: block; width: auto; min-height: 0; padding: 0; border: 0; background: none; }
 .cm-prep-bean .prepare-picker-trigger > span:last-child:not(.cm-prep-bag):not(.cm-prep-pickbean) { display: none; }
 .cm-prep-bag { position: relative; display: block; width: 100px; transform: rotate(5deg); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)) drop-shadow(0 12px 18px rgba(0, 0, 0, .3));
   transition: transform var(--dur-slow) var(--ease-out); }
 .cm-prep-bag svg { display: block; width: 100%; }
-.cm-prep-bag .bag { fill: var(--color-surface-sunk); } .cm-prep-bag .lip { fill: var(--color-border-strong); } .cm-prep-bag .label { fill: var(--color-surface); }
+.cm-prep-bag .bag { fill: var(--color-surface-sunk); } .cm-prep-bag .lip { fill: var(--color-border); } .cm-prep-bag .label { fill: var(--color-surface); }
 .cm-prep-bag .fold { fill: none; stroke: var(--color-border-strong); stroke-width: 1; } .cm-prep-bag .valve { fill: none; stroke: var(--color-text); stroke-width: 1; }
-.cm-prep-bag .cm-bag-name { position: absolute; left: 14px; right: 12px; top: 54px; height: 44px; display: flex; align-items: center; justify-content: center; text-align: center;
+.cm-prep-bag .cm-bag-name { position: absolute; left: 20px; right: 19px; top: 49px; height: 42px; display: flex; align-items: center; justify-content: center; text-align: center;
   font: 400 15px/1.2 var(--font-hand-zh); color: var(--color-text); overflow: hidden; }
 .cm-prep-pickbean { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 92px; height: 118px; transform: rotate(4deg);
   border: 1.4px dashed var(--color-border-strong); border-radius: 8px 8px 6px 6px; color: var(--color-text);
@@ -49,14 +49,17 @@
 .cm-prep-pickbean b { font: 300 28px/1 var(--font-ui); }
 .cm-prep-bean button:active .cm-prep-bag, .cm-prep-bean button:active .cm-prep-pickbean { transform: rotate(2deg) scale(.95); }
 .cm-prep-bean .prepare-popover { text-align: left; }
-.cm-prep-hnote { position: absolute; right: 30px; top: 318px; z-index: 3; transform: rotate(-4deg); pointer-events: none; white-space: nowrap;
+.cm-prep-hnote { position: absolute; right: 26px; top: 424px; z-index: 3; transform: rotate(-4deg); pointer-events: none; white-space: nowrap;
   font: 400 17px/1.25 var(--font-hand-zh); color: var(--color-text-muted); }
 
 /* 標題區 */
 /* 不設 z-index：抽屜是 fixed，要能蓋過分頁列 */
-.cm-prep-pad { position: relative; padding: 0 var(--gutter); }
-.cm-prep .cm-prep-kick { font-size: var(--text-label); color: var(--color-text-faint); margin-top: -4px; }
-.cm-prep .cm-prep-title { font: 400 28px/1.35 var(--font-serif); margin: 4px 0 2px; overflow-wrap: anywhere; }
+.cm-prep-pad { position: relative; z-index: 1; padding: 0 var(--gutter); margin-top: -108px; }
+.cm-prep .cm-prep-kick { font-size: 13px; color: var(--color-text-muted); max-width: calc(100% - 120px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-prep .cm-prep-title { font: 400 34px/1.25 var(--font-serif); margin: 2px 0 2px; overflow-wrap: anywhere; }
+.cm-prep-head { align-items: baseline; gap: 0 14px; max-width: calc(100% - 110px); }
+.cm-prep-head .cm-prep-title .prepare-picker-trigger { font: inherit; }
+.cm-prep-head > .prepare-picker-anchor .prepare-picker-trigger { font: 400 15px/1.4 var(--font-ui); color: var(--color-text-muted); }
 .cm-prep-title .prepare-picker-trigger { width: auto; min-height: 0; padding: 0; gap: 8px; justify-content: flex-start; text-align: left; font: inherit; color: inherit; }
 .cm-prep-title .prepare-picker-trigger > span[aria-hidden="true"]:last-child { display: none; }
 .cm-prep-title .cm-prep-chev { width: 14px; height: 14px; }
@@ -112,7 +115,7 @@
 .cm-prep-restore { border: 0; background: none; padding: 0 2px; min-height: 32px; font-size: var(--text-label); color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* 這杯想要 */
-.cm-prep-want { padding: 20px 0 22px; border-bottom: var(--line-hair) solid var(--color-border); }
+.cm-prep-want { padding: 34px 0 22px; border-bottom: var(--line-hair) solid var(--color-border); }
 .cm-prep-want .cm-prep-gh .r { font-size: 12.5px; }
 .cm-prep-tags { display: flex; gap: 8px; overflow-x: auto; margin: 12px calc(-1 * var(--gutter)) 0; padding: 4px var(--gutter); scrollbar-width: none; }
 .cm-prep-tags::-webkit-scrollbar { display: none; }

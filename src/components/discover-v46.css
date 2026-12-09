@@ -27,13 +27,13 @@ main.cm-dc { min-height: 100svh; max-width: 440px; margin: 0 auto; padding: max(
 .cm-dc-bags > li > a { display: block; transform-origin: 50% 100%; transition: transform var(--dur-slow, .3s) var(--ease-out, ease); }
 .cm-dc-bags > li > a:active { transform: translateY(-14px) rotate(-3deg); transition-duration: .12s; }
 .cm-dc-bags .cm-bag { position: relative; display: block; width: 84px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .2)) drop-shadow(0 8px 10px rgba(0, 0, 0, .16)); }
-.cm-dc-bags li:nth-child(2) .cm-bag { width: 72px; transform: rotate(-2deg); }
-.cm-dc-bags li:nth-child(3) .cm-bag { width: 78px; transform: rotate(2deg); }
+.cm-dc-bags li:nth-child(2) .cm-bag { width: 72px; }
+.cm-dc-bags li:nth-child(3) .cm-bag { width: 78px; }
 .cm-dc-bags li:nth-child(4) .cm-bag { width: 66px; }
 .cm-dc-bags .cm-bag svg { display: block; width: 100%; }
-.cm-dc-bags .cm-bag .bag { fill: var(--color-paper-kraft); } .cm-dc-bags .cm-bag .lip { fill: var(--color-border-strong); } .cm-dc-bags .cm-bag .label { fill: var(--color-surface); }
+.cm-dc-bags .cm-bag .bag { fill: var(--color-surface-sunk); } .cm-dc-bags .cm-bag .lip { fill: var(--color-border); } .cm-dc-bags .cm-bag .label { fill: var(--color-surface); }
 .cm-dc-bags .cm-bag :is(.fold, .valve) { fill: none; stroke: var(--color-border-strong); stroke-width: 1; }
-.cm-dc-bags .cm-bag-name { position: absolute; left: 14%; right: 12%; top: 40%; height: 31%; display: flex; align-items: center; justify-content: center; text-align: center; font: 400 12px/1.15 var(--font-hand-zh); overflow: hidden; overflow-wrap: anywhere; }
+.cm-dc-bags .cm-bag-name { position: absolute; left: 20%; right: 19%; top: 38%; height: 31%; display: flex; align-items: center; justify-content: center; text-align: center; font: 400 13px/1.15 var(--font-hand-zh); overflow: hidden; white-space: nowrap; }
 .cm-dc-shelf.is-empty { height: 150px; }
 .cm-dc-nobag { display: flex; align-items: flex-end; gap: 16px; }
 .cm-dc-nobag .cm-bag { width: 58px !important; }
@@ -42,7 +42,8 @@ main.cm-dc { min-height: 100svh; max-width: 440px; margin: 0 auto; padding: max(
 .cm-dc-nobag > span { padding-bottom: 8px; font-size: 13.5px; line-height: 1.6; color: var(--color-text-muted); }
 .cm-dc-nobag > span a { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
 .cm-dc-plank { position: absolute; left: 0; right: 0; bottom: 34px; width: 100%; height: 16px; }
-.cm-dc-plank path { fill: var(--color-text); }
+.cm-dc-plank { filter: drop-shadow(0 7px 8px rgba(22, 18, 14, .16)); }
+.cm-dc-plank path { fill: var(--p-umber-900); }
 .cm-dc-all { position: absolute; right: -6px; bottom: 0; min-height: 34px; padding: 0 6px; display: flex; align-items: center; font-size: 12.5px; color: var(--color-text-muted); }
 
 .cm-dc-sec { margin-top: 40px; }

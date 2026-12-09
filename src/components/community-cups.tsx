@@ -16,6 +16,7 @@ export function CommunityCups() {
     return () => { alive = false; };
   }, []);
 
+  if (!cups || cups.length === 0) return null; // 還沒有人公開就不佔版面（公開的入口在每一杯的頁面）
   return <section className="cm-dc-sec" aria-labelledby="cm-dc-feed"><div className="cm-dc-sh"><h2 id="cm-dc-feed">大家在沖</h2></div>
     {cups === null ? <p className="cm-dc-feed-none">讀取中…</p>
       : cups.length === 0 ? <p className="cm-dc-feed-none">還沒有人公開。沖完在那一杯打開「公開這杯」，就會出現在這裡。</p>

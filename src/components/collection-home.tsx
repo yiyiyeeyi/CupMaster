@@ -47,12 +47,12 @@ export function CollectionHome() {
         <ul className="cm-cab-bags">{row.map(({ bean, count }) => {
           const days = roastAgeDays(bean.roastDate, today), name = beanDisplayName(bean);
           return <li key={bean.id}><Link className="cm-cab-bag" href={`/beans/${encodeURIComponent(bean.id)}`} aria-label={`${name}${bean.roaster ? `，${bean.roaster}` : ""}${days !== null ? `，烘焙後第 ${days} 天` : ""}`}>
-            {days !== null && <span className="cm-cab-day" aria-hidden="true">day {days}</span>}
-            <BeanBag beanId={bean.id} name={name} />
+            <span className="cm-cab-slot"><BeanBag beanId={bean.id} name={name} /></span>
+            <span className="cm-cab-day" aria-hidden="true">{days !== null ? `day ${days}` : ""}</span>
             <span className="cm-cab-nm" aria-hidden="true"><b>{name}</b>{[bean.roaster, count ? `沖過 ${count} 次` : null].filter(Boolean).join(" · ")}</span>
           </Link></li>;
         })}</ul>
-        <span className="cm-cab-plank" aria-hidden="true" />
+        <svg className="cm-cab-plank" viewBox="0 0 340 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5C40 3.6 90 6 140 4.4S240 3 300 5.2 336 4 340 5V12C300 13.4 250 11 190 12.6S80 13.6 40 11.8 6 12.6 0 12Z" /></svg>
       </div>)}
       {!cards.length && !state.value.candidates.length && <Link className="cm-cab-empty" href="/beans/new"><PaperBag name="＋" /><span>加第一包豆子</span></Link>}
       <p className="cm-cab-foot">沒有豆子也可以沖，準備頁不選豆子就好。</p>

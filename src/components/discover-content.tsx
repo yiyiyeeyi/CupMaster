@@ -96,6 +96,7 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
         <Link className="cm-dc-all" href="/collection">豆櫃 ›</Link>
       </section>
 
+      <CommunityCups />
       <section className="cm-dc-sec" aria-labelledby="cm-dc-classic"><div className="cm-dc-sh"><h2 id="cm-dc-classic">經典配方</h2></div>
         <ul className="cm-dc-rl">{sorted.map(row)}</ul></section>
 
@@ -104,7 +105,6 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
       <section className="cm-dc-sec" aria-labelledby="cm-dc-learn"><div className="cm-dc-sh"><h2 id="cm-dc-learn">學手沖</h2></div>
         <ul className="cm-dc-lg">{LEARN_TOPICS.map(topic => <li key={topic.key}><Link href={`/learn/${topic.key}`}><LearnIcon name={topic.key} /><span>{topic.title}<small>{topic.hint}</small></span></Link></li>)}</ul></section>
 
-      <CommunityCups />
     </>}
   </main>;
 }

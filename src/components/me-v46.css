@@ -17,7 +17,7 @@ main.cm-me, main.cm-set { min-height: 100svh; max-width: 440px; margin: 0 auto; 
 .cm-me-prof small { font-size: 12.5px; color: var(--color-text-muted); }
 .cm-me-welc h1 { font: 400 28px/1.45 var(--font-serif); }
 .cm-me-welc p { margin-top: 8px; font-size: 13.5px; color: var(--color-text-muted); }
-.cm-me-login { margin-top: 16px; height: 48px; padding: 0 22px; display: inline-grid; place-items: center; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-on-primary) !important; font-size: 15px; font-weight: 500; }
+.cm-me-login { margin: 22px 0 28px; height: 54px; padding: 0 22px; display: grid; width: 100%; box-sizing: border-box; place-items: center; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-on-primary) !important; font-size: 15px; font-weight: 500; }
 
 .cm-me-mon { margin-top: 34px !important; font: 400 15px var(--font-serif); color: var(--color-text-muted); }
 .cm-me-big { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; }
@@ -44,7 +44,7 @@ main.cm-me, main.cm-set { min-height: 100svh; max-width: 440px; margin: 0 auto; 
 .cm-me-fav { margin-top: 20px; padding: 14px 16px; border-radius: 6px; background: var(--color-surface-sunk); display: flex; align-items: center; gap: 14px; }
 .cm-me-fav .cm-bag { width: 44px; flex: none; transform: rotate(-3deg); }
 .cm-me-fav .cm-bag svg { display: block; width: 100%; }
-.cm-me-fav .cm-bag .bag { fill: var(--color-paper-kraft); } .cm-me-fav .cm-bag .lip { fill: var(--color-border-strong); } .cm-me-fav .cm-bag .label { fill: var(--color-surface); }
+.cm-me-fav .cm-bag .bag { fill: var(--color-surface-sunk); } .cm-me-fav .cm-bag .lip { fill: var(--color-border); } .cm-me-fav .cm-bag .label { fill: var(--color-surface); }
 .cm-me-fav .cm-bag .fold, .cm-me-fav .cm-bag .valve { fill: none; stroke: var(--color-border-strong); }
 .cm-me-fav .cm-bag-name { display: none; }
 .cm-me-fav > span:nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 2px; }
@@ -69,3 +69,4 @@ main.cm-me, main.cm-set { min-height: 100svh; max-width: 440px; margin: 0 auto; 
 .cm-set-rows .is-danger { color: var(--color-danger); }
 .cm-set-rows button { width: 100%; text-align: left; }
 .cm-set-note { margin-top: 10px !important; font-size: 12.5px; line-height: 1.6; color: var(--color-text-muted); }
+.cm-me-login + * { border-top: 1px solid var(--color-border); padding-top: 28px; }
