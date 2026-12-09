@@ -9,6 +9,9 @@ import { beanDisplayName } from "@/domain/beans";
 import { LocalBeanRepository } from "@/repositories/local-bean-repository";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { LEARN_TOPICS, LearnIcon } from "./learn-topics";
+import { rememberLearnIconClicks } from "./learn-icon-fly";
+
+rememberLearnIconClicks();
 import { PaperBag } from "./paper-bag";
 import { BeanBag } from "./bean-bag";
 import { useDiscoveryPreferences } from "./discovery-preferences-provider";

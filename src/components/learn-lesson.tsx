@@ -1,9 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { markLearned } from "@/repositories/local-me-extras";
 import { LEARN_TOPICS, LearnIcon, type LearnKey } from "./learn-topics";
+import { flyLearnIconIn, rememberLearnIconClicks } from "./learn-icon-fly";
 import "./learn-v46.css";
+
+rememberLearnIconClicks();
 
 /** 學手沖（原型 v46）：一篇一個概念。上面可以撥的小實驗，下面三句記住的話，最後接回「沖一杯」。 */
 type Slider = { kind: "slider"; min: number; max: number; step: number; start: number; unit: string; labels: string[]; show(v: number): string; feel(v: number): [string, string]; art(v: number): ReactNode };
@@ -114,6 +117,7 @@ function FirstBrew() {
 
 export function LearnLesson({ topic }: { topic: LearnKey }) {
   useEffect(() => { markLearned(topic); }, [topic]);
+  useLayoutEffect(() => { flyLearnIconIn(document.querySelector(".cm-ls-hd .cm-learn-ic"), `/learn/${topic}`); }, [topic]);
   if (topic === "first") return <FirstBrew />;
   const lesson = LESSONS[topic], order = LEARN_TOPICS.findIndex(item => item.key === topic), next = LEARN_TOPICS[(order + 1) % LEARN_TOPICS.length];
   return <main className="cm-ls">

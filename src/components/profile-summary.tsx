@@ -16,6 +16,9 @@ import { normalizeBrewingHabits, type BrewingHabits } from "@/domain/brewing-hab
 import { grinders } from "@/domain/grinders";
 import { readGearExtra, readLearned, saveGearExtra, type GearExtra } from "@/repositories/local-me-extras";
 import { LEARN_TOPICS, LearnIcon } from "./learn-topics";
+import { rememberLearnIconClicks } from "./learn-icon-fly";
+
+rememberLearnIconClicks();
 import "./me-v46.css";
 
 const W = 342, X = (hour: number) => 12 + (hour - 6) / 18 * (W - 24), Y = (hour: number) => 70 - Math.sin((hour - 6) / 18 * Math.PI) * 52;
