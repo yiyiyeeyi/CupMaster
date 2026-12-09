@@ -13,7 +13,8 @@
   --p-white: #FFFFFF;
   --p-ink-900: #1E1F22;
   --p-ink-1000: #000000;
-  --p-ink-700: #5E6068;
+  --p-ink-800: #45474D;            /* 原型 ink-2：次要但要讀的字（標籤、說明句） */
+  --p-ink-700: #6E7076;            /* 原型 mut；對白底 4.98:1 */
   --p-ink-500: #74767C;            /* 對白底 4.54:1，過 AA */
   --p-ink-400: #8C8E94;            /* 只給裝飾，不放文字 */
   --p-ink-soft: #EFEFF0;
@@ -69,6 +70,7 @@
   --color-surface: var(--p-white);
   --color-surface-sunk: var(--p-ink-soft); /* 2.1：凹下去的一塊（小實驗、按下的列） */
   --color-text: var(--p-ink-900);
+  --color-text-secondary: var(--p-ink-800);
   --color-text-muted: var(--p-ink-700);
   --color-text-faint: var(--p-ink-500);
   --color-decor-faint: var(--p-ink-400);

@@ -5,7 +5,7 @@ main.cm-me, main.cm-set { min-height: 100svh; max-width: var(--page-max, 440px);
 :is(.cm-me, .cm-set) a { color: inherit; text-decoration: none; }
 :is(.cm-me, .cm-set) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :is(.cm-me, .cm-set) :is(a, button):focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 4px; }
-.cm-me-s { font-size: 13px; line-height: 1.6; color: var(--color-text-muted); }
+.cm-me-s { font-size: 12.5px; line-height: 1.6; color: var(--color-text-muted); }
 
 .cm-me-mast { height: 56px; display: flex; align-items: center; justify-content: space-between; }
 .cm-me-gear { width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; }
@@ -15,14 +15,14 @@ main.cm-me, main.cm-set { min-height: 100svh; max-width: var(--page-max, 440px);
 .cm-me-av { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--color-surface-sunk); font: 400 22px var(--font-serif); }
 .cm-me-prof h1 { font: 400 26px/1.3 var(--font-serif); }
 .cm-me-prof small { font-size: 12.5px; color: var(--color-text-muted); }
-.cm-me-welc h1 { font: 400 28px/1.45 var(--font-serif); }
-.cm-me-welc p { margin-top: 8px; font-size: 13.5px; color: var(--color-text-muted); }
-.cm-me-login { margin: 22px 0 28px; height: 54px; padding: 0 22px; display: grid; width: 100%; box-sizing: border-box; place-items: center; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-on-primary) !important; font-size: 15px; font-weight: 500; }
+.cm-me-welc h1 { font: 400 32px/1.35 var(--font-serif); letter-spacing: .02em; }
+.cm-me-welc p { margin-top: 12px; font-size: 14.5px; line-height: 1.6; color: var(--color-text-secondary); }
+.cm-me-login { margin: 22px 0 28px; height: 54px; padding: 0 22px; display: grid; width: 100%; box-sizing: border-box; place-items: center; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-on-primary) !important; font-size: 15.5px; font-weight: 400; letter-spacing: .04em; margin-top: 24px; }
 
-.cm-me-mon { margin-top: 34px !important; font: 400 15px var(--font-serif); color: var(--color-text-muted); }
+.cm-me-mon { margin-top: 28px !important; font: 400 12.5px var(--font-ui); color: var(--color-text-muted); }
 .cm-me-big { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; }
 .cm-me-big b { font: 400 76px/1 var(--font-serif); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.cm-me-big span { font-size: 14px; line-height: 1.5; color: var(--color-text-muted); }
+.cm-me-big span { font-size: 14px; line-height: 1.5; color: var(--color-text-secondary); }
 .cm-me-clock { margin-top: 18px; }
 .cm-me-clock svg { display: block; width: 100%; height: auto; overflow: visible; }
 .cm-me-clock .ax { fill: none; stroke: var(--color-border-strong); stroke-width: 1; }
@@ -34,7 +34,7 @@ main.cm-me, main.cm-set { min-height: 100svh; max-width: var(--page-max, 440px);
 .cm-me-clock figcaption { margin-top: 8px; font: 400 17px/1.5 var(--font-serif); }
 
 .cm-me-sec { margin-top: 40px; }
-.cm-me-sec h2 { font: 400 20px var(--font-serif); }
+.cm-me-sec h2 { font: 400 22px var(--font-serif); }
 .cm-me-sec > .cm-me-s { margin-top: 2px !important; }
 .cm-me-wq { margin-top: 16px !important; display: flex; align-items: baseline; gap: 12px; }
 .cm-me-wq span { font: 400 40px/1.2 var(--font-serif); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 8px; text-decoration-color: var(--color-border-strong); }

@@ -62,7 +62,7 @@ main.cm-dc { min-height: 100svh; max-width: var(--page-max, 440px); margin: 0 au
 .cm-dc-first .cm-learn-ic { width: 36px; height: 36px; }
 .cm-dc-first b { display: block; font: 400 17px var(--font-serif); }
 .cm-dc-first small { font-size: 12.5px; color: var(--color-text-muted); }
-.cm-dc-first em { font: 400 24px/1 var(--font-hand); font-style: normal; color: var(--color-text-muted); transform: rotate(-4deg); }
+.cm-dc-first em { font: 400 24px/1 var(--font-hand); font-style: normal; color: var(--color-text-secondary); transform: rotate(-4deg); }
 
 .cm-dc-lg { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; margin: 8px 24px 0; }
 .cm-dc-lg a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 0; border-bottom: 1px solid var(--color-border); font-size: 14.5px; min-width: 0; }
