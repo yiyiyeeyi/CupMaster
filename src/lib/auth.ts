@@ -26,6 +26,8 @@ export function buildAuth(database: Pool, secret: string, baseURL: string, googl
     baseURL,
     advanced: { database: { generateId: "uuid" } },
     emailAndPassword: { enabled: true, requireEmailVerification: false },
+    // 刪除帳號：使用者自己在設定裡做。資料表都對 "user" on delete cascade，雲端紀錄一起刪掉；這台裝置上的紀錄不動。
+    user: { deleteUser: { enabled: true } },
     // Google accounts link to an existing email account only when that account's email is verified
     // (Better Auth default requireLocalEmailVerified). Otherwise the callback returns error=account_not_linked.
     socialProviders: google ? { google: { clientId: google.clientId, clientSecret: google.clientSecret, prompt: "select_account" } } : {},
