@@ -64,3 +64,11 @@ a.cm-cup-use { display: grid; place-items: center; color: var(--color-on-primary
 .cm-cup-pl b { font: 400 17px var(--font-serif); text-align: right; }
 .cm-cup-say { margin-top: 24px; min-height: 52px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); font-size: 15px; }
 .cm-cup-say svg { width: 16px; height: 16px; fill: none; stroke: var(--color-text-faint); stroke-width: 1.4; stroke-linecap: round; }
+.cm-cup .cm-tm-chg { margin-top: 10px; }
+.cm-cup .cm-tm-meta { font-size: 12px; color: var(--color-text-muted); margin-bottom: 4px !important; }
+.cm-cup .cm-tm-chg table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cm-cup .cm-tm-chg th { font-weight: 400; color: var(--color-text-muted); text-align: left; padding: 4px 12px 4px 0; }
+.cm-cup .cm-tm-chg tbody th { width: 52px; color: var(--color-text); }
+.cm-cup .cm-tm-chg td { padding: 4px 12px 4px 0; }
+.cm-cup .cm-tm-chg .bar { display: block; height: 4px; border-radius: 2px; background: var(--color-text); }
+.cm-cup .cm-taste-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

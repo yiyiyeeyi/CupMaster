@@ -3,12 +3,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CollectionService } from "@/application/collection-service";
 import { beanBrews, beanDisplayName, roastAgeDays, roastAgeNote } from "@/domain/beans";
-import { cupHeadline, quickTasteWordsFrom } from "@/domain/quick-tasting";
+import { cupHeadline } from "@/domain/quick-tasting";
 import { beanCopy as copy } from "./bean-copy";
 import { bestStars } from "@/domain/brew-ratings";
 import { BeanBag } from "./bean-bag";
 import { BagPhotoCapture } from "./bag-photo-capture";
 import "./cabinet-v46.css";
+import { cupTasteWords } from "@/domain/cup-tasting";
 
 const dayLabel = (at: string) => { const date = new Date(at); return `${date.getMonth() + 1}.${String(date.getDate()).padStart(2, "0")}`; };
 
@@ -59,7 +60,7 @@ export function BeanDetailPage({ beanId }: { beanId: string }) {
       {state.value.brewWarning ? <p className="cm-cab-sub" role="status">{state.value.brewWarning}</p>
         : <p className="cm-cab-sub">{records.length ? `沖過 ${records.length} 次${best !== undefined ? ` · 最好的一杯 ${best} 顆星` : ""}` : "還沒沖過，第一杯就從今天開始"}</p>}
       {!!records.length && <ul>{(all ? records : records.slice(0, 3)).map(brew => {
-        const words = quickTasteWordsFrom(brew.flavorFeedback);
+        const words = cupTasteWords(brew.flavorFeedback);
         return <li key={brew.id}><Link href={`/journal/${encodeURIComponent(brew.id)}`}><i>{dayLabel(brew.completedAt ?? brew.updatedAt)}</i><span>{cupHeadline(brew.flavorFeedback?.freeformNotes, words)}</span><small>{brew.recipeSnapshot.title}</small></Link></li>;
       })}</ul>}
       {records.length > 3 && <button type="button" className="cm-bean-all" aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? "只看最近三杯" : `全部 ${records.length} 杯 ›`}</button>}

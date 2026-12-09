@@ -6,11 +6,14 @@ import { useRouter } from "next/navigation";
 import type { Brew } from "@/domain";
 import { BrewService } from "@/application/brew-service";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
-import { QUICK_TASTE_TEXT_MAX, QUICK_TASTE_WORDS, cupHeadline, quickNextTry, quickTasteWordsFrom } from "@/domain/quick-tasting";
+import { QUICK_TASTE_TEXT_MAX, QUICK_TASTE_WORDS, cupHeadline, nextTryFromFeedback, quickTasteWordsFrom } from "@/domain/quick-tasting";
 import { WebDictationAdapter } from "@/infrastructure/voice";
+import { guidedWords, type CuppingSheet, type GuidedTasting } from "@/domain/cup-tasting";
+import { CuppingChange, TastingGuide, TastingPick, TastingSheet } from "./tasting-modes";
 import "./tasting-v46.css";
 
-type State = { status: "loading" } | { status: "missing"; message: string } | { status: "ready"; brew: Brew; step: "taste" | "end" };
+type State = { status: "loading" } | { status: "missing"; message: string } | { status: "ready"; brew: Brew; step: Step };
+type Step = "pick" | "guide" | "taste" | "sheet" | "end";
 
 const fmtTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
 const fmtGrams = (value: number) => Number.isInteger(value) ? String(value) : value.toFixed(1);
@@ -37,7 +40,7 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
       if (read.brew.executionStatus !== "completed") { router.replace(`/brew/${encodeURIComponent(brewId)}`); return; }
       setText(read.value?.freeformNotes ?? "");
       setWords(quickTasteWordsFrom(read.value));
-      setState({ status: "ready", brew: read.brew, step: !edit && (read.brew.feedbackStatus === "completed" || read.brew.feedbackStatus === "skipped") ? "end" : "taste" });
+      setState({ status: "ready", brew: read.brew, step: !edit && (read.brew.feedbackStatus === "completed" || read.brew.feedbackStatus === "skipped") ? "end" : "pick" });
     }, 0);
     return () => clearTimeout(timer);
   }, [brewId, edit, router]);
@@ -46,7 +49,7 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
   useEffect(() => {
     if (!step) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timers = reduce ? [setTimeout(() => setShown(2), 0)] : [setTimeout(() => setShown(1), 400), setTimeout(() => setShown(2), step === "taste" ? 1600 : 900)];
+    const timers = reduce ? [setTimeout(() => setShown(2), 0)] : [setTimeout(() => setShown(1), 400), setTimeout(() => setShown(2), step === "end" ? 900 : 1600)];
     return () => { timers.forEach(clearTimeout); setShown(0); };
   }, [step]);
   useEffect(() => () => dictation.current?.dispose(), []);
@@ -77,8 +80,21 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
     setState({ status: "ready", brew: result.value, step: "end" });
   };
 
-  const saidText = brew.flavorFeedback?.freeformNotes, savedWords = quickTasteWordsFrom(brew.flavorFeedback);
-  const next = quickNextTry(savedWords);
+  const go = (step: Step) => setState({ status: "ready", brew, step });
+  const saveMode = (run: () => ReturnType<BrewService["saveCupping"]>) => {
+    if (lock.current) return;
+    lock.current = true; setSaving(true); setNotice(null);
+    const result = run();
+    lock.current = false; setSaving(false);
+    if (!result.ok) { setNotice("沒有存成功，內容還在，請再按一次。"); return; }
+    setState({ status: "ready", brew: result.value, step: "end" });
+  };
+  const saveGuide = (guided: GuidedTasting) => saveMode(() => service().saveGuidedTasting(brew.id, guided));
+  const saveSheet = (sheet: CuppingSheet) => saveMode(() => service().saveCupping(brew.id, sheet));
+
+  const saidText = brew.flavorFeedback?.freeformNotes, savedGuide = brew.flavorFeedback?.guided, savedWords = savedGuide ? guidedWords(savedGuide) : quickTasteWordsFrom(brew.flavorFeedback);
+  const cupping = brew.flavorFeedback?.cupping;
+  const next = nextTryFromFeedback(brew.flavorFeedback);
   const when = new Date(brew.completedAt ?? brew.updatedAt).toLocaleString("zh-TW", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
   const again = `/brew/prepare?sourceBrewId=${encodeURIComponent(brew.id)}`;
 
@@ -86,8 +102,13 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
     <section className={`cm-taste cm-taste-${state.step}`} data-shown={shown} aria-labelledby="cm-taste-h">
       <div className="cm-taste-bg" aria-hidden="true"><Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" /></div>
       <div className="cm-taste-shade" aria-hidden="true" />
-      {state.step === "taste" ? <>
-        <div className="cm-taste-top cm-taste-a1"><button type="button" onClick={() => finishTasting(true)} disabled={saving}>先跳過</button></div>
+      {state.step === "pick" ? <>
+        <div className="cm-taste-top cm-taste-a1"><span /><button type="button" onClick={() => finishTasting(true)} disabled={saving}>先跳過</button></div>
+        <div className="cm-taste-a1 cm-tm-wrap"><TastingPick onPick={mode => go(mode === "line" ? "taste" : mode)} /></div>
+      </> : state.step === "guide" ? <div className="cm-tm-wrap is-shown"><TastingGuide initial={brew.flavorFeedback?.guided} saving={saving} onBack={() => go("pick")} onDone={saveGuide} />{notice && <p className="cm-taste-notice cm-tm-err" role="alert">{notice}</p>}</div>
+      : state.step === "sheet" ? <div className="cm-tm-wrap is-shown"><TastingSheet initial={cupping} saving={saving} onBack={() => go("pick")} onDone={saveSheet} />{notice && <p className="cm-taste-notice cm-tm-err" role="alert">{notice}</p>}</div>
+      : state.step === "taste" ? <>
+        <div className="cm-taste-top cm-taste-a1"><button type="button" onClick={() => go("pick")}>‹ 回開頭</button><span /><button type="button" onClick={() => finishTasting(true)} disabled={saving}>先跳過</button></div>
         <div className="cm-taste-body">
           <div className="cm-taste-sp" />
           <div className="cm-taste-a1">
@@ -125,6 +146,8 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
             <h1 id="cm-taste-h" className="cm-taste-head">{cupHeadline(saidText, savedWords)}</h1>
             {saidText && cupHeadline(saidText, []) !== saidText && <p className="cm-taste-quote">「{saidText}」</p>}
             {!!savedWords.length && <p className="cm-taste-tags">{savedWords.join(" · ")}</p>}
+            {cupping && cupping.rounds.length > 0 && <p className="cm-taste-tags">分次記了 {cupping.rounds.length} 輪{cupping.rounds.some(round => round.liking !== undefined) ? ` · 喜歡程度 ${cupping.rounds.filter(round => round.liking !== undefined).map(round => round.liking).join(" → ")}` : ""}</p>}
+            {cupping && cupping.rounds.length > 1 && <CuppingChange rounds={Object.fromEntries(cupping.rounds.map(round => [round.phase, round]))} phases={cupping.rounds.map(round => round.phase)} />}
           </div>
           <div className="cm-taste-a2">
             <div className="cm-taste-rule" aria-hidden="true" />
@@ -132,7 +155,7 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
             <h2 className="cm-taste-next">{next.title}</h2>
             <p className="cm-taste-sub">{next.detail}</p>
             <p className="cm-taste-sub">{meta}</p>
-            {brew.feedbackStatus === "skipped" && <button type="button" className="cm-taste-link" onClick={() => setState({ status: "ready", brew, step: "taste" })}>補一句這杯的味道</button>}
+            {brew.feedbackStatus === "skipped" && <button type="button" className="cm-taste-link" onClick={() => go("pick")}>補記這杯的味道</button>}
             <div className="cm-taste-rule" aria-hidden="true" />
           </div>
         </div>

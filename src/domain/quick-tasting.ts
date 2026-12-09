@@ -49,3 +49,9 @@ export function quickNextTry(words: readonly string[]): QuickNextTry {
   if (bitter) return { title: "下次磨粗一格", detail: "有點苦，可以先只把研磨調粗一格，其他照舊。" };
   return { title: "照這樣再沖一次", detail: "這杯剛好，參數不用動。" };
 }
+
+/** 從存好的回饋算下一杯：一句話、慢慢品都看同一組標籤（酸、苦、澀）。 */
+export function nextTryFromFeedback(feedback: Pick<FlavorFeedback, "tasteTags"> | null | undefined): QuickNextTry {
+  const tags = feedback?.tasteTags ?? [];
+  return quickNextTry([...(tags.includes("sour") ? ["有點酸"] : []), ...(tags.includes("bitter") || tags.includes("astringent") ? ["有點苦"] : [])]);
+}

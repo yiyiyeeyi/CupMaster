@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Brew, Recipe } from "@/domain";
-import { quickTasteWordsFrom } from "@/domain/quick-tasting";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { LocalSavedRecipeRepository } from "@/repositories/local-saved-recipe-repository";
 import { BeanBag } from "./bean-bag";
 import "./recipe-v46.css";
+import { cupTasteWords } from "@/domain/cup-tasting";
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
 
@@ -20,7 +20,7 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
   }, [recipe.id]);
   const pours = steps.map((step, index) => ({ id: step.id, grams: step.targetWaterGrams, start: steps.slice(0, index).reduce((sum, prev) => sum + (prev.durationSeconds ?? 0), 0) }));
   const counts = new Map<string, number>();
-  for (const brew of mine) for (const word of quickTasteWordsFrom(brew.flavorFeedback)) counts.set(word, (counts.get(word) ?? 0) + 1);
+  for (const brew of mine) for (const word of cupTasteWords(brew.flavorFeedback)) counts.set(word, (counts.get(word) ?? 0) + 1);
   const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([word]) => `「${word}」`).join("");
 
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), 1800); return () => clearTimeout(timer); }, [toast]);
@@ -49,7 +49,7 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
 
     {mine.length ? <>
       <p className="cm-rc-sum"><b>{mine.length}</b> 杯{top ? ` · 最常說${top}` : ""}</p>
-      <div className="cm-rc-grid">{mine.slice(0, 12).map(brew => { const words = quickTasteWordsFrom(brew.flavorFeedback); const bean = brew.recordDetails?.bean?.name ?? brew.recipeSnapshot.bean?.name ?? null; return <Link key={brew.id} className="cm-rc-card" href={`/journal/${encodeURIComponent(brew.id)}`}>
+      <div className="cm-rc-grid">{mine.slice(0, 12).map(brew => { const words = cupTasteWords(brew.flavorFeedback); const bean = brew.recordDetails?.bean?.name ?? brew.recipeSnapshot.bean?.name ?? null; return <Link key={brew.id} className="cm-rc-card" href={`/journal/${encodeURIComponent(brew.id)}`}>
         <span className="cp" aria-hidden="true"><BeanBag beanId={brew.beanId} name={bean ?? ""} className="still" /></span>
         <b>{words.length ? `喝起來${words.join("、")}` : brew.flavorFeedback?.freeformNotes || "安安靜靜地喝完了"}</b>
         <small>{bean ?? "沒有記錄豆子"}</small>

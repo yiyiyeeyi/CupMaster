@@ -9,6 +9,7 @@ import type { BrewAnalysisProvider } from "./brew-analysis-provider";
 import { RuleBasedBrewAnalysisProvider } from "./rule-based-brew-analysis-provider";
 import { calculateActiveSeconds } from "@/domain/brew-timer";
 import { QUICK_TASTE_TEXT_MAX, quickTastingFields } from "@/domain/quick-tasting";
+import { cuppingImpression, cuppingSheetSchema, guidedFeedbackFields, guidedTastingSchema, roundFilled, type CuppingSheet, type GuidedTasting } from "@/domain/cup-tasting";
 import type { BrewRepository, BrewWriteResult } from "@/repositories/brew-repository";
 
 export type BrewDomainErrorCode = "brew_not_found" | "invalid_execution_status" | "no_stages" | "invalid_stage_order" | "duplicate_stage_completion" | "stages_incomplete" | "already_completed" | "already_saved" | "invalid_quick_rating" | "invalid_feedback" | "feedback_not_found" | "already_skipped" | "invalid_record_details" | "analysis_already_pending" | "invalid_analysis_input" | "invalid_analysis_result" | "analysis_provider_failed" | "persistence_failed";
@@ -198,6 +199,46 @@ export class BrewService {
     if (!text && !fields.flavorNotes.length && !fields.tasteTags.length) return { ok: true, value: brew };
     const now = this.now(), previous = brew.flavorFeedback;
     const feedback: FlavorFeedback = { ...(previous ?? { id: this.dependencies.createId?.() ?? createUniqueId(), brewId: brew.id, createdAt: now }), flavorNotes: fields.flavorNotes, tasteTags: fields.tasteTags, freeformNotes: text, updatedAt: now };
+    const parsed = flavorFeedbackSchema.safeParse(feedback);
+    if (!parsed.success) return { ok: false, code: "invalid_feedback", message: parsed.error.issues[0]?.message ?? "這杯的感受格式不對。", latest: brew };
+    const updated: Brew = { ...brew, flavorFeedback: parsed.data, feedbackStatus: "completed", updatedAt: now };
+    const written = writeBrewWithPreparationCleanup(this.repository, updated, this.dependencies.preparations);
+    return written.ok ? { ok: true, value: written.value } : { ok: false, code: "persistence_failed", message: written.message, latest: brew };
+  }
+
+  /** 慢慢品：聞、喝、留下、喜不喜歡。選的詞對到既有欄位，原始選擇另存在 guided。 */
+  saveGuidedTasting(brewId: string, guided: GuidedTasting): BrewOperationResult {
+    const parsed = guidedTastingSchema.safeParse(guided);
+    if (!parsed.success) return this.feedbackInvalid(brewId, parsed.error.issues[0]?.message);
+    const fields = guidedFeedbackFields(parsed.data);
+    const empty = !fields.flavorNotes.length && !fields.tasteTags.length && !fields.overallImpression && !fields.freeformNotes && !parsed.data.smell.words.length;
+    const { freeformNotes, ...rest } = fields;
+    return this.writeTasting(brewId, empty ? null : { ...rest, ...(freeformNotes && { freeformNotes }), guided: parsed.data });
+  }
+
+  /** 分次記：熱、溫、涼各一輪（SCA CVA 強度 0–15、喜好 1–9）。沒填的輪不存。 */
+  saveCupping(brewId: string, sheet: CuppingSheet): BrewOperationResult {
+    const parsed = cuppingSheetSchema.safeParse({ rounds: sheet.rounds.filter(roundFilled) });
+    if (!parsed.success) return this.feedbackInvalid(brewId, parsed.error.issues[0]?.message);
+    if (!parsed.data.rounds.length) return this.writeTasting(brewId, null);
+    return this.writeTasting(brewId, { cupping: parsed.data, overallImpression: cuppingImpression(parsed.data) });
+  }
+
+  private feedbackInvalid(brewId: string, message: string | undefined): BrewOperationResult {
+    const read = this.repository.getById(brewId);
+    return { ok: false, code: "invalid_feedback", message: message ?? "這杯的感受格式不對。", latest: read.value ?? undefined };
+  }
+
+  /** 把一種記法的結果併進這杯的回饋。patch 是 null 表示什麼都沒填，就不寫。 */
+  private writeTasting(brewId: string, patch: Partial<Omit<FlavorFeedback, "id" | "brewId" | "createdAt" | "updatedAt">> | null): BrewOperationResult {
+    const read = this.repository.getById(brewId);
+    if (!read.ok && !read.value) return { ok: false, code: "persistence_failed", message: read.message };
+    const brew = read.value;
+    if (!brew) return { ok: false, code: "brew_not_found", message: "找不到這一杯。" };
+    if (brew.executionStatus !== "completed") return { ok: false, code: "invalid_execution_status", message: "沖完後才能記錄感受。", latest: brew };
+    if (!patch) return { ok: true, value: brew };
+    const now = this.now(), previous = brew.flavorFeedback;
+    const feedback: FlavorFeedback = { ...(previous ?? { id: this.dependencies.createId?.() ?? createUniqueId(), brewId: brew.id, createdAt: now, flavorNotes: [] }), ...patch, flavorNotes: patch.flavorNotes ?? previous?.flavorNotes ?? [], updatedAt: now };
     const parsed = flavorFeedbackSchema.safeParse(feedback);
     if (!parsed.success) return { ok: false, code: "invalid_feedback", message: parsed.error.issues[0]?.message ?? "這杯的感受格式不對。", latest: brew };
     const updated: Brew = { ...brew, flavorFeedback: parsed.data, feedbackStatus: "completed", updatedAt: now };

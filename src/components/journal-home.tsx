@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import type { Brew } from "@/domain";
 import { groupJournal } from "@/domain/journal";
 import { journalTimeOfDay, journalWeek } from "@/domain/journal-week";
-import { cupHeadline, quickNextTry, quickTasteWordsFrom } from "@/domain/quick-tasting";
+import { cupHeadline, nextTryFromFeedback } from "@/domain/quick-tasting";
 import type { SavedBrewPreparation } from "@/domain/brew-preparation";
 import { JournalService } from "@/application/journal-service";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
@@ -14,6 +14,7 @@ import { HandNote } from "../../design/base-ui/components/Cupmaster";
 import { journalCopy as copy } from "./journal-copy";
 import "./journal-v46.css";
 import styles from "./brew-return-dialog.module.css";
+import { cupTasteWords } from "@/domain/cup-tasting";
 
 const WEEKDAY = ["日", "一", "二", "三", "四", "五", "六"];
 const at = (brew: Brew) => brew.completedAt ?? brew.updatedAt;
@@ -62,7 +63,7 @@ export function JournalHome() {
   const latest = cups[0];
 
   function nextLine(brew: Brew) {
-    const next = quickNextTry(quickTasteWordsFrom(brew.flavorFeedback));
+    const next = nextTryFromFeedback(brew.flavorFeedback);
     if (next.title !== "照這樣再沖一次") return `${next.title.replace(/^下次/, "")}，其他照舊。`;
     const done = new Date(at(brew)), yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
     const when = brew.id === fresh ? "剛剛" : done.toDateString() === now.toDateString() ? `今天${journalTimeOfDay(done).split(" ")[0]}` : done.toDateString() === yesterday.toDateString() ? `昨天${journalTimeOfDay(done).split(" ")[0]}` : dayLabel(done);
@@ -70,8 +71,8 @@ export function JournalHome() {
   }
 
   function entry(brew: Brew) {
-    const done = new Date(at(brew)), words = quickTasteWordsFrom(brew.flavorFeedback), said = brew.flavorFeedback?.freeformNotes;
-    const next = quickNextTry(words), isNew = brew.id === fresh;
+    const done = new Date(at(brew)), words = cupTasteWords(brew.flavorFeedback), said = brew.flavorFeedback?.freeformNotes;
+    const next = nextTryFromFeedback(brew.flavorFeedback), isNew = brew.id === fresh;
     return <article className={`cm-jr-entry${isNew ? " is-new" : ""}`} key={brew.id} id={`cup-${brew.id}`}>
       <div className="cm-jr-dh"><i>{dayLabel(done)}</i><span>週{WEEKDAY[done.getDay()]} · {journalTimeOfDay(done)}</span>{isNew && <HandNote className="cm-jr-new">just now</HandNote>}</div>
       <Link className="cm-jr-ph" href={`/journal/${encodeURIComponent(brew.id)}`} aria-label={`打開 ${dayLabel(done)} 這一杯`}>

@@ -2,14 +2,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Brew } from "@/domain";
-import { quickTasteWordsFrom } from "@/domain/quick-tasting";
 import { formatGrindSetting, grindSettingGrinderName } from "@/domain/grinders";
 import { journalTimeOfDay } from "@/domain/journal-week";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { BeanBag } from "./bean-bag";
 import { useCupSharing } from "./share-cup-toggle";
+import { CuppingChange } from "./tasting-modes";
+import { CUPPING_PHASES } from "@/domain/cup-tasting";
 import { cupCopy as copy } from "./cup-copy";
 import "./cup-v46.css";
+import { cupTasteWords } from "@/domain/cup-tasting";
 
 type State = { status: "loading" } | { status: "ready"; brew: Brew; notice?: string } | { status: "missing"; message: string };
 const Arrow = () => <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.4 10.6 8 6 12.6" /></svg>;
@@ -32,7 +34,7 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
 
   const { brew } = state, s = brew.recipeSnapshot, d = brew.recordDetails, f = brew.flavorFeedback;
   const bean = d?.bean?.name ?? s.bean?.name ?? brew.brewPlan.beanMetadata?.name ?? null;
-  const words = quickTasteWordsFrom(f), said = f?.freeformNotes?.trim();
+  const words = cupTasteWords(f), said = f?.freeformNotes?.trim();
   const done = new Date(brew.completedAt ?? brew.updatedAt);
   const dose = d?.actualDoseGrams ?? s.doseGrams.value, water = d?.actualWaterGrams ?? s.totalWaterGrams.value;
   const ratio = dose ? Number((water / dose).toFixed(1)) : null;
@@ -58,6 +60,12 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
       {words.length || said ? <>{!!words.length && <>喝起來<b>{words.join("、")}</b>。</>}{!!words.length && said && <br />}{said}</> : "今天就安安靜靜地喝完了。"}
     </h1>
     <p className="cm-cup-wh">{words.length > 1 ? `${words.join("、")} · ` : ""}你 · {when}</p>
+
+    {f?.cupping && f.cupping.rounds.length > 0 && <section className="cm-cup-sec" aria-labelledby="cm-cup-cva">
+      <h2 id="cm-cup-cva">分次記</h2>
+      <p className="cm-cup-sub">{f.cupping.rounds.map(round => `${CUPPING_PHASES.find(item => item.key === round.phase)?.label}${round.liking !== undefined ? ` 喜歡 ${round.liking}` : ""}${round.note ? `：${round.note}` : ""}`).join("　")}</p>
+      <CuppingChange rounds={Object.fromEntries(f.cupping.rounds.map(round => [round.phase, round]))} phases={f.cupping.rounds.map(round => round.phase)} />
+    </section>}
 
     <section className="cm-cup-sec" aria-labelledby="cm-cup-used">
       <h2 id="cm-cup-used">這杯用的</h2>

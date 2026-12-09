@@ -1,5 +1,5 @@
 import type { Brew } from "./types";
-import { quickTasteWordsFrom } from "./quick-tasting";
+import { cupTasteWords } from "./cup-tasting";
 
 export interface MeSummary {
   monthCount: number;
@@ -25,7 +25,7 @@ export function meSummary(brews: readonly Brew[], today: Date): MeSummary {
   const when = !hours.length ? null : morning.length >= hours.length / 2 && morningHour !== null ? `你多半在早上 ${morningHour} 點多沖第一杯。` : evening.length >= hours.length / 3 ? "你常在晚上，安靜下來的時候沖。" : "你喜歡下午，慢慢沖一杯。";
 
   const wordCount = new Map<string, number>();
-  for (const brew of done) for (const word of quickTasteWordsFrom(brew.flavorFeedback)) wordCount.set(word, (wordCount.get(word) ?? 0) + 1);
+  for (const brew of done) for (const word of cupTasteWords(brew.flavorFeedback)) wordCount.set(word, (wordCount.get(word) ?? 0) + 1);
   const words = [...wordCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7);
 
   const beanCount = new Map<string, number>();
