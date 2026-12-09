@@ -67,7 +67,7 @@ describe("FrameAnalysisService ROI", () => {
 
   it("returns a safe low-confidence result for zero-area ROI", () => {
     const result = analyzer({ x: 0, y: 0, width: 0, height: 1 }).analyze(solid(100));
-    expect(result).toEqual({ timestampMs: 100, roiMotionScore: 0, pourEvidence: 0, analysisConfidence: 0 });
+    expect(result).toEqual({ timestampMs: 100, roiMotionScore: 0, pourEvidence: 0, analysisConfidence: 0, dripperRimCoverage: 0 });
   });
 
   it("supports an ROI that maps to one pixel", () => {
@@ -85,7 +85,7 @@ describe("FrameAnalysisService first frame and motion", () => {
   });
 
   it("uses the first frame only as a zero-confidence baseline", () => {
-    expect(analyzer().analyze(solid(120))).toEqual({ timestampMs: 100, roiMotionScore: 0, pourEvidence: 0, analysisConfidence: 0 });
+    expect(analyzer().analyze(solid(120))).toEqual({ timestampMs: 100, roiMotionScore: 0, pourEvidence: 0, analysisConfidence: 0, dripperRimCoverage: 0 });
   });
 
   it("stores a grayscale baseline for the next frame", () => {

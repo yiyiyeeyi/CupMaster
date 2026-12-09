@@ -62,6 +62,11 @@ export class WebGuidanceVoiceAdapter implements GuidanceVoicePort {
     if (this.enabled) this.speakMessage(event.message);
   }
 
+  /** 不屬於哪一段的一句話（例如開始前的「對準了」）；聲音關掉就不說。 */
+  say(message: string): boolean {
+    return this.enabled ? this.speakMessage(message) : false;
+  }
+
   replay(): boolean {
     if (!this.enabled || this.lastMessage === null) return false;
     return this.speakMessage(this.lastMessage);

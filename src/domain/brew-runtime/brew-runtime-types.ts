@@ -90,6 +90,8 @@ export interface VisionFrameAnalysis {
   waterStreamConfidence?: number;
   pourEvidence: number;
   analysisConfidence: number;
+  /** 對準框裡看到一圈濾杯口的程度（0–1）；只用在開始前的對準 */
+  dripperRimCoverage?: number;
 }
 
 export interface PourDetectionSnapshot {

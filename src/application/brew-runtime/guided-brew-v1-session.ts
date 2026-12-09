@@ -86,9 +86,12 @@ export class GuidedBrewV1Session {
     return this.publish();
   }
 
-  observePositioning(timestampMs: number, motionScore: number): GuidedBrewV1Snapshot {
+  observePositioning(timestampMs: number, motionScore: number, rimCoverage?: number): GuidedBrewV1Snapshot {
     this.lastTimestampMs = Math.max(this.lastTimestampMs, timestampMs);
-    if (!this.started) this.positioning.observe(timestampMs, motionScore);
+    if (!this.started) {
+      if (rimCoverage !== undefined && this.mode === "camera") this.positioning.observeRim(rimCoverage);
+      this.positioning.observe(timestampMs, motionScore);
+    }
     return this.publish();
   }
 

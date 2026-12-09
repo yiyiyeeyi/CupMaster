@@ -25,7 +25,14 @@ import { brewSheetCopy as sheetCopy } from "./brew-sheet-copy";
 import { guidedBrewCopy as copy } from "./guided-brew-copy";
 import "./guided-brew-camera.css";
 
-const DRIPPER_REGION: Readonly<NormalizedRect> = { x: 0.2, y: 0.22, width: 0.6, height: 0.5 };
+const DRIPPER_REGION: Readonly<NormalizedRect> = { x: 0.22, y: 0.27, width: 0.56, height: 0.26 };
+/** 濾杯是圓的：框在畫面上永遠是正圓（高度依預覽長寬比由寬度推出），中心保持不動。 */
+function circleRegion(next: NormalizedRect, aspect: number): NormalizedRect {
+  const width = Math.min(Math.min(1, 1 / aspect), Math.max(0.2, next.width));
+  const height = width * aspect;
+  const centerX = next.x + next.width / 2, centerY = next.y + next.height / 2;
+  return { x: Math.min(1 - width, Math.max(0, centerX - width / 2)), y: Math.min(1 - height, Math.max(0, centerY - height / 2)), width, height };
+}
 type DripperRegionDrag = { mode: "move" | "resize"; pointerId: number; startX: number; startY: number; startRegion: NormalizedRect };
 
 function executionNow() {
@@ -83,6 +90,8 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
   const [interruptionFailed, setInterruptionFailed] = useState(false);
   const [completionSaveFailed, setCompletionSaveFailed] = useState(false);
   const [speechEnabled, setSpeechEnabled] = useState(true);
+  /** 找了一陣子還沒找到濾杯，才讓人自己按「放好了」 */
+  const [rimHelp, setRimHelp] = useState(false);
   const [voiceListening, setVoiceListening] = useState(false);
   const [voiceStartSupported] = useState(isWebVoiceStartSupported);
   const [camera] = useState(() => new CameraCaptureService());
@@ -102,6 +111,14 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
     });
   });
   const [snapshot, setSnapshot] = useState(() => session.getSnapshot());
+  const searching = snapshot.mode === "camera" && snapshot.phase !== "BREWING" && snapshot.phase !== "COMPLETED" && !snapshot.positioning.placementConfirmed;
+  useEffect(() => {
+    if (!searching) return;
+    const timer = window.setTimeout(() => setRimHelp(true), 8000);
+    return () => { window.clearTimeout(timer); setRimHelp(false); };
+  }, [searching]);
+  const readyToStart = snapshot.mode === "camera" && snapshot.phase === "READY";
+  useEffect(() => { if (readyToStart) voice.say("對準了，可以開始了"); }, [readyToStart, voice]);
   const [cameraSnapshot, setCameraSnapshot] = useState(() => camera.getSnapshot());
 
   const updateAnalyzerRoi = useCallback((region: NormalizedRect = dripperRegionRef.current) => {
@@ -113,14 +130,8 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
   }, [analyzer]);
 
   function updateDripperRegion(next: NormalizedRect) {
-    const width = Math.min(1, Math.max(0.2, next.width));
-    const height = Math.min(1, Math.max(0.2, next.height));
-    const region = {
-      x: Math.min(1 - width, Math.max(0, next.x)),
-      y: Math.min(1 - height, Math.max(0, next.y)),
-      width,
-      height,
-    };
+    const bounds = cameraPreviewRef.current?.getBoundingClientRect();
+    const region = circleRegion(next, bounds && bounds.width && bounds.height ? bounds.width / bounds.height : 1);
     dripperRegionRef.current = region;
     setDripperRegion(region);
     updateAnalyzerRoi(region);
@@ -152,7 +163,7 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
     const start = drag.startRegion;
     updateDripperRegion(drag.mode === "move"
       ? { ...start, x: start.x + dx, y: start.y + dy }
-      : { ...start, width: start.width + dx, height: start.height + dy });
+      : (() => { const grow = Math.max(dx, dy * bounds.height / bounds.width) * 2, width = start.width + grow; return { x: start.x - grow / 2, y: start.y, width, height: start.height }; })());
   }
 
   function endRegionDrag(event: ReactPointerEvent<HTMLDivElement>) {
@@ -170,9 +181,8 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
     event.preventDefault();
     const step = event.shiftKey ? 0.05 : 0.01;
     if (target.closest(".guided-region-resize")) {
-      const width = dripperRegionRef.current.width + (event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0);
-      const height = dripperRegionRef.current.height + (event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0);
-      updateDripperRegion({ ...dripperRegionRef.current, width, height });
+      const grow = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -step : step;
+      updateDripperRegion({ ...dripperRegionRef.current, width: dripperRegionRef.current.width + grow });
       return;
     }
     const dx = event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0;
@@ -247,7 +257,8 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
         const positioningMotion = diagnostics.suspiciousGlobalMotion || diagnostics.suspectedLightingChange
           ? 1
           : analysis.roiMotionScore;
-        session.observePositioning(executionNow(), positioningMotion);
+        // 畫面整個在晃或光線突變時，不相信這一張的杯口
+        session.observePositioning(executionNow(), positioningMotion, diagnostics.suspiciousGlobalMotion || diagnostics.suspectedLightingChange ? 0 : analysis.dripperRimCoverage);
       });
       samplerRef.current = sampler;
       sampler.start();
@@ -263,7 +274,14 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
     const preview = cameraPreviewRef.current;
     const video = videoRef.current;
     if (!preview || !video || typeof ResizeObserver === "undefined") return;
-    const syncRoi = () => updateAnalyzerRoi();
+    const syncRoi = () => {
+      const bounds = preview.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) { updateAnalyzerRoi(); return; }
+      const region = circleRegion(dripperRegionRef.current, bounds.width / bounds.height);
+      dripperRegionRef.current = region;
+      setDripperRegion(region);
+      updateAnalyzerRoi(region);
+    };
     const observer = new ResizeObserver(syncRoi);
     observer.observe(preview);
     video.addEventListener("loadedmetadata", syncRoi);
@@ -416,9 +434,8 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
     : cameraSnapshot.state === "requesting" ? <>正在打開鏡頭<small>不想用鏡頭，右上角可以關掉</small></>
       : cameraSnapshot.state !== "ready" ? <>{cameraMessage(cameraSnapshot)}<br /><button type="button" className="cm-live-link" onClick={() => void startCamera()}>{copy.retryCamera}</button></>
         : snapshot.phase === "READY" ? <>對準了<small>手機就放著別動，可以開始了</small></>
-          : snapshot.phase === "ALIGNED" ? <>快好了<small>先別動，正在確認</small></>
-            : snapshot.positioning.placementConfirmed ? <>把濾杯放在框裡<small>拖框可以移動，拖右下角改大小</small></>
-              : <>把濾杯放進框裡<small>拖框可以移動，拖右下角改大小</small><button type="button" className="cm-live-link" onClick={() => session.confirmDripperPlacement()}>放好了</button></>;
+          : snapshot.positioning.placementConfirmed ? <>{snapshot.positioning.placementSource === "rim" ? "找到濾杯了" : "好，先別動"}<small>正在確認手機放穩了</small></>
+            : <>把手機架在濾杯正上方<small>讓濾杯口落進虛線圈，差一點沒關係</small>{rimHelp && <button type="button" className="cm-live-link" onClick={() => session.confirmDripperPlacement()}>找不到？濾杯已經放在圈裡了</button>}</>;
   const message = notice !== null && !isSetup ? <>{notice}</> : setupMessage ?? (notice !== null ? <>{notice}</> : null);
 
   const backdrop = <div ref={cameraPreviewRef} className="guided-camera-preview" data-off={cameraLive ? undefined : ""} onPointerMove={moveRegionDrag} onPointerUp={endRegionDrag} onPointerCancel={endRegionDrag}>
@@ -432,7 +449,14 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
       onKeyDown={nudgeDripperRegion}
       onPointerDown={(event) => beginRegionDrag(event.target instanceof HTMLElement && event.target.closest("button") ? "resize" : "move", event)}
       style={{ left: `${dripperRegion.x * 100}%`, top: `${dripperRegion.y * 100}%`, width: `${dripperRegion.width * 100}%`, height: `${dripperRegion.height * 100}%` }}
-    ><button className="guided-region-resize" type="button" aria-label={copy.resizeDripperRegion} onClick={(event) => event.preventDefault()}>↘</button></div> : null}
+      data-rim={snapshot.positioning.placementConfirmed ? "found" : undefined}
+    >
+      {/* 原型 v46 live.js：外面淡淡兩圈是容許範圍，中間虛線是濾杯口該在的位置；對準了虛線變實線、打勾 */}
+      <svg className="guided-align" viewBox="-50 -50 100 100" aria-hidden="true" style={{ ["--rim" as string]: String(snapshot.positioning.rimCoverage ?? 0) }}>
+        <circle className="ab" r="49.5" /><circle className="ab" r="30" /><circle className="ar" r="40" />
+        <path className="tk" d="M-7 0l5 5 10-11" />
+      </svg>
+      <button className="guided-region-resize" type="button" aria-label={copy.resizeDripperRegion} onClick={(event) => event.preventDefault()}>↘</button></div> : null}
   </div>;
 
   const settings = <>
@@ -450,7 +474,9 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
     <button type="button" className="cm-live-pill" onClick={() => decideOverrun(false)}>{copy.discard}</button>
   </> : snapshot.phase === "COMPLETED" ? completionSaveFailed ? <button type="button" className="cm-live-pill main" onClick={retryCompletion}>{copy.retryCompletion}</button> : null
     : isSetup ? <>
-      <button type="button" className="cm-live-pill main" disabled={snapshot.phase !== "READY"} onClick={() => { voiceStartRef.current?.stop(); setVoiceListening(false); startGuidedBrew("TOUCH"); }}>開始</button>
+      {cameraLive && snapshot.phase !== "READY" && !snapshot.positioning.placementConfirmed
+        ? <button type="button" className="cm-live-pill main" disabled>正在找濾杯…</button>
+        : <button type="button" className="cm-live-pill main" disabled={snapshot.phase !== "READY"} onClick={() => { voiceStartRef.current?.stop(); setVoiceListening(false); startGuidedBrew("TOUCH"); }}>{snapshot.phase === "READY" ? "開始" : "正在確認…"}</button>}
       {snapshot.phase === "READY" && voiceStartSupported && <button type="button" className="cm-live-link" disabled={voiceListening} onClick={enableVoiceStart}>{voiceListening ? "在聽，說「開始」就開始" : "想用說的：按這裡，然後說「開始」"}</button>}
     </> : <>
       <button type="button" className="cm-live-pill" onClick={() => session.pause(executionNow())}>{sheetCopy.pause}</button>

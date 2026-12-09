@@ -1,5 +1,6 @@
 import type { NormalizedRect, VisionFrameAnalysis } from "@/domain/brew-runtime";
 import type { VideoFrameSample } from "./frame-sampler";
+import { measureDripperRim } from "@/domain/vision/dripper-rim";
 
 export interface FrameAnalysisThresholds {
   pixelDifferenceThreshold: number;
@@ -31,6 +32,8 @@ export interface FrameAnalysisSnapshot {
   lastMotionScore?: number;
   lastPourEvidence?: number;
   lastConfidence?: number;
+  /** 對準框裡找到一圈濾杯口的程度（0–1），見 measureDripperRim */
+  lastRimCoverage?: number;
   suspiciousGlobalMotion: boolean;
   suspectedLightingChange: boolean;
   analysisWidth: number;
@@ -102,6 +105,7 @@ function grayscale(sample: Readonly<VideoFrameSample>, roi: PixelRoi, width: num
 
 export class FrameAnalysisService {
   private roi: NormalizedRect;
+  private rimCoverage = 0;
   private readonly maximumWidth: number;
   private readonly maximumHeight: number;
   private readonly motionSensitivity: number;
@@ -126,12 +130,14 @@ export class FrameAnalysisService {
     const roi = mapRoi(this.roi, sample.width, sample.height);
     if (!roi) {
       this.clearBaseline();
+      this.rimCoverage = 0;
       return this.record(sample.timestampMs, 0, 0, 0, false, false);
     }
 
     const size = outputSize(roi, this.maximumWidth, this.maximumHeight);
     this.snapshot = { ...this.snapshot, analysisWidth: size.width, analysisHeight: size.height };
     const currentGray = grayscale(sample, roi, size.width, size.height);
+    this.rimCoverage = measureDripperRim(currentGray, size.width, size.height).coverage;
     const dimensionsChanged = this.previousSourceWidth !== sample.width
       || this.previousSourceHeight !== sample.height
       || this.previousGray?.length !== currentGray.length;
@@ -222,10 +228,11 @@ export class FrameAnalysisService {
       lastMotionScore: motionScore,
       lastPourEvidence: pourEvidence,
       lastConfidence: confidence,
+      lastRimCoverage: this.rimCoverage,
       suspiciousGlobalMotion,
       suspectedLightingChange,
     };
-    return { timestampMs, roiMotionScore: motionScore, pourEvidence, analysisConfidence: confidence };
+    return { timestampMs, roiMotionScore: motionScore, pourEvidence, analysisConfidence: confidence, dripperRimCoverage: this.rimCoverage };
   }
 
   private storeBaseline(gray: Uint8Array, sourceWidth: number, sourceHeight: number) {
