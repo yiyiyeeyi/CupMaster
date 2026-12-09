@@ -1,6 +1,7 @@
 import type { Brew, SuggestedBrewPlan } from "@/domain";
 import type { BeanRecord } from "@/domain/beans";
 import type { PreparationSyncRecord } from "@/domain/brew-preparation";
+import { userRecipeStamp, type UserRecipeSyncRecord } from "@/domain/user-recipe";
 import type { RemoteResult } from "@/infrastructure/cloud/remote-repository-contracts";
 
 /**
@@ -34,12 +35,15 @@ export interface SyncLocal {
   plans(): SuggestedBrewPlan[] | null; putPlan(plan: SuggestedBrewPlan): Done;
   beans(): BeanRecord[] | null; putBean(bean: BeanRecord): Done;
   preparations(): PreparationSyncRecord[] | null; putPreparation(record: PreparationSyncRecord): Done;
+  /** 我的配方。沒給就不同步（舊的呼叫端、測試）。 */
+  userRecipes?(): UserRecipeSyncRecord[] | null; putUserRecipe?(record: UserRecipeSyncRecord): Done;
 }
 export interface SyncRemote {
   brews(): Promise<RemoteResult<Brew[]>>; putBrew(brew: Brew): Promise<RemoteResult<unknown>>;
   plans(): Promise<RemoteResult<SuggestedBrewPlan[]>>; putPlan(plan: SuggestedBrewPlan): Promise<RemoteResult<unknown>>;
   beans(): Promise<RemoteResult<Array<{ entity: BeanRecord; revision: number }>>>; putBean(bean: BeanRecord, revision?: number): Promise<RemoteResult<unknown>>;
-  preparations(): Promise<RemoteResult<Array<{ entity: PreparationSyncRecord; revision: number }>>>; putPreparation(record: PreparationSyncRecord, revision?: number): Promise<RemoteResult<unknown>>;
+  preparations(): Promise<RemoteResult<Array<{ entity: PreparationSyncRecord; revision: number }>>>; userRecipes?(): Promise<RemoteResult<Array<{ entity: UserRecipeSyncRecord; revision: number }>>>; putUserRecipe?(record: UserRecipeSyncRecord, revision?: number): Promise<RemoteResult<unknown>>;
+  putPreparation(record: PreparationSyncRecord, revision?: number): Promise<RemoteResult<unknown>>;
 }
 export type SyncReport = { ok: boolean; pulled: number; pushed: number; failed: number; at: string };
 
@@ -59,6 +63,10 @@ export async function syncOnce(local: SyncLocal, remote: SyncRemote, now = () =>
 
   await run<BeanRecord>(local.beans(), await remote.beans(), byUpdate, bean => local.putBean(bean), (bean, revision) => remote.putBean(bean, revision));
   await run<PreparationSyncRecord>(local.preparations(), await remote.preparations(), { id: record => record.id, stamp: prepStamp, deleted: record => !!record.deletedAt || !record.entry }, record => local.putPreparation(record), (record, revision) => remote.putPreparation(record, revision));
+  if (local.userRecipes && local.putUserRecipe && remote.userRecipes && remote.putUserRecipe) {
+    const putLocal = local.putUserRecipe.bind(local), putRemote = remote.putUserRecipe.bind(remote);
+    await run<UserRecipeSyncRecord>(local.userRecipes(), await remote.userRecipes(), { id: record => record.id, stamp: userRecipeStamp, deleted: record => !!record.deletedAt || !record.recipe }, record => putLocal(record), (record, revision) => putRemote(record, revision));
+  }
   await run<Brew>(local.brews(), unversioned(await remote.brews()), byUpdate, brew => local.putBrew(brew), brew => remote.putBrew(brew));
   await run<SuggestedBrewPlan>(local.plans(), unversioned(await remote.plans()), byUpdate, plan => local.putPlan(plan), plan => remote.putPlan(plan));
   return { ok: ok && failed === 0, pulled, pushed, failed, at: now() };

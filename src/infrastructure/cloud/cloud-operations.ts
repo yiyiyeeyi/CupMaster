@@ -1,4 +1,6 @@
 import "server-only";
+import { PgUserRecipeRepository } from "./pg-user-recipe-repository";
+import { recipeSchema } from "@/domain/schemas";
 import { z } from "zod";
 import { brewPersistenceSchema, brewRecipeSnapshotSchema } from "@/data/local-brew-schema";
 import { experienceLevelSchema, userNeedSchema, userProfileSchema } from "@/domain/schemas";
@@ -41,6 +43,8 @@ const preparation = z.object({
   deletedAt: timestamp.nullable(),
 });
 const library = libraryStatePayloadSchema;
+const userRecipe = z.object({ id: z.string().startsWith("my-").max(200), recipe: recipeSchema.nullable(), deletedAt: timestamp.nullable() })
+  .refine(record => record.recipe ? record.recipe.id === record.id : record.deletedAt !== null, "Invalid user recipe.");
 
 function operation<Args extends unknown[]>(
   schema: z.ZodType<Args>,
@@ -59,6 +63,7 @@ export function cloudOperations(store: OwnerStore) {
   const suggestedRepository = new PgSuggestedPlanRepository(store);
   const parityRepository = new PgParityRepository(store);
   const brewingHabitsRepository = new PgBrewingHabitsRepository(store);
+  const userRecipeRepository = new PgUserRecipeRepository(store);
   return {
     "profile": {
       load: operation(z.tuple([]), (...args) => profileRepository.load(...args)),
@@ -101,6 +106,10 @@ export function cloudOperations(store: OwnerStore) {
       writePreparation: operation(z.tuple([preparation, optionalRevision]), (...args) => parityRepository.writePreparation(...args)),
       readLibraryState: operation(z.tuple([]), (...args) => parityRepository.readLibraryState(...args)),
       writeLibraryState: operation(z.tuple([library, optionalRevision]), (...args) => parityRepository.writeLibraryState(...args)),
+    },
+    "user-recipe": {
+      list: operation(z.tuple([]), (...args) => userRecipeRepository.list(...args)),
+      write: operation(z.tuple([userRecipe, optionalRevision]), (...args) => userRecipeRepository.write(...args)),
     },
     "brewing-habits": {
       read: operation(z.tuple([]), (...args) => brewingHabitsRepository.read(...args)),

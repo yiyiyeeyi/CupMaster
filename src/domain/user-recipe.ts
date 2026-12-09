@@ -71,3 +71,8 @@ export function buildUserRecipe(draft: UserRecipeDraft, now: string, id: string,
   });
   return parsed.success ? { ok: true, value: parsed.data } : { ok: false, message: "這個配方的數字有問題，再看一下。" };
 }
+
+/** 跟帳號同步用：配方本身，或刪掉後留下的墓碑。 */
+export type UserRecipeSyncRecord = { id: string; recipe: Recipe | null; deletedAt: string | null };
+/** 較晚修改者勝：刪掉看刪掉的時間，不然看這一版存下的時間。 */
+export const userRecipeStamp = (record: UserRecipeSyncRecord) => record.deletedAt ?? record.recipe?.currentVersion.createdAt ?? "";

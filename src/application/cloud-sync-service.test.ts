@@ -3,6 +3,7 @@ import { reconcile, syncOnce, type SyncLocal, type SyncRemote } from "./cloud-sy
 import type { PreparationSyncRecord } from "@/domain/brew-preparation";
 import type { Brew } from "@/domain";
 import type { BeanRecord } from "@/domain/beans";
+import type { UserRecipeSyncRecord } from "@/domain/user-recipe";
 
 type Item = { id: string; updatedAt: string };
 const key = { id: (item: Item) => item.id, stamp: (item: Item) => item.updatedAt };
@@ -52,5 +53,24 @@ describe("syncOnce", () => {
     expect(localWrites).toEqual(["bean-1", "brew-remote"]);
     expect(remoteWrites).toEqual(["brew-local"]);
     expect(report).toEqual({ ok: false, pulled: 2, pushed: 0, failed: 1, at: "now" });
+  });
+
+  it("syncs my recipes both ways when both sides support it", async () => {
+    const rec = (id: string, minute: number): UserRecipeSyncRecord => ({ id, recipe: { id, currentVersion: { createdAt: t(minute) } } as UserRecipeSyncRecord["recipe"], deletedAt: null });
+    const pulled: string[] = [], pushed: string[] = [];
+    const local: SyncLocal = {
+      brews: () => [], putBrew: () => ({ ok: true }), plans: () => [], putPlan: () => ({ ok: true }), beans: () => [], putBean: () => ({ ok: true }), preparations: () => [], putPreparation: () => ({ ok: true }),
+      userRecipes: () => [rec("my-mine", 5), rec("my-both", 1)], putUserRecipe: record => { pulled.push(record.id); return { ok: true }; },
+    };
+    const remote: SyncRemote = {
+      brews: async () => ({ ok: true, value: [] }), putBrew: async () => ({ ok: true, value: null }), plans: async () => ({ ok: true, value: [] }), putPlan: async () => ({ ok: true, value: null }),
+      beans: async () => ({ ok: true, value: [] }), putBean: async () => ({ ok: true, value: null }), preparations: async () => ({ ok: true, value: [] }), putPreparation: async () => ({ ok: true, value: null }),
+      userRecipes: async () => ({ ok: true, value: [{ entity: rec("my-both", 9), revision: 2 }, { entity: { id: "my-gone", recipe: null, deletedAt: t(3) }, revision: 1 }] }),
+      putUserRecipe: async record => { pushed.push(record.id); return { ok: true, value: null }; },
+    };
+    const report = await syncOnce(local, remote, () => "now");
+    expect(pushed).toEqual(["my-mine"]);
+    expect(pulled).toEqual(["my-both", "my-gone"]);
+    expect(report.ok).toBe(true);
   });
 });

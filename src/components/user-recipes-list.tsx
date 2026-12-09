@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Recipe } from "@/domain";
 import { LocalUserRecipeRepository } from "@/repositories/local-user-recipe-repository";
+import { SYNC_EVENT } from "./cloud-sync-runner";
 import "./user-recipes.css";
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -12,8 +13,11 @@ const ratio = (recipe: Recipe) => `1:${(recipe.currentVersion.totalWaterGrams / 
 export function UserRecipesList() {
   const [recipes, setRecipes] = useState<Recipe[] | null>(null), [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    const timer = setTimeout(() => { const read = new LocalUserRecipeRepository().list(); if (read.ok) setRecipes(read.value); else { setRecipes([]); setError(read.message); } }, 0);
-    return () => clearTimeout(timer);
+    const load = () => { const read = new LocalUserRecipeRepository().list(); if (read.ok) { setRecipes(read.value); setError(null); } else { setRecipes([]); setError(read.message); } };
+    const timer = setTimeout(load, 0);
+    // 登入後背景同步拉下別台手機的配方，列表跟著更新
+    window.addEventListener(SYNC_EVENT, load);
+    return () => { clearTimeout(timer); window.removeEventListener(SYNC_EVENT, load); };
   }, []);
 
   return <main className="cm-myl">
@@ -22,7 +26,7 @@ export function UserRecipesList() {
       <h1>我的配方</h1>
       <Link className="add" href="/me/recipes/new">＋ 新配方</Link>
     </header>
-    <p className="cm-myl-sub">配方不綁豆子，沖的時候再選。存在這支手機上。</p>
+    <p className="cm-myl-sub">配方不綁豆子，沖的時候再選。登入後會跟帳號同步。</p>
     {error && <p className="cm-myl-sub" role="alert">{error}</p>}
     {recipes === null ? <p className="cm-myl-sub" role="status">讀取中…</p>
       : recipes.length === 0 ? <div className="cm-myl-empty">

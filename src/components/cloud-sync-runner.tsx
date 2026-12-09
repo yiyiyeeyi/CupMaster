@@ -1,4 +1,7 @@
 "use client";
+import { LocalUserRecipeRepository } from "@/repositories/local-user-recipe-repository";
+import type { UserRecipeSyncRecord } from "@/domain/user-recipe";
+import { cloudCall } from "@/infrastructure/cloud/http-repositories";
 import { useEffect } from "react";
 import { syncOnce, type SyncLocal, type SyncRemote, type SyncReport } from "@/application/cloud-sync-service";
 import { createAuthenticatedRemoteRepositoryBundle } from "@/infrastructure/repositories/repository-composition";
@@ -18,7 +21,7 @@ export function readSyncState(): SyncState | null {
 function writeSyncState(state: SyncState) { try { window.localStorage.setItem(SYNC_STATE_KEY, JSON.stringify(state)); window.dispatchEvent(new Event(SYNC_EVENT)); } catch { /* 同步狀態寫不進去不影響紀錄本身 */ } }
 
 function localPorts(): SyncLocal {
-  const brews = new LocalBrewRepository(), plans = new LocalSuggestedPlanRepository(), beans = new LocalBeanRepository(), preps = new LocalBrewPreparationRepository();
+  const brews = new LocalBrewRepository(), plans = new LocalSuggestedPlanRepository(), beans = new LocalBeanRepository(), preps = new LocalBrewPreparationRepository(), recipes = new LocalUserRecipeRepository();
   return {
     brews: () => { const read = brews.listAll(); return read.ok ? read.value : null; },
     putBrew: brew => brews.getById(brew.id).value ? brews.updateDraft(brew) : brews.createDraft(brew),
@@ -28,6 +31,8 @@ function localPorts(): SyncLocal {
     putBean: bean => beans.putSynced(bean),
     preparations: () => { const read = preps.read(); if (!read.ok) return null; const at = new Date().toISOString(); return [...read.value.entries.map(entry => ({ id: entry.id, entry, deletedAt: null })), ...read.value.deletedIds.map(id => ({ id, entry: null, deletedAt: at }))]; },
     putPreparation: record => preps.putSynced(record),
+    userRecipes: () => recipes.syncRecords(),
+    putUserRecipe: record => recipes.putSynced(record),
   };
 }
 
@@ -46,6 +51,8 @@ export function runCloudSync(userId: string): Promise<SyncReport | null> {
       plans: () => suggestedPlanRepository.list(), putPlan: plan => suggestedPlanRepository.upsertMany([plan], ""),
       beans: () => parityRepository.listBeansForMigration(), putBean: (bean, revision) => parityRepository.writeBean(bean, revision),
       preparations: () => parityRepository.listPreparationsForMigration(), putPreparation: (record, revision) => parityRepository.writePreparation(record, revision),
+      userRecipes: () => cloudCall(userId)<Array<{ entity: UserRecipeSyncRecord; revision: number }>>("user-recipe", "list", []),
+      putUserRecipe: (record, revision) => cloudCall(userId)("user-recipe", "write", [record, revision]),
     };
     const report = await syncOnce(localPorts(), remote);
     writeSyncState({ owner: userId, lastSyncedAt: report.ok ? report.at : state?.lastSyncedAt ?? null, lastError: report.ok ? null : `有 ${report.failed} 筆沒傳成功，下次會再試。` });

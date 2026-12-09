@@ -396,6 +396,36 @@ export type Database = {
           },
         ]
       }
+      user_recipes: {
+        Row: {
+          created_at: string
+          deleted_at: string | null
+          id: string
+          payload: Json | null
+          revision: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          deleted_at?: string | null
+          id: string
+          payload?: Json | null
+          revision?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          payload?: Json | null
+          revision?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

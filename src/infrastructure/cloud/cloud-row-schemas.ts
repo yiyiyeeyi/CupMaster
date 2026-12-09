@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { brewAnalysisAttemptSchema, brewAnalysisSchema } from "@/domain/brew-analysis";
-import { brewRecordDetailsSchema, experienceLevelSchema, flavorFeedbackSchema, userNeedSchema } from "@/domain/schemas";
+import { brewRecordDetailsSchema, experienceLevelSchema, flavorFeedbackSchema, recipeSchema, userNeedSchema } from "@/domain/schemas";
 import { suggestedPlanAdjustmentSchema } from "@/domain/suggested-plan";
 import { brewPlanSchema, brewRecipeSnapshotSchema, brewStageResultSchema } from "@/data/local-brew-schema";
 import {appliedBrewAdjustmentSchema} from "@/domain/brew-preparation";
@@ -52,6 +52,8 @@ export const storedPreparationSchema=z.object({id:z.string(),beanId:z.string().o
 export const libraryStatePayloadSchema=z.object({legacyImportReviewed:z.boolean(),redirects:z.record(z.string(),z.string()),lineage:z.record(z.string(),z.object({sourceBrewId:z.string().nullable(),appliedAdjustment:appliedBrewAdjustmentSchema.nullable()})),deletedIds:z.array(z.string())});
 export const beanRowSchema=z.object({user_id:z.string().uuid(),id:z.string().min(1),payload:storedBeanSchema,...activeRow}).refine(row=>row.id===row.payload.id,"Bean payload ID mismatch.");
 export const preparationRowSchema=z.object({user_id:z.string().uuid(),id:z.string().min(1),payload:storedPreparationSchema.nullable(),...activeRow}).refine(row=>row.payload?row.payload.id===row.id:row.deleted_at!==null,"Invalid preparation payload.");
+/** 我的配方：payload 是整個配方；刪掉時 payload null、deleted_at 有值。 */
+export const userRecipeRowSchema=z.object({user_id:z.string().uuid(),id:z.string().startsWith("my-"),payload:recipeSchema.nullable(),...activeRow}).refine(row=>row.payload?row.payload.id===row.id:row.deleted_at!==null,"Invalid user recipe payload.");
 export const libraryStateRowSchema=z.object({user_id:z.string().uuid(),payload:libraryStatePayloadSchema,...activeRow});
 /** One row per owner; the payload is the stored brewing-habits contract. */
 export const brewingHabitsRowSchema=z.object({user_id:z.string().uuid(),payload:brewingHabitsSchema,...activeRow});
