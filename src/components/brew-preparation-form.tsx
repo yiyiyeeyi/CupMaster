@@ -18,6 +18,7 @@ import type { BrewingHabits } from "@/domain/brewing-habits";
 import { preparationCopy as copy } from "./brew-preparation-copy";
 import type { Recipe } from "@/domain";
 import { Button } from "../../design/base-ui/components/Button";
+import { expandIntoBrew } from "./start-expand";
 const emptyRecipes: Recipe[] = [];
 
 export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, preparationId, recipe, recipes = emptyRecipes, quick = false, returnTo }: { beanId?:string; sourceBrewId?: string; recommendationId?: string; preparationId?: string; recipe?: Recipe; recipes?: Recipe[]; quick?: boolean; returnTo?: string }) {
@@ -44,7 +45,7 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
       const id = savedId.current ?? crypto.randomUUID(); savedId.current = id;
       const result = new LocalBrewPreparationRepository().save(seed, id, new Date().toISOString());
       if (result.ok) { router.push("/journal"); return; } else setError(result.message);
-    } else { const result = service.create(seed, seed.sourcePreparationId); if (result.ok) { router.push(`/brew/${result.value.id}`); return; } else setError(result.message); }
+    } else { const result = service.create(seed, seed.sourcePreparationId); if (result.ok) { const to = `/brew/${result.value.id}`; const button = document.querySelector<HTMLElement>(".cm-prep-cta"); if (button) expandIntoBrew(button, () => router.push(to)); else router.push(to); return; } else setError(result.message); }
     lock.current = false;
   }
   const back = returnTo ? safePrepareReturnTo(returnTo) : quick ? "/discover" : recipe ? `/recipes/${recipe.id}` : sourceBrewId ? `/journal/${sourceBrewId}${recommendationId ? "/analysis" : ""}` : "/journal";

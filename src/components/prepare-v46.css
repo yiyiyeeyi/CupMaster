@@ -268,3 +268,9 @@ button.cm-prep-chip-add { min-width: 38px; height: 38px; padding: 0 12px; border
 .cm-prep .prepare-picker-disc .ad.on { box-shadow: none; color: var(--color-text-faint); cursor: default; }
 /* 抽屜打開時，把它所在的那一層抬到最上面，不被「開始沖」和豆袋蓋住 */
 .cm-prep-pad:has(.prepare-popover), .cm-prep-bean:has(.prepare-popover) { z-index: var(--z-dialog); }
+/* 打字時（手機鍵盤打開）把開始沖和分頁列收起來，輸入框留在畫面中（原型 native.js .typing） */
+.cm-prep-cta, .cm-prep-fade { transition: opacity var(--dur-base), transform var(--dur-base) var(--ease-out); }
+.cm-prep:has(:is(input, textarea):focus) .cm-prep-fade { opacity: 0; pointer-events: none; }
+.cm-prep:has(:is(input, textarea):focus) .cm-prep-cta { opacity: 0; transform: translateX(-50%) translateY(24px); pointer-events: none; }
+body:has(.cm-prep :is(input, textarea):focus) .cm-tabbar { opacity: 0; pointer-events: none; transition: opacity var(--dur-base); }
+.cm-prep-val[data-coast] { color: var(--color-text); }

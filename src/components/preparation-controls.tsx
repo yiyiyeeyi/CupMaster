@@ -51,14 +51,33 @@ function AddChip({ onAdd }: { onAdd(value: string): void }) {
 
 /** − 數字 ＋：按一下改一格，按住會連續改，數字本身可以左右滑。 */
 export function Step({ label, unit, value, onStep, big }: { label: string; unit: string; value: ReactNode; onStep(direction: -1 | 1): void; big?: boolean }) {
-  const latest = useRef(onStep), hold = useRef<{ timer: ReturnType<typeof setTimeout> | null; repeat: ReturnType<typeof setInterval> | null; held: boolean }>({ timer: null, repeat: null, held: false });
-  const scrub = useRef<{ x: number; id: number } | null>(null);
+  const latest = useRef(onStep), hold = useRef<{ timer: ReturnType<typeof setTimeout> | null; held: boolean }>({ timer: null, held: false });
+  const scrub = useRef<{ x: number; id: number; hist: Array<[number, number]> } | null>(null), coast = useRef<number | null>(null);
   useEffect(() => { latest.current = onStep; });
-  useEffect(() => () => stop(), []);
-  function stop() { const h = hold.current; if (h.timer) clearTimeout(h.timer); if (h.repeat) clearInterval(h.repeat); h.timer = null; h.repeat = null; }
+  useEffect(() => () => { stop(); if (coast.current !== null) cancelAnimationFrame(coast.current); }, []);
+  function stop() { const h = hold.current; if (h.timer) clearTimeout(h.timer); h.timer = null; }
+  /** 按住越按越快（原型：380ms 後開始，每下間隔從 140ms 縮到 45ms）。 */
   function press(direction: -1 | 1) {
     stop(); hold.current.held = false;
-    hold.current.timer = setTimeout(() => { hold.current.held = true; hold.current.repeat = setInterval(() => latest.current(direction), 90); }, 420);
+    let count = 0;
+    const repeat = () => { hold.current.held = true; latest.current(direction); count += 1; hold.current.timer = setTimeout(repeat, Math.max(45, 140 - count * 9)); };
+    hold.current.timer = setTimeout(repeat, 380);
+  }
+  /** 數字甩一下會繼續滑一段再慢慢停（原型 native.js 的慣性）。 */
+  function fling(hist: Array<[number, number]>, element: HTMLElement) {
+    if (hist.length < 2) return;
+    const [x0, t0] = hist[0], [x1, t1] = hist[hist.length - 1];
+    let speed = (x1 - x0) / Math.max(16, t1 - t0);
+    if (Math.abs(speed) < .45) return;
+    speed = Math.max(-3, Math.min(3, speed));
+    let acc = 0, last = performance.now();
+    element.dataset.coast = "";
+    const run = (now: number) => {
+      const dt = now - last; last = now; acc += speed * dt; speed *= Math.pow(.93, dt / 16);
+      while (Math.abs(acc) >= 22) { const d = acc > 0 ? 1 : -1; latest.current(d); acc -= d * 22; }
+      if (Math.abs(speed) > .06) coast.current = requestAnimationFrame(run); else { coast.current = null; delete element.dataset.coast; }
+    };
+    coast.current = requestAnimationFrame(run);
   }
   const button = (direction: -1 | 1) => <button type="button" className="cm-prep-sb" aria-label={`${label}${direction < 0 ? "減少" : "增加"}`}
     onPointerDown={() => press(direction)} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
@@ -68,9 +87,9 @@ export function Step({ label, unit, value, onStep, big }: { label: string; unit:
   return <span className="cm-prep-stp">
     {button(-1)}
     <span className={big ? "cm-prep-val cm-prep-val-big" : "cm-prep-val"} aria-live="polite"
-      onPointerDown={event => { scrub.current = { x: event.clientX, id: event.pointerId }; event.currentTarget.setPointerCapture(event.pointerId); event.currentTarget.dataset.scrub = ""; }}
-      onPointerMove={event => { const s = scrub.current; if (!s || s.id !== event.pointerId) return; const dx = event.clientX - s.x; if (Math.abs(dx) >= 14) { s.x = event.clientX; onStep(dx > 0 ? 1 : -1); } }}
-      onPointerUp={event => { scrub.current = null; delete event.currentTarget.dataset.scrub; }}
+      onPointerDown={event => { if (coast.current !== null) { cancelAnimationFrame(coast.current); coast.current = null; } scrub.current = { x: event.clientX, id: event.pointerId, hist: [[event.clientX, performance.now()]] }; event.currentTarget.setPointerCapture(event.pointerId); event.currentTarget.dataset.scrub = ""; }}
+      onPointerMove={event => { const s = scrub.current; if (!s || s.id !== event.pointerId) return; s.hist.push([event.clientX, performance.now()]); if (s.hist.length > 6) s.hist.shift(); const dx = event.clientX - s.x; if (Math.abs(dx) >= 14) { s.x = event.clientX; onStep(dx > 0 ? 1 : -1); } }}
+      onPointerUp={event => { const s = scrub.current; scrub.current = null; delete event.currentTarget.dataset.scrub; if (s) fling(s.hist, event.currentTarget); }}
       onPointerCancel={event => { scrub.current = null; delete event.currentTarget.dataset.scrub; }}>
       {value}<small>{unit}</small>
     </span>
