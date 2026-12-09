@@ -70,7 +70,7 @@ function SliderTry({ t }: { t: Slider }) {
     <div className="cm-ls-val"><b>{t.show(v)}</b><i>{t.unit}</i></div><Feel text={t.feel(v)} />
     <div className="cm-ls-rail">{t.labels.map((label, k) => { const x = k / (t.labels.length - 1) * 100; return <span key={k}><i style={{ left: `${x}%` }} />{label && <span className="lb" style={{ left: `${x}%` }}>{label}</span>}</span>; })}
       <em style={{ left: `${pct}%` }} aria-hidden="true" />
-      <input type="range" min={t.min} max={t.max} step={t.step} value={v} aria-valuetext={`${t.show(v)}${t.unit}`} aria-label="撥撥看" onChange={event => { setV(Number(event.target.value)); try { navigator.vibrate?.(4); } catch { /* 不支援震動 */ } }} />
+      <input type="range" min={t.min} max={t.max} step={t.step} value={v} aria-valuetext={`${t.show(v)}${t.unit}`} aria-label="撥撥看" onChange={event => { setV(Number(event.target.value)); }} />
     </div>
   </>;
 }

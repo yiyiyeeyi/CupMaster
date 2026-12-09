@@ -96,3 +96,26 @@ main.cm-dc { overflow-x: clip; }
 .cm-dc-feed .t { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 12.5px; }
 .cm-dc-feed .t i { font-style: normal; padding: 2px 10px; border-radius: var(--radius-pill); border: 1px solid var(--color-border-strong); }
 .cm-dc-feed-none { font-size: 14px; line-height: 1.8; color: var(--color-text-muted); }
+
+/* 經典配方：標題旁「全部 ›」、縮圖可以是最近一杯的照片（原型 explore.js .sh / thumb） */
+.cm-dc-sh { display: flex; align-items: baseline; }
+.cm-dc-sh button { margin-left: auto; min-height: 44px; border: 0; background: none; padding: 0; font: 13px var(--font-ui); color: var(--color-text-muted); cursor: pointer; }
+.cm-dc-tn { overflow: hidden; position: relative; }
+.cm-dc-tn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-film); }
+
+/* 大家在沖：橫向滑的卡片（原型 explore.js .rail .ccard、lib.js .cp .still） */
+.cm-dc-rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 14px 24px 4px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.cm-dc-rail::-webkit-scrollbar { display: none; }
+.cm-dc-rail > li { flex: none; width: 62%; scroll-snap-align: start; scroll-margin-left: 24px; }
+.cm-dc-rail a { display: block; color: inherit; text-decoration: none; transition: transform .45s var(--ease-out); }
+.cm-dc-rail a:active { transform: scale(.97); transition-duration: .1s; }
+.cm-dc-rail .cp { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; background: var(--color-surface-sunk); }
+.cm-dc-rail .cp .still { position: absolute; left: 30%; top: 14%; width: 40%; height: 68%; transform: rotate(-3deg); filter: drop-shadow(0 2px 2px rgba(0,0,0,.08)) drop-shadow(0 10px 14px rgba(30,31,34,.12)); }
+.cm-dc-rail .cp .still svg { width: 100%; height: 100%; display: block; }
+.cm-dc-rail .cp .still .bag { fill: var(--bag-fill, #F3F2EF); } .cm-dc-rail .cp .still .lip { fill: var(--bag-lip, #E2E0DB); } .cm-dc-rail .cp .still .label { fill: #fff; }
+.cm-dc-rail .cp .still .cm-bag-name { position: absolute; left: 20%; right: 19%; top: 38%; height: 31%; display: flex; align-items: center; justify-content: center; font: 400 11px/1 var(--font-hand-zh); color: #1E1F22; white-space: nowrap; overflow: hidden; }
+.cm-dc-rail .cp .hw { position: absolute; left: 12px; bottom: 10px; font-size: 24px; transform: rotate(-4deg); color: var(--color-ink-line); }
+.cm-dc-rail b { display: block; margin-top: 10px; font: 400 16px/1.35 var(--font-serif); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cm-dc-rail small, .cm-dc-rail .n, .cm-dc-rail .who { display: block; margin-top: 3px; font-size: 12.5px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-dc-rail .n { font-variant-numeric: tabular-nums; }
+.cm-dc-rail .who { color: var(--color-text-faint); }

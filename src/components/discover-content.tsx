@@ -13,11 +13,22 @@ import { PaperBag } from "./paper-bag";
 import { BeanBag } from "./bean-bag";
 import { useDiscoveryPreferences } from "./discovery-preferences-provider";
 import { CommunityCups } from "./community-cups";
+import { useBrewPhoto } from "./cup-picture";
+import { cupTasteWords } from "@/domain/cup-tasting";
 import "./discover-v46.css";
 
 const LEVEL: Record<RecipeDifficulty, string> = { beginner: "入門", easy: "好上手", intermediate: "中等", advanced: "進階" };
 const WEEK = "日一二三四五六";
 const ratio = (recipe: Recipe) => { const v = recipe.currentVersion; const r = v.totalWaterGrams / v.doseGrams; return `1:${Number.isInteger(r) ? r : r.toFixed(1)}`; };
+type RecipeStat = { cups: number; latest: string; words: Record<string, number> };
+/** 自己沖過兩杯以上才說「多數說」；一杯不算多數。 */
+const mostSaid = (stat: RecipeStat | undefined) => { if (!stat || stat.cups < 2) return null; const top = Object.entries(stat.words).sort((a, b) => b[1] - a[1])[0]; return top && top[1] >= 2 ? top[0] : null; };
+/** 配方縮圖（原型 thumb）：最近一杯有照片就用照片，沒有就寫粉水比。 */
+function RecipeThumb({ brewId, text }: { brewId?: string; text: string }) {
+  const photo = useBrewPhoto(brewId);
+  // eslint-disable-next-line @next/next/no-img-element -- 手機本機的 blob 圖，不經 next/image。
+  return <span className="cm-dc-tn">{photo ? <img src={photo} alt="" /> : text}</span>;
+}
 const minutes = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 type Shelf = { id: string; name: string }[];
@@ -38,6 +49,7 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
   }, [recipes, value.experienceLevel]);
   const [today, setToday] = useState<{ meta: string; greet: [string, string] } | null>(null);
   const [shelf, setShelf] = useState<Shelf | null>(null);
+  const [recipeStats, setRecipeStats] = useState<Record<string, RecipeStat>>({}), [allRecipes, setAllRecipes] = useState(false);
   const [query, setQuery] = useState(""), [searching, setSearching] = useState(false);
   const router = useRouter(), shelfRef = useRef<HTMLElement>(null);
   const [pick, setPick] = useState<{ id: string; x: number; y: number } | null>(null);
@@ -47,7 +59,6 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
     if (!shelfBox || pick || window.matchMedia("(prefers-reduced-motion: reduce)").matches || event.metaKey || event.ctrlKey) return;
     event.preventDefault();
     setPick({ id, x: bag.left - shelfBox.left + bag.width / 2 - 56 * .63, y: bag.top - shelfBox.top + 46 - 208 });
-    try { navigator.vibrate?.(12); } catch { /* 不支援震動 */ }
     router.prefetch(href);
     setTimeout(() => router.push(href), 1150);
   }
@@ -60,6 +71,15 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
       const greet: [string, string] = brewed ? ["今天沖過了，", "再來一杯？"] : hour < 11 ? ["早安，", "今天沖哪一支？"] : hour < 18 ? ["今天還沒沖，", "來一杯？"] : ["晚一點的話，", "沖淡一點的？"];
       setToday({ meta: `週${WEEK[now.getDay()]} ${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")}`, greet });
       const beans = new LocalBeanRepository().read();
+      // 經典配方每列右邊：自己用這個配方沖過兩杯以上，寫最常說的那個字；縮圖用最近一杯的照片。
+      const stats: Record<string, RecipeStat> = {};
+      if (brews.ok) for (const brew of [...brews.value].sort((x, y) => (y.completedAt ?? "").localeCompare(x.completedAt ?? ""))) {
+        if (brew.executionStatus !== "completed") continue;
+        const stat = stats[brew.sourceRecipeId] ??= { cups: 0, latest: brew.id, words: {} };
+        stat.cups += 1;
+        for (const word of cupTasteWords(brew.flavorFeedback)) stat.words[word] = (stat.words[word] ?? 0) + 1;
+      }
+      setRecipeStats(stats);
       setShelf(beans.ok ? beans.value.beans.filter(bean => !bean.deletedAt).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 4).map(bean => ({ id: bean.id, name: beanDisplayName(bean) })) : []);
     }, 0);
     return () => clearTimeout(timer);
@@ -69,7 +89,8 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
   const foundRecipes = q ? sorted.filter(recipe => { const v = recipe.currentVersion; return `${v.title} ${v.author} ${v.dripper} ${v.description}`.toLowerCase().includes(q); }) : [];
   const foundTopics = q ? LEARN_TOPICS.filter(topic => `${topic.title}${topic.hint}`.includes(query.trim())) : [];
   const row = (recipe: Recipe) => { const v = recipe.currentVersion; return <li key={recipe.id}><Link href={`/recipes/${recipe.id}`}>
-    <span className="cm-dc-tn">{ratio(recipe)}</span><b>{v.title}</b><small>{v.author} · {v.dripper} · {ratio(recipe)}</small><em>{LEVEL[v.difficulty]}<i>{minutes(v.expectedTimeSeconds)}</i></em>
+    <RecipeThumb brewId={recipeStats[recipe.id]?.latest} text={ratio(recipe)} /><b>{v.title}</b><small>{v.author} · {v.dripper} · {ratio(recipe)}</small>
+    {mostSaid(recipeStats[recipe.id]) ? <em>多數說<i>「{mostSaid(recipeStats[recipe.id])}」</i></em> : <em>{LEVEL[v.difficulty]}<i>{minutes(v.expectedTimeSeconds)}</i></em>}
   </Link></li>; };
 
   return <main className="cm-dc">
@@ -97,8 +118,8 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
       </section>
 
       <CommunityCups />
-      <section className="cm-dc-sec" aria-labelledby="cm-dc-classic"><div className="cm-dc-sh"><h2 id="cm-dc-classic">經典配方</h2></div>
-        <ul className="cm-dc-rl">{sorted.map(row)}</ul></section>
+      <section className="cm-dc-sec" aria-labelledby="cm-dc-classic"><div className="cm-dc-sh"><h2 id="cm-dc-classic">經典配方</h2>{sorted.length > 4 && <button type="button" aria-expanded={allRecipes} onClick={() => setAllRecipes(open => !open)}>{allRecipes ? "收起" : "全部 ›"}</button>}</div>
+        <ul className="cm-dc-rl">{(allRecipes ? sorted : sorted.slice(0, 4)).map(row)}</ul></section>
 
       <Link className="cm-dc-first" href="/learn/first"><LearnIcon name="first" /><span><b>第一次手沖？</b><small>從這裡開始，五分鐘看懂</small></span><em aria-hidden="true">start here</em></Link>
 
