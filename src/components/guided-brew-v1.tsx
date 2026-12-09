@@ -438,6 +438,8 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
             : <>把手機架在濾杯正上方<small>讓濾杯口落進虛線圈，差一點沒關係</small>{rimHelp && <button type="button" className="cm-live-link" onClick={() => session.confirmDripperPlacement()}>找不到？濾杯已經放在圈裡了</button>}</>;
   const message = notice !== null && !isSetup ? <>{notice}</> : setupMessage ?? (notice !== null ? <>{notice}</> : null);
 
+  const pathPlayback = isSetup ? undefined : createPourPathPlaybackProps(step, snapshot.stageElapsedMs / 1000);
+  const pathOnDripper = cameraLive ? pathPlayback : undefined;
   const backdrop = <div ref={cameraPreviewRef} className="guided-camera-preview" data-off={cameraLive ? undefined : ""} onPointerMove={moveRegionDrag} onPointerUp={endRegionDrag} onPointerCancel={endRegionDrag}>
     {!cameraLive && <Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" />}
     <video ref={videoRef} aria-label="鏡頭預覽" muted playsInline />
@@ -457,6 +459,11 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
         <path className="tk" d="M-7 0l5 5 10-11" />
       </svg>
       <button className="guided-region-resize" type="button" aria-label={copy.resizeDripperRegion} onClick={(event) => event.preventDefault()}>↘</button></div> : null}
+    {/* 原型 v46 live.js .spi：注水路線直接畫在對準好的濾杯上 */}
+    {cameraLive && !isSetup && pathOnDripper && <div className="guided-path-on-dripper" aria-hidden="true"
+      style={{ left: `${dripperRegion.x * 100}%`, top: `${dripperRegion.y * 100}%`, width: `${dripperRegion.width * 100}%`, height: `${dripperRegion.height * 100}%` }}>
+      <PourPathGuide {...pathOnDripper} paused={runtime.state === "paused"} />
+    </div>}
   </div>;
 
   const settings = <>
@@ -494,7 +501,7 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
         instruction={isSetup ? (withoutCamera ? "準備好就按開始" : guidance) : guidance}
         elapsed={formatDuration(Math.floor(snapshot.elapsedMs / 1000))}
         expected={formatDuration(brew.recipeSnapshot.expectedTimeSeconds.value)}
-        pourPathPlayback={isSetup ? undefined : createPourPathPlaybackProps(step, snapshot.stageElapsedMs / 1000)}
+        pourPathPlayback={cameraLive ? undefined : pathPlayback}
         renderPourPath={(props) => <PourPathGuide {...props} paused={runtime.state === "paused"} />}
         progress={runtime.stages.map((stage, index) => ({ id: stage.stageId, name: stage.name, current: index === stageIndex, completed: stage.completed, duration: runtime.recipe.stages[index]?.targetPourDurationMs, fraction: index === stageIndex ? snapshot.stageProgress : 0 }))}
         next={isSetup ? undefined : runtime.stages[stageIndex + 1]?.name}
