@@ -34,7 +34,7 @@ const PRESET_ACCESSORIES = ["Lilydrip", "濾杯蓋"];
 function Chevron() { return <svg className="cm-prep-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 4.6 6 8l3.4-3.4" /></svg>; }
 
 /** − 數字 ＋：按一下改一格，按住會連續改，數字本身可以左右滑。 */
-function Step({ label, unit, value, onStep, big }: { label: string; unit: string; value: ReactNode; onStep(direction: -1 | 1): void; big?: boolean }) {
+export function Step({ label, unit, value, onStep, big }: { label: string; unit: string; value: ReactNode; onStep(direction: -1 | 1): void; big?: boolean }) {
   const latest = useRef(onStep), hold = useRef<{ timer: ReturnType<typeof setTimeout> | null; repeat: ReturnType<typeof setInterval> | null; held: boolean }>({ timer: null, repeat: null, held: false });
   const scrub = useRef<{ x: number; id: number } | null>(null);
   useEffect(() => { latest.current = onStep; });

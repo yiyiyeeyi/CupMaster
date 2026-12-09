@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import type { Brew, QuickPrepareInput } from "@/domain";
 import { BrewService } from "@/application/brew-service";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
-import { Stepper } from "../../design/base-ui/components/Stepper";
+import { Step } from "./preparation-controls";
+import "./prepare-v46.css";
 import { TextField } from "../../design/base-ui/components/Field";
 import { Button } from "../../design/base-ui/components/Button";
 import "./draft-prepare-v46.css";
@@ -64,9 +65,9 @@ export function DraftPrepareForm({ brewId }: { brewId: string }) {
       {state.error && <p role="alert" className="cm-draft-error">{state.error}</p>}
       <section className="cm-draft-sec" aria-labelledby="cm-draft-ratio">
         <div className="cm-draft-h"><h2 id="cm-draft-ratio">粉水比</h2><span>1:{ratio}</span></div>
-        <div className="cm-draft-row"><span>粉</span><Stepper label="粉量" unit="g" value={fields.coffeeDose} min={1} max={100} step={0.5} onValueChange={value => value !== null && set("coffeeDose", value)} /></div>
-        <div className="cm-draft-row"><span>水</span><Stepper label="水量" unit="g" value={fields.waterTotal} min={10} max={2000} step={5} onValueChange={value => value !== null && set("waterTotal", value)} /></div>
-        <div className="cm-draft-row"><span>水溫</span><Stepper label="水溫" unit="°C" value={fields.waterTemperature} min={60} max={100} step={1} onValueChange={value => value !== null && set("waterTemperature", value)} /></div>
+        <div className="cm-draft-row"><span>粉</span><Step label="粉量" unit="g" value={fields.coffeeDose} onStep={d => set("coffeeDose", Math.min(100, Math.max(1, fields.coffeeDose + d * 0.5)))} /></div>
+        <div className="cm-draft-row"><span>水</span><Step label="水量" unit="g" value={fields.waterTotal} onStep={d => set("waterTotal", Math.min(2000, Math.max(10, fields.waterTotal + d * 5)))} /></div>
+        <div className="cm-draft-row"><span>水溫</span><Step label="水溫" unit="°C" value={fields.waterTemperature} onStep={d => set("waterTemperature", Math.min(100, Math.max(60, fields.waterTemperature + d)))} /></div>
         {changed && <button type="button" className="cm-draft-link" onClick={reset}>改回這杯原本的數字</button>}
       </section>
       <section className="cm-draft-sec">

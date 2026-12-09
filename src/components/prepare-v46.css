@@ -32,7 +32,7 @@
 .cm-prep-ct { position: relative; font: 400 17px var(--font-serif); opacity: var(--p); transform: translateY(calc((1 - var(--p)) * 8px)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* 豆子：剪紙豆袋或「選今天的豆子」 */
-.cm-prep-bean { position: absolute; right: 22px; top: 176px; }
+.cm-prep-bean { position: absolute; right: 22px; top: 150px; }
 .cm-prep-bean .prepare-picker-trigger { display: block; width: auto; min-height: 0; padding: 0; border: 0; background: none; }
 .cm-prep-bean .prepare-picker-trigger > span:last-child:not(.cm-prep-bag):not(.cm-prep-pickbean) { display: none; }
 .cm-prep-bag { position: relative; display: block; width: 100px; transform: rotate(5deg); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)) drop-shadow(0 12px 18px rgba(0, 0, 0, .3));
@@ -42,11 +42,11 @@
 .cm-prep-bag .fold { fill: none; stroke: var(--color-border-strong); stroke-width: 1; } .cm-prep-bag .valve { fill: none; stroke: var(--color-text); stroke-width: 1; }
 .cm-prep-bag .cm-bag-name { position: absolute; left: 14px; right: 12px; top: 54px; height: 44px; display: flex; align-items: center; justify-content: center; text-align: center;
   font: 400 15px/1.2 var(--font-hand-zh); color: var(--color-text); overflow: hidden; }
-.cm-prep-pickbean { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 104px; height: 132px; transform: rotate(4deg);
-  background: var(--color-surface); font-size: var(--text-label); line-height: 1.4; text-align: center;
-  clip-path: polygon(2% 3%, 30% 1%, 62% 3%, 98% 1%, 99% 40%, 97% 72%, 99% 98%, 66% 99%, 34% 97%, 1% 99%, 3% 64%, 1% 30%);
-  box-shadow: inset 0 0 0 1px var(--color-border-strong); }
-.cm-prep-pickbean b { font: 400 26px/1 var(--font-ui); }
+.cm-prep-pickbean { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 92px; height: 118px; transform: rotate(4deg);
+  border: 1.4px dashed var(--color-border-strong); border-radius: 8px 8px 6px 6px; color: var(--color-text);
+  background: color-mix(in srgb, var(--color-bg) 78%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .12); font: 400 12.5px/1.35 var(--font-ui); text-align: center; }
+.cm-prep-pickbean b { font: 300 28px/1 var(--font-ui); }
 .cm-prep-bean button:active .cm-prep-bag, .cm-prep-bean button:active .cm-prep-pickbean { transform: rotate(2deg) scale(.95); }
 .cm-prep-bean .prepare-popover { text-align: left; }
 .cm-prep-hnote { position: absolute; right: 30px; top: 318px; z-index: 3; transform: rotate(-4deg); pointer-events: none; white-space: nowrap;

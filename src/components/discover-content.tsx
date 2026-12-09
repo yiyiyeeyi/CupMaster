@@ -86,7 +86,7 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
       <p className="cm-dc-meta">{today?.meta ?? " "}</p>
       <h1 className="cm-dc-h">{today ? <>{today.greet[0]}<br />{today.greet[1]}</> : " "}</h1>
 
-      <section className="cm-dc-shelf" aria-label="從豆櫃挑一包" ref={shelfRef}>
+      <section className={shelf && shelf.length === 0 ? "cm-dc-shelf is-empty" : "cm-dc-shelf"} aria-label="從豆櫃挑一包" ref={shelfRef}>
         {pick && <><Hand thumb style={{ transform: `translate(${pick.x}px, ${pick.y}px)` }} /><Hand style={{ transform: `translate(${pick.x}px, ${pick.y}px)` }} /></>}
         {shelf && shelf.length > 0 && <><span className="cm-dc-pk" aria-hidden="true">pick one</span><svg className="cm-dc-ar" viewBox="0 0 54 40" aria-hidden="true"><path d="M50 4C40 14 28 22 8 32M8 32l9-1.6M8 32l3.6-8.4" /></svg></>}
         <ul className="cm-dc-bags">{shelf?.map(bean => <li key={bean.id}><Link className={pick?.id === bean.id ? "is-lift" : undefined} onClick={event => pickBag(event, bean.id, `/brew/prepare?beanId=${encodeURIComponent(bean.id)}&returnTo=%2Fdiscover`)} href={`/brew/prepare?beanId=${encodeURIComponent(bean.id)}&returnTo=%2Fdiscover`} aria-label={`沖「${bean.name}」`}><BeanBag beanId={bean.id} name={bean.name} /></Link></li>)}
