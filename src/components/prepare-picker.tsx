@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { prepareCopy as copy } from "./prepare-copy";
+import { useBottomSheet } from "./use-bottom-sheet";
 
 export interface PickerOption { value: string; label: string; }
 /** 抽屜最下面的「發現更多」：有 items 就在抽屜裡換頁列出來、可以加入；有 href 就帶去那一頁。 */
@@ -13,19 +14,21 @@ export function PreparePicker({ label, value, options, onChange, searchable = fa
   const [query,setQuery]=useState(""),[adding,setAdding]=useState(false),[custom,setCustom]=useState(""),[error,setError]=useState<string|null>(null),[discover,setDiscover]=useState(false);
   const chosen=Array.isArray(value)?value:[value];
   const filtered=options.filter(option=>option.label.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  const sheet=useRef<HTMLDivElement>(null);
   function close(){setOpen(false);setAdding(false);setDiscover(false);setQuery("");onClose();trigger.current?.focus();}
+  const dismiss=useBottomSheet(sheet,open,close);
   useEffect(()=>{
     if(!open)return;
-    function outside(event:PointerEvent){if(event.target instanceof Node && !root.current?.contains(event.target)){setOpen(false);setAdding(false);setDiscover(false);setQuery("");onClose();}}
+    function outside(event:PointerEvent){if(event.target instanceof Node && (!root.current?.contains(event.target) || event.target===root.current)){dismiss(()=>{setOpen(false);setAdding(false);setDiscover(false);setQuery("");onClose();});}}
     document.addEventListener("pointerdown",outside);
     return()=>document.removeEventListener("pointerdown",outside);
-  },[open,onClose]);
+  },[open,onClose,dismiss]);
   return <div className="prepare-picker-anchor" ref={root}>
     <button ref={trigger} type="button" className="prepare-picker-trigger" aria-label={label} aria-expanded={open} aria-haspopup="dialog" onClick={()=>{setAbove((trigger.current?.getBoundingClientRect().bottom ?? 0)>window.innerHeight-420);setOpen(!open);setError(null);}}>
       {children ?? (chosen.map(item=>options.find(option=>option.value===item)?.label ?? item).filter(Boolean).join(" · ") || copy.choose)}<span aria-hidden="true">›</span>
     </button>
-    {open && <div className={`prepare-popover${above?" above":""}`} role="dialog" aria-label={label} onKeyDown={event=>{if(event.key==="Escape"){event.stopPropagation();close();}}}>
-      <header><span>{label}</span><button type="button" onClick={close}>{copy.close}</button></header>
+    {open && <div ref={sheet} className={`prepare-popover${above?" above":""}`} role="dialog" aria-label={label} onKeyDown={event=>{if(event.key==="Escape"){event.stopPropagation();dismiss();}}}>
+      <header><span>{label}</span><button type="button" onClick={()=>dismiss()}>{copy.close}</button></header>
       {searchable && !discover && <input type="search" aria-label={copy.search} placeholder={copy.search} value={query} onChange={event=>setQuery(event.target.value)} />}
       {!discover && (extraContent ?? (adding ? <div className="prepare-picker-add"><label>{copy.customName}<input autoFocus maxLength={100} value={custom} onChange={event=>setCustom(event.target.value)} /></label>{error && <p role="alert">{error}</p>}<button type="button" onClick={()=>{if(!custom.trim() || custom.trim().length>80){setError(copy.invalidName);return;}onAdd?.(custom.trim());setCustom("");setQuery("");setAdding(false);}}>{copy.add}</button></div>
         : filtered.length ? <PickerWheel key={query} label={label} options={filtered} selected={chosen} multiple={multiple} onChange={onChange} /> : <p>{copy.empty}</p>))}
