@@ -5,7 +5,7 @@
   bottom: calc(16px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   width: calc(100% - 28px);
-  max-width: calc(48rem - 28px);
+  max-width: calc(var(--page-max, 440px) - 28px);
   height: 64px;
   padding: 0 6px;
   display: flex;

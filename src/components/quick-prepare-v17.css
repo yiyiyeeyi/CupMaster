@@ -1,4 +1,4 @@
-.prepare-page { max-width:440px; margin:auto; padding:40px 24px 180px; }
+.prepare-page { max-width: var(--page-max, 440px); margin:auto; padding:40px 24px 180px; }
 .prepare-page .prepare-topbar { grid-template-columns:44px minmax(0,1fr) 44px; margin-bottom:28px; }
 .prepare-page .prepare-topbar h1 { font:400 28px var(--display); }
 .prepare-page form { display:block; }
@@ -52,7 +52,7 @@
 .prepare-more-fields>h2 { margin-top:20px; }
 .prepare-text-setting { display:grid; gap:8px; padding-top:22px; font-size:12px; color:var(--ink-2); }
 .prepare-text-setting textarea { border:0; border-bottom:.5px solid var(--rule); border-radius:0; background:none; min-height:44px; width:100%; padding:8px 0; resize:vertical; font-size:16px; }
-.prepare-page .prepare-submit { margin-inline:0; position:fixed; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom)); width:100%; max-width:440px; display:grid; grid-template-columns:1fr 1.6fr; gap:10px; padding:12px 24px; background:var(--bg); z-index:20; }
+.prepare-page .prepare-submit { margin-inline:0; position:fixed; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom)); width:100%; max-width: var(--page-max, 440px); display:grid; grid-template-columns:1fr 1.6fr; gap:10px; padding:12px 24px; background:var(--bg); z-index:20; }
 .prepare-submit .primary-button,.prepare-submit .secondary-button { width:100%; font-size:13px; padding:0 8px; min-width:0; }
 .prepare-page>.notice,.prepare-page form>.notice { background:none; border:0; font-size:11px; padding:0; }
 .prepare-page>p { font-size:11px; color:var(--ink-2); }

@@ -26,10 +26,10 @@
 /* 整頁時：按鈕固定在下面，取消改成左上的返回 */
 .cm-bed.is-page { padding-bottom: 96px; }
 .cm-bed.is-page .cm-bed-cancel { display: none; }
-.cm-bed.is-page .cm-bed-acts { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(var(--bottom-nav-height, 88px) + 12px); width: calc(min(100%, 440px) - 40px); margin: 0; }
+.cm-bed.is-page .cm-bed-acts { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(var(--bottom-nav-height, 88px) + 12px); width: calc(min(100%, var(--page-max, 440px)) - 40px); margin: 0; }
 
 /* 頁面殼（原型 .pgh） */
-main.cm-bed-page { min-height: 100svh; max-width: 440px; margin: 0 auto; padding: max(env(safe-area-inset-top), 20px) 24px calc(var(--bottom-nav-height, 88px) + 48px); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
+main.cm-bed-page { min-height: 100svh; max-width: var(--page-max, 440px); margin: 0 auto; padding: max(env(safe-area-inset-top), 20px) 24px calc(var(--bottom-nav-height, 88px) + 48px); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
 .cm-bed-page :where(h1, p) { margin: 0; }
 .cm-bed-top { height: 56px; display: flex; align-items: center; gap: 8px; margin: 0 0 10px -8px; }
 .cm-bed-top a { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; color: inherit; }

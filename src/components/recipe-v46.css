@@ -1,5 +1,5 @@
 /* 配方（原型 v46）。只用 Base UI 2.3 token。 */
-main.cm-rc { position: relative; min-height: 100svh; max-width: 440px; margin: 0 auto; padding: 0 0 calc(var(--bottom-nav-height, 88px) + 120px); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
+main.cm-rc { position: relative; min-height: 100svh; max-width: var(--page-max, 440px); margin: 0 auto; padding: 0 0 calc(var(--bottom-nav-height, 88px) + 120px); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
 .cm-rc :where(h1, h2, p, ul, ol, dl, dd) { margin: 0; }
 .cm-rc :where(ul, ol) { list-style: none; padding: 0; }
 .cm-rc a { color: inherit; text-decoration: none; }

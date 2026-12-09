@@ -1,5 +1,5 @@
 /* 還沒開始的這杯：回到準備（原型 v46 用字）。只用 Base UI 2.3 token。 */
-main.cm-draft { min-height: 100svh; max-width: 440px; margin: 0 auto; padding: max(env(safe-area-inset-top), 20px) 24px calc(120px + env(safe-area-inset-bottom)); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
+main.cm-draft { min-height: 100svh; max-width: var(--page-max, 440px); margin: 0 auto; padding: max(env(safe-area-inset-top), 20px) 24px calc(120px + env(safe-area-inset-bottom)); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
 .cm-draft :is(h1, h2, p) { margin: 0; }
 .cm-draft a { color: inherit; text-decoration: none; }
 .cm-draft-top { height: 56px; display: flex; align-items: center; margin: 0 -12px; }

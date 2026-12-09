@@ -1,0 +1,8 @@
+/* 豆袋顏色：白紙袋＋Base UI 的四個紙色（牛皮、鐵鏽橘、鼠尾草綠、咖啡豆）。頁面 CSS 用 --bag-fill / --bag-lip 取色。 */
+.cm-bag[data-tone="white"] { --bag-fill: #F3F2EF; --bag-lip: #E2E0DB; }
+.cm-bag[data-tone="kraft"] { --bag-fill: var(--color-paper-kraft); --bag-lip: color-mix(in srgb, var(--color-paper-kraft) 80%, #000); }
+.cm-bag[data-tone="rust"] { --bag-fill: var(--color-paper-rust); --bag-lip: color-mix(in srgb, var(--color-paper-rust) 80%, #000); }
+.cm-bag[data-tone="sage"] { --bag-fill: var(--color-paper-sage); --bag-lip: color-mix(in srgb, var(--color-paper-sage) 80%, #000); }
+.cm-bag[data-tone="bean"] { --bag-fill: var(--color-paper-bean); --bag-lip: color-mix(in srgb, var(--color-paper-bean) 75%, #000); }
+.cm-bag .valve { fill: none; stroke: rgba(0, 0, 0, .22); stroke-width: 1; }
+.cm-bag:not([data-tone="white"]) .cm-bag-name { color: var(--color-text); }

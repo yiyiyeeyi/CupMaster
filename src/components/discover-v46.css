@@ -1,5 +1,5 @@
 /* 探索（原型 v46 D 版）。只用 Base UI 2.3 token。 */
-main.cm-dc { min-height: 100svh; max-width: 440px; margin: 0 auto; padding: max(env(safe-area-inset-top), 20px) 0 calc(var(--bottom-nav-height, 88px) + 48px); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
+main.cm-dc { min-height: 100svh; max-width: var(--page-max, 440px); margin: 0 auto; padding: max(env(safe-area-inset-top), 20px) 0 calc(var(--bottom-nav-height, 88px) + 48px); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
 .cm-dc :where(h1, h2, p, ul) { margin: 0; }
 .cm-dc :where(ul) { list-style: none; padding: 0; }
 .cm-dc a { color: inherit; text-decoration: none; }
@@ -31,7 +31,7 @@ main.cm-dc { min-height: 100svh; max-width: 440px; margin: 0 auto; padding: max(
 .cm-dc-bags li:nth-child(3) .cm-bag { width: 78px; }
 .cm-dc-bags li:nth-child(4) .cm-bag { width: 66px; }
 .cm-dc-bags .cm-bag svg { display: block; width: 100%; }
-.cm-dc-bags .cm-bag .bag { fill: var(--color-surface-sunk); } .cm-dc-bags .cm-bag .lip { fill: var(--color-border); } .cm-dc-bags .cm-bag .label { fill: var(--color-surface); }
+.cm-dc-bags .cm-bag .bag { fill: var(--bag-fill, #F3F2EF); } .cm-dc-bags .cm-bag .lip { fill: var(--bag-lip, #E2E0DB); } .cm-dc-bags .cm-bag .label { fill: #fff; }
 .cm-dc-bags .cm-bag :is(.fold, .valve) { fill: none; stroke: var(--color-border-strong); stroke-width: 1; }
 .cm-dc-bags .cm-bag-name { position: absolute; left: 20%; right: 19%; top: 38%; height: 31%; display: flex; align-items: center; justify-content: center; text-align: center; font: 400 13px/1.15 var(--font-hand-zh); overflow: hidden; white-space: nowrap; }
 .cm-dc-shelf.is-empty { height: 150px; }

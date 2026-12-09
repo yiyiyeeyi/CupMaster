@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { BEAN_PHOTO_EVENT, getBeanPhoto } from "@/infrastructure/media/bean-photo-store";
-import { PaperBag } from "./paper-bag";
+import { bagToneFor, PaperBag } from "./paper-bag";
 
 /** 豆袋：有拍照就用去背的照片（沒去背成功就用原圖），沒拍才用畫的紙袋。 */
 export function BeanBag({ beanId, name, className }: { beanId?: string | null; name: string; className?: string }) {
@@ -20,7 +20,7 @@ export function BeanBag({ beanId, name, className }: { beanId?: string | null; n
     window.addEventListener(BEAN_PHOTO_EVENT, onChange);
     return () => { alive = false; window.removeEventListener(BEAN_PHOTO_EVENT, onChange); if (current) URL.revokeObjectURL(current); };
   }, [beanId]);
-  if (!url) return <PaperBag name={name} className={className} />;
+  if (!url) return <PaperBag name={name} className={className} tone={bagToneFor(beanId)} />;
   // eslint-disable-next-line @next/next/no-img-element -- 手機本機的 blob 圖，不經 next/image。
   return <span className={`cm-bag cm-bag-photo${url.cutout ? "" : " is-raw"}${className ? ` ${className}` : ""}`}><img src={url.src} alt={name} /></span>;
 }

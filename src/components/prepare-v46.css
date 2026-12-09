@@ -2,7 +2,7 @@
 .cm-prep {
   --prep-hero-h: 430px;
   --prep-tabbar: calc(16px + 64px + env(safe-area-inset-bottom));
-  position: relative; max-width: 440px; margin: 0 auto; min-height: 100svh; font-weight: 400;
+  position: relative; max-width: var(--page-max, 440px); margin: 0 auto; min-height: 100svh; font-weight: 400;
   padding: 0 0 calc(var(--prep-tabbar) + 120px);
   background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui);
   overflow-x: clip;
@@ -18,7 +18,7 @@
 .cm-prep-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--p-umber-a25), transparent 26%, transparent 52%, color-mix(in srgb, var(--color-bg) 82%, transparent) 78%, var(--color-bg) 96%); }
 
 /* 頂部列：返回鈕一直在；往下捲時標題浮出來 */
-.cm-prep-cbar { --p: 0; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; z-index: var(--z-nav);
+.cm-prep-cbar { --p: 0; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: var(--page-max, 440px); z-index: var(--z-nav);
   height: calc(56px + max(env(safe-area-inset-top), 20px)); padding: max(env(safe-area-inset-top), 20px) var(--space-3) 0;
   display: flex; align-items: center; gap: var(--space-2); pointer-events: none; box-sizing: border-box; }
 .cm-prep-cbar::before { content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .95); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
@@ -38,7 +38,7 @@
 .cm-prep-bag { position: relative; display: block; width: 100px; transform: rotate(5deg); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)) drop-shadow(0 12px 18px rgba(0, 0, 0, .3));
   transition: transform var(--dur-slow) var(--ease-out); }
 .cm-prep-bag svg { display: block; width: 100%; }
-.cm-prep-bag .bag { fill: var(--color-surface-sunk); } .cm-prep-bag .lip { fill: var(--color-border); } .cm-prep-bag .label { fill: var(--color-surface); }
+.cm-prep-bag .bag { fill: var(--bag-fill, #F3F2EF); } .cm-prep-bag .lip { fill: var(--bag-lip, #E2E0DB); } .cm-prep-bag .label { fill: #fff; }
 .cm-prep-bag .fold { fill: none; stroke: var(--color-border-strong); stroke-width: 1; } .cm-prep-bag .valve { fill: none; stroke: var(--color-text); stroke-width: 1; }
 .cm-prep-bag .cm-bag-name { position: absolute; left: 20px; right: 19px; top: 49px; height: 42px; display: flex; align-items: center; justify-content: center; text-align: center;
   font: 400 15px/1.2 var(--font-hand-zh); color: var(--color-text); overflow: hidden; }
@@ -202,9 +202,9 @@
 .cm-prep .cm-prep-applied p { margin: 4px 0; color: var(--color-text-muted); }
 .cm-prep-textbtn { border: 0; background: none; padding: 0; min-height: 44px; font-size: var(--text-label); color: var(--color-text-muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .cm-prep-save { display: block; margin: var(--space-2) auto 0; }
-.cm-prep-fade { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 440px; height: calc(var(--prep-tabbar) + 110px); z-index: 4; pointer-events: none;
+.cm-prep-fade { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: var(--page-max, 440px); height: calc(var(--prep-tabbar) + 110px); z-index: 4; pointer-events: none;
   background: linear-gradient(rgba(255, 255, 255, 0), var(--color-bg) 42%); }
-.cm-prep .cm-prep-cta { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(var(--prep-tabbar) + 12px); width: calc(min(100%, 440px) - 40px);
+.cm-prep .cm-prep-cta { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(var(--prep-tabbar) + 12px); width: calc(min(100%, var(--page-max, 440px)) - 40px);
   height: 56px; gap: 10px; letter-spacing: .08em; font-weight: 500; font-size: 16px; box-shadow: 0 10px 26px rgba(30, 31, 34, .2); }
 .cm-prep .cm-prep-cta:active { transform: translateX(-50%) scale(.96); }
 .cm-prep-cta svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
