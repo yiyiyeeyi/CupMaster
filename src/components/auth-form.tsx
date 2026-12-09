@@ -17,6 +17,13 @@ export function AuthForm({ googleEnabled = false }: { googleEnabled?: boolean })
   const confirmationHeading = useRef<HTMLHeadingElement>(null); const emailInput = useRef<HTMLInputElement>(null); const resendInFlight = useRef(false);
   const [googlePending, setGooglePending] = useState(false);
   const [view, setView] = useState<"home" | "email">("home");
+  const sheet = useRef<HTMLElement>(null), body = useRef<HTMLDivElement>(null), drag = useRef<{ y: number; t: number; dy: number } | null>(null);
+  /* 鍵盤跳出來：表單跟著往上，不被蓋住 */
+  useEffect(() => {
+    const viewport = window.visualViewport; if (!viewport) return;
+    const lift = () => { const keyboard = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop); if (body.current) body.current.style.transform = keyboard ? `translateY(${-keyboard}px)` : ""; };
+    viewport.addEventListener("resize", lift); return () => viewport.removeEventListener("resize", lift);
+  }, []);
   function openEmail() { setView("email"); window.setTimeout(() => emailInput.current?.focus(), 60); }
   const [googleError, setGoogleError] = useState<string | null>(() => mapOAuthCallbackError(params.get("error"))?.message ?? null);
   async function continueWithGoogle() {
@@ -48,11 +55,33 @@ export function AuthForm({ googleEnabled = false }: { googleEnabled?: boolean })
   const isSignIn = state.type === "sign_in";
   const leaveLocally = () => { auth.continueLocally(); router.replace("/"); };
   const busy = auth.status === "loading" || auth.status === "error";
-  return <main className="auth-page cm-lgn">
-    <div className="cm-lgn-ph" aria-hidden="true"><Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" /></div>
-    <button className="cm-lgn-x" type="button" aria-label="關閉" onClick={() => { if (window.history.length > 1) router.back(); else router.replace("/"); }}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg></button>
+  function leave() { if (window.history.length > 1) router.back(); else router.replace("/"); }
+  /** 收回去：整頁往下滑出去再離開（原型 me.js login close）。 */
+  function slideAway(velocity = 0) {
+    const page = sheet.current; if (!page || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { leave(); return; }
+    const from = page.style.transform || "translateY(0)";
+    page.animate([{ transform: from }, { transform: "translateY(100%)" }], { duration: Math.max(220, 420 - velocity * 120), easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" }).finished.then(leave, leave);
+  }
+  /** 照片那一半可以往下拉收回。 */
+  function dragStart(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0) return; drag.current = { y: event.clientY, t: performance.now(), dy: 0 }; event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function dragMove(event: React.PointerEvent<HTMLDivElement>) {
+    const d = drag.current, page = sheet.current; if (!d || !page) return;
+    d.dy = Math.max(0, event.clientY - d.y); page.style.transform = `translateY(${d.dy}px)`;
+  }
+  function dragEnd() {
+    const d = drag.current, page = sheet.current; drag.current = null; if (!d || !page) return;
+    const velocity = d.dy / Math.max(16, performance.now() - d.t);
+    if (d.dy > page.offsetHeight * .25 || velocity > 1.2) { slideAway(velocity); return; }
+    page.animate([{ transform: `translateY(${d.dy}px)` }, { transform: "translateY(0)" }], { duration: 380, easing: "cubic-bezier(.2,.9,.25,1.2)" });
+    page.style.transform = "";
+  }
+  return <main className="auth-page cm-lgn" ref={sheet}>
+    <div className="cm-lgn-ph" aria-hidden="true" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd}><Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" /></div>
+    <button className="cm-lgn-x" type="button" aria-label="關閉" onClick={() => slideAway()}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg></button>
     <p className="cm-lgn-br">CUPMASTER</p>
-    <div className="cm-lgn-bd">
+    <div className="cm-lgn-bd" ref={body}>
       {view === "home" ? <>
         <h1>慢慢沖，<br />好好記。</h1>
         <p className="cm-lgn-sub">登入後，你的日誌、配方和豆櫃會跟著你。</p>

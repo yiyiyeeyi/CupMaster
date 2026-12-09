@@ -53,3 +53,10 @@
 .cm-lgn .cm-lgn-err { min-height: 18px; margin-top: 6px; font-size: 12.5px; color: var(--color-danger, #B3261E); }
 .cm-lgn .cm-lgn-back { margin-top: 4px; padding: 8px 0; font-size: 13px; color: var(--color-text-muted); }
 .app-shell:has(> .cm-lgn) { padding-bottom: 0; }
+
+/* 從下面整頁升上來；照片那一半可以往下拉（原型 me.js .lgn） */
+.auth-page.cm-lgn { animation: cm-lgn-up .6s cubic-bezier(.2, .9, .25, 1) both; will-change: transform; }
+@keyframes cm-lgn-up { from { transform: translateY(100%); } }
+.cm-lgn-ph { touch-action: none; cursor: grab; }
+.cm-lgn-bd { transition: transform .3s ease; }
+@media (prefers-reduced-motion: reduce) { .auth-page.cm-lgn { animation: none; } }
