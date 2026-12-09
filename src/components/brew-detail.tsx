@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Brew } from "@/domain";
+import type { Brew, BrewRecipeSnapshot } from "@/domain";
 import { formatGrindSetting, grindSettingGrinderName } from "@/domain/grinders";
 import { journalTimeOfDay } from "@/domain/journal-week";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
@@ -15,6 +15,15 @@ import { cupTasteWords } from "@/domain/cup-tasting";
 
 type State = { status: "loading" } | { status: "ready"; brew: Brew; notice?: string } | { status: "missing"; message: string };
 const Arrow = () => <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.4 10.6 8 6 12.6" /></svg>;
+
+const AGITATION_LABEL = { none: "不攪", bloom: "悶蒸時攪一下", swirl: "最後輕搖" } as const;
+const WATER_LABEL = { filtered: "過濾水", bottled: "瓶裝水", custom: "自己調的水" } as const;
+/** 準備頁「更多設定」記下的：濾紙、配件、攪拌、水。沒記的就不寫。 */
+function brewExtras(s: BrewRecipeSnapshot): string {
+  return [s.equipment?.filterPaper && `濾紙 ${s.equipment.filterPaper}`, s.equipment?.accessories?.length ? `加 ${s.equipment.accessories.join("、")}` : "",
+    s.agitation && AGITATION_LABEL[s.agitation], s.waterType && `${WATER_LABEL[s.waterType]}${s.waterTds !== undefined ? ` TDS ${s.waterTds}` : ""}`,
+    s.waterType === undefined && s.waterTds !== undefined ? `水 TDS ${s.waterTds}` : "", s.brewTemperatureMode === "iced" && s.iceGrams ? `冰塊 ${s.iceGrams} g` : ""].filter(Boolean).join("、");
+}
 
 /** 日誌裡自己的一杯（原型 v46 lib.js openCup，mine）：封面、豆子 × 配方、喝起來的話、這杯用的、分享這一杯。 */
 export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; justCompleted?: boolean }) {
@@ -88,7 +97,7 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
         <div><dt>水溫</dt><dd>{temp}<i>°</i></dd></div>
         <div><dt>時間</dt><dd>{clock(seconds)}</dd></div>
       </dl>
-      <p className="cm-cup-sub">{measured.length ? `${measured.join("、")}是你量的，其他照配方。` : "都是配方的數字；量了可以按右上角補上。"}{grind ? ` 研磨 ${grind}。` : ""}</p>
+      <p className="cm-cup-sub">{measured.length ? `${measured.join("、")}是你量的，其他照配方。` : "都是配方的數字；量了可以按右上角補上。"}{grind ? ` 研磨 ${grind}。` : ""}{brewExtras(s) ? ` ${brewExtras(s)}。` : ""}</p>
       {pours.length > 0 && <div className="cm-cup-pl">{pours.map(pour => <span key={pour.id}><span>{clock(pour.start)}</span><i style={{ ["--w" as string]: `${Math.min(100, pour.grams / s.totalWaterGrams.value * 100)}%` }} /><b>{pour.grams} g</b></span>)}</div>}
       {d?.notes && <p className="cm-cup-sub">{d.notes}</p>}
     </section>

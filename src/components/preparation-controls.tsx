@@ -9,6 +9,7 @@ import type { PreparationSeed } from "@/application/quick-preparation";
 import { synchronizePreparation } from "@/domain/brew-preparation";
 import { changePrepareAmount, isRatioChanged, restorePrepareAmounts } from "@/domain/prepare-amounts";
 import { applyPrepareAmounts } from "@/domain/prepare-amount-application";
+import { addPour, poursMatch, removePour, restorePours } from "@/domain/prepare-pours";
 import { pourMethodSchema } from "@/domain/schemas";
 import { formatGrindSetting, grinders, grinderDefinition, switchGrinderSetting, type GrindSetting } from "@/domain/grinders";
 import { roastAgeDays } from "@/domain/beans";
@@ -30,6 +31,9 @@ const noop = () => {};
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const ratioText = (dose: number, water: number) => `1:${Number((water / dose).toFixed(1))}`;
 const PRESET_ACCESSORIES = ["Lilydrip", "濾杯蓋"];
+const PRESET_PAPERS = ["V60 原廠漂白", "Cafec Abaca", "Sibarist Fast", "Kalita 波浪", "金屬濾網"];
+const AGITATION = [["none", "不攪"], ["bloom", "悶蒸時攪一下"], ["swirl", "最後輕搖"]] as const;
+const WATER = [["filtered", "過濾水"], ["bottled", "瓶裝水"], ["custom", "自己調"]] as const;
 
 function Chevron() { return <svg className="cm-prep-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 4.6 6 8l3.4-3.4" /></svg>; }
 
@@ -66,6 +70,7 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
   const [locked, setLocked] = useState(true);
   const [settingNotice, setSettingNotice] = useState<string | null>(null), [preview, setPreview] = useState<GrindSetting | null>(null);
   const [more, setMore] = useState(false), [customGrinders, setCustomGrinders] = useState<string[]>([]), [customDrippers, setCustomDrippers] = useState<string[]>([]), [customAccessories, setCustomAccessories] = useState<string[]>([]);
+  const [customPapers, setCustomPapers] = useState<string[]>([]);
   const [goalText, setGoalText] = useState(() => parseBrewGoal(seed.snapshot.userGoal).text);
   const [listening, setListening] = useState(false), [voiceNote, setVoiceNote] = useState<string | null>(null);
   const dictation = useRef<WebDictationAdapter | null>(null), onDictated = useRef<(text: string) => void>(noop);
@@ -123,6 +128,9 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
 
   const totalWater = s.totalWaterGrams.value, expected = s.expectedTimeSeconds.value;
   const iced = (s.brewTemperatureMode ?? "hot") === "iced";
+  const paperOptions = [...new Set([...PRESET_PAPERS, ...(gear?.filterPaper ? [gear.filterPaper] : []), ...customPapers])];
+  const sourceRecipe = recipes.find(recipe => recipe.id === (s.sourceRecipeId ?? seed.plan.sourceRecipeId))?.currentVersion;
+  const restored = sourceRecipe ? restorePours(sourceRecipe.steps, sourceRecipe.totalWaterGrams, totalWater) : null;
 
   return <>
     <div className="cm-prep-hero" aria-hidden="true"><Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" /></div>
@@ -190,31 +198,51 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
       </section>
 
       <div className={more ? "cm-prep-more open" : "cm-prep-more"}>
-        <button type="button" className="cm-prep-more-btn" aria-expanded={more} onClick={() => setMore(!more)}><b>{copy.more}</b><span>冷熱 · 環境 · 配件 · 每段注水</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 6 8 10.6 12.6 6" /></svg></button>
+        <button type="button" className="cm-prep-more-btn" aria-expanded={more} onClick={() => setMore(!more)}><b>{copy.more}</b><span>濾紙 · 每段注水 · 水</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 6 8 10.6 12.6 6" /></svg></button>
         <div className="cm-prep-mbody"><div>
           <div className="cm-prep-mi"><div className="h">冷熱</div>
             <div className="cm-prep-seg" role="group" aria-label="冷熱">{(["hot", "iced"] as const).map(mode => <button key={mode} type="button" aria-pressed={(s.brewTemperatureMode ?? "hot") === mode} onClick={() => patch(snapshot => { snapshot.brewTemperatureMode = mode; if (mode === "hot") delete snapshot.iceGrams; else snapshot.iceGrams ??= 100; })}>{mode === "hot" ? copy.hot : copy.iced}</button>)}</div>
             {iced && <div className="cm-prep-row"><span className="lab">{copy.ice}</span><Step label={copy.ice} unit="g" value={s.iceGrams ?? 100} onStep={d => patch(snapshot => { snapshot.iceGrams = clamp((snapshot.iceGrams ?? 100) + d * 10, 5, 1000); })} /></div>}
           </div>
-          <div className="cm-prep-mi"><div className="h">今天的環境<span className="r">選填，之後可以對照</span></div>
-            <div className="cm-prep-env">{([["roomTemperatureCelsius", "室溫", "°C", -10, 50], ["humidityPercent", "濕度", "%", 0, 100]] as const).map(([key, label, unit, min, max]) => <label key={key}><span>{label}</span>
-              <input type="number" inputMode="decimal" min={min} max={max} placeholder="—" value={s[key] ?? ""} onChange={event => { const raw = event.target.value, value = Number(raw); patch(snapshot => { if (raw === "" || !Number.isFinite(value)) delete snapshot[key]; else snapshot[key] = clamp(value, min, max); }); }} /><i>{unit}</i></label>)}</div>
-          </div>
-          <div className="cm-prep-mi"><div className="h">配件<span className="r">放在濾杯裡的</span></div>
+          <div className="cm-prep-mi"><div className="cm-prep-subh">器材</div>
+            <div className="h">濾紙<span className="r">會影響流速</span></div>
+            <div className="cm-prep-chips">
+              {paperOptions.map(item => <Chip key={item} className="cm-prep-chip" pressed={gear?.filterPaper === item} onPressedChange={() => patch(snapshot => { const g = equipment(snapshot); if (g.filterPaper === item) delete g.filterPaper; else g.filterPaper = item; })}>{item}</Chip>)}
+              <PreparePicker label="新增濾紙" value="" options={[]} addLabel={copy.addPaper} onAdd={value => { setCustomPapers(previous => [...previous, value]); patch(snapshot => { equipment(snapshot).filterPaper = value; }); }} onChange={noop} onClose={noop}><span className="cm-prep-chip-add">＋ 其他</span></PreparePicker>
+            </div>
+            <div className="h cm-prep-h2">配件<span className="r">放在濾杯裡的</span></div>
             <div className="cm-prep-chips">
               <Chip className="cm-prep-chip" pressed={accessories.length === 0} onPressedChange={() => patch(snapshot => { equipment(snapshot).accessories = []; })}>不加</Chip>
               {accessoryOptions.map(item => <Chip key={item} className="cm-prep-chip" pressed={accessories.includes(item)} onPressedChange={() => accessory(item)}>{item}</Chip>)}
               <PreparePicker label="新增配件" value="" options={[]} addLabel={copy.addAccessory} onAdd={value => { setCustomAccessories(previous => [...previous, value]); accessory(value); }} onChange={noop} onClose={noop}><span className="cm-prep-chip-add">＋ 其他</span></PreparePicker>
             </div>
           </div>
-          <div className="cm-prep-mi"><div className="h">每段注水<span className="r">共 {totalWater} g</span></div>
+          <div className="cm-prep-mi"><div className="cm-prep-subh">注水</div>
+            <div className="h">每段注水<span className="r">{iced ? "熱水" : "總水量"} {totalWater} g · {s.steps.length} 段</span></div>
             <div className="cm-prep-pours">{s.steps.map(step => <div className="cm-prep-pour" key={step.id}>
               <span className="t">{step.title}</span>
               <span className="bar" aria-hidden="true"><i style={{ transform: `scaleX(${clamp(step.targetWaterGrams / totalWater, 0, 1)})` }} /></span>
               <span className="g">{step.targetWaterGrams}<small>g</small></span>
               <PreparePicker label={`${step.title} · ${copy.pour}`} value={step.pourMethod ?? ""} options={[{ value: "", label: copy.chooseMethod }, ...Object.entries(brewSheetCopy.pourMethods).map(([value, label]) => ({ value, label }))]} onClose={noop} onChange={value => patch(snapshot => { const current = snapshot.steps.find(item => item.id === step.id); if (!current) return; if (value === "") delete current.pourMethod; else { const match = pourMethodSchema.safeParse(value); if (match.success) current.pourMethod = match.data; } })}><span className="m">{step.pourMethod ? brewSheetCopy.pourMethods[step.pourMethod] : copy.chooseMethod}</span></PreparePicker>
             </div>)}</div>
+            <div className="cm-prep-padd">
+              <button type="button" onClick={() => patch(snapshot => { snapshot.steps = addPour(snapshot.steps, `pour-${Date.now().toString(36)}`); })}>＋ 加一段</button>
+              <button type="button" disabled={s.steps.length <= 2} onClick={() => patch(snapshot => { snapshot.steps = removePour(snapshot.steps); })}>－ 少一段</button>
+              {restored && !poursMatch(s.steps, restored) && <button type="button" className="rst" onClick={() => patch(snapshot => { snapshot.steps = restored; })}>照沖法還原</button>}
+            </div>
+            <div className="h cm-prep-h2">攪拌</div>
+            <div className="cm-prep-chips">{AGITATION.map(([value, label]) => <Chip key={value} className="cm-prep-chip" pressed={s.agitation === value} onPressedChange={() => patch(snapshot => { if (snapshot.agitation === value) delete snapshot.agitation; else snapshot.agitation = value; })}>{label}</Chip>)}</div>
             <div className="cm-prep-row"><span className="lab">目標時間</span><Step label="目標時間" unit="" value={`${Math.floor(expected / 60)}:${String(expected % 60).padStart(2, "0")}`} onStep={d => patch(snapshot => { snapshot.expectedTimeSeconds.value = clamp(snapshot.expectedTimeSeconds.value + d * 5, 30, 1200); snapshot.expectedTimeSeconds.source = "user_override"; })} /></div>
+          </div>
+          <div className="cm-prep-mi"><div className="cm-prep-subh">水</div>
+            <div className="h">用什麼水</div>
+            <div className="cm-prep-chips">{WATER.map(([value, label]) => <Chip key={value} className="cm-prep-chip" pressed={s.waterType === value} onPressedChange={() => patch(snapshot => { if (snapshot.waterType === value) delete snapshot.waterType; else snapshot.waterType = value; })}>{label}</Chip>)}</div>
+            <div className="cm-prep-row"><span className="lab">TDS</span><Step label="TDS" unit={s.waterTds === undefined ? "" : "ppm"} value={s.waterTds ?? "不填"} onStep={d => patch(snapshot => { snapshot.waterTds = snapshot.waterTds === undefined ? 80 : clamp(snapshot.waterTds + d * 5, 0, 300); })} /></div>
+            <p className="cm-prep-mhint">不知道就留「不填」，滑一下或按 ＋ 就會開始記{s.waterTds !== undefined && <button type="button" onClick={() => patch(snapshot => { delete snapshot.waterTds; })}>改回不填</button>}</p>
+          </div>
+          <div className="cm-prep-mi"><div className="h">今天的環境<span className="r">選填，之後可以對照</span></div>
+            <div className="cm-prep-env">{([["roomTemperatureCelsius", "室溫", "°C", -10, 50], ["humidityPercent", "濕度", "%", 0, 100]] as const).map(([key, label, unit, min, max]) => <label key={key}><span>{label}</span>
+              <input type="number" inputMode="decimal" min={min} max={max} placeholder="—" value={s[key] ?? ""} onChange={event => { const raw = event.target.value, value = Number(raw); patch(snapshot => { if (raw === "" || !Number.isFinite(value)) delete snapshot[key]; else snapshot[key] = clamp(value, min, max); }); }} /><i>{unit}</i></label>)}</div>
           </div>
           <div className="cm-prep-mi"><label className="cm-prep-notes"><span className="h">{copy.equipmentNotes}</span><textarea maxLength={300} value={gear?.notes ?? ""} placeholder="濾紙、水、其他想記的" onChange={event => patch(snapshot => { equipment(snapshot).notes = event.target.value; })} /></label></div>
         </div></div>

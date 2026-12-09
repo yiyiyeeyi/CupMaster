@@ -237,3 +237,14 @@
 .cm-prep-env input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; font: 400 18px var(--font-serif); color: var(--color-text); text-align: right; outline: none; -moz-appearance: textfield; appearance: textfield; }
 .cm-prep-env input::-webkit-inner-spin-button, .cm-prep-env input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .cm-prep-env i { font-style: normal; font-size: 12px; color: var(--color-text-muted); }
+
+/* 更多設定：小組標（器材／注水／水）、加減段、TDS 說明（原型 v46 .subh .padd .mhint） */
+.cm-prep-subh { font: 500 12px var(--font-ui); letter-spacing: .12em; color: var(--color-text-faint); margin: 4px 0 14px; }
+.cm-prep-mi .h.cm-prep-h2 { margin-top: 20px; }
+.cm-prep-padd { display: flex; gap: 18px; margin-top: 10px; font-size: 13px; }
+.cm-prep-padd button { min-height: 44px; border: 0; background: none; padding: 0; font: inherit; color: var(--color-text-muted); cursor: pointer; }
+.cm-prep-padd button:disabled { opacity: .35; cursor: default; }
+.cm-prep-padd .rst { margin-left: auto; color: var(--color-text-faint); }
+.cm-prep-mhint { font-size: 12.5px; color: var(--color-text-faint); margin: 6px 0 0; }
+.cm-prep-mhint button { border: 0; background: none; padding: 0 0 0 10px; min-height: 32px; font: inherit; color: var(--color-text-muted); text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: 3px; cursor: pointer; }
+.cm-prep-mi .cm-prep-chips + .cm-prep-row { margin-top: 12px; }

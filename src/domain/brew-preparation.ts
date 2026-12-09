@@ -58,7 +58,10 @@ export function synchronizePreparation(seed: BrewPreparation): BrewPreparation {
   if (s.iceGrams !== undefined) p.iceGrams = s.iceGrams; else delete p.iceGrams;
   if (s.roomTemperatureCelsius !== undefined) p.roomTemperatureCelsius = s.roomTemperatureCelsius; else delete p.roomTemperatureCelsius;
   if (s.humidityPercent !== undefined) p.humidityPercent = s.humidityPercent; else delete p.humidityPercent;
-  if (s.equipment) p.equipment = { ...(s.equipment.grinderId && {grinderId:s.equipment.grinderId}), ...(s.equipment.grinder && {grinder:s.equipment.grinder}), ...(s.equipment.grinderSetting && {grinderSetting:s.equipment.grinderSetting}), ...(s.equipment.accessories && {accessories:[...s.equipment.accessories]}) }; else delete p.equipment;
+  if (s.agitation) p.agitation = s.agitation; else delete p.agitation;
+  if (s.waterType) p.waterType = s.waterType; else delete p.waterType;
+  if (s.waterTds !== undefined) p.waterTds = s.waterTds; else delete p.waterTds;
+  if (s.equipment) p.equipment = { ...(s.equipment.grinderId && {grinderId:s.equipment.grinderId}), ...(s.equipment.grinder && {grinder:s.equipment.grinder}), ...(s.equipment.grinderSetting && {grinderSetting:s.equipment.grinderSetting}), ...(s.equipment.accessories && {accessories:[...s.equipment.accessories]}), ...(s.equipment.filterPaper && {filterPaper:s.equipment.filterPaper}) }; else delete p.equipment;
   p.stages = s.steps.map(step => ({ id: step.id, order: step.order, title: step.title, targetWaterGrams: step.targetWaterGrams,
     targetDurationSeconds: step.durationSeconds, pourMethod: step.pourMethod, pattern: step.pattern, instruction: step.instruction, guidance: step.guidance }));
   return result;
