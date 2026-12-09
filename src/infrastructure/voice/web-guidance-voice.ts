@@ -60,8 +60,6 @@ export class WebGuidanceVoiceAdapter implements GuidanceVoicePort {
     this.consumedIds.add(event.id);
     this.lastMessage = event.message;
     if (this.enabled) this.speakMessage(event.message);
-    // 每一段提醒也輕輕震一下（設定「震動」，支援的手機才有）。
-    if (readPrefs().haptic !== false && typeof navigator !== "undefined" && typeof navigator.vibrate === "function") { try { navigator.vibrate(14); } catch { /* 不支援就算了 */ } }
   }
 
   replay(): boolean {

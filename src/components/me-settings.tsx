@@ -106,7 +106,7 @@ function Notifications() {
     <div className="cm-set-grp"><button type="button" className="setrow" onClick={() => setPicking(true)}><span>外觀</span><em>{THEMES.find(([key]) => key === theme)?.[1]}</em><Chevron /></button></div>
     {picking && <PickPage title="外觀" options={THEMES.map(([key, label]) => ({ key, label, on: theme === key, pick: () => { const next = { ...prefs, theme: key }; if (savePrefs(next)) { setPrefs(next); applyTheme(key); } } }))} onClose={() => setPicking(false)} />}
     <h2>沖煮</h2>
-    <div className="cm-set-grp">{row("camera", "沖的時候開鏡頭", "關掉就只看步驟和計時，沖的時候還是可以打開")}{row("voice", "聲音", "用講的提醒你注到幾克、等幾秒")}{row("haptic", "震動", "每到一段輕輕震一下，支援的手機才有")}</div>
+    <div className="cm-set-grp">{row("camera", "沖的時候開鏡頭", "關掉就只看步驟和計時，沖的時候還是可以打開")}{row("voice", "聲音", "用講的提醒你注到幾克、等幾秒")}</div>
     <h2>通知</h2>
     <div className="cm-set-grp">{row("coolReminder", "喝完十分鐘提醒", "記下涼了以後的味道")}</div>
   </>;

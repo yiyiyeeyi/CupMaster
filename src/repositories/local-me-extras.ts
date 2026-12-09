@@ -31,8 +31,6 @@ export const mePrefsSchema = z.object({
   camera: z.boolean().optional(),
   /** 用講的提醒（注到幾克、等幾秒）。 */
   voice: z.boolean().optional(),
-  /** 每到一段輕輕震一下（支援的手機才有）。 */
-  haptic: z.boolean().optional(),
   /** 外觀：白底、深色、跟著手機。沒設過是白底。 */
   theme: z.enum(["light", "dark", "system"]).optional(),
 });
