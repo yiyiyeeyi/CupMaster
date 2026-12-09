@@ -15,6 +15,8 @@ import { QUICK_TASTE_TEXT_MAX, QUICK_TASTE_WORDS, cupHeadline, nextTryFromFeedba
 import { WebDictationAdapter } from "@/infrastructure/voice";
 import { guidedWords, type CooledTasting as CooledTastingValue, type CuppingSheet, type GuidedTasting } from "@/domain/cup-tasting";
 import { CuppingChange, TastingGuide, TastingPick, TastingSheet } from "./tasting-modes";
+import { useAuth } from "./auth-provider";
+import { useCupSharing } from "./share-cup-toggle";
 import "./tasting-v46.css";
 
 type State = { status: "loading" } | { status: "missing"; message: string } | { status: "ready"; brew: Brew; step: Step };
@@ -41,6 +43,9 @@ export function BrewTasting({ brewId, edit = false, live = false }: { brewId: st
   const [shown, setShown] = useState(0), [allShown, setAllShown] = useState(false);
   const [share, setShare] = useState<"cards" | "qr" | null>(null);
   const lock = useRef(false), dictation = useRef<WebDictationAdapter | null>(null);
+  // 沖完直接記（live）：原型 v46 rec2 一開始就是「喝一口」，下面一行切換怎麼記，最後可以放到「大家在沖」
+  const home: Step = live ? "taste" : "pick";
+  const auth = useAuth(), sharing = useCupSharing(brewId), [wantShare, setWantShare] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -49,10 +54,10 @@ export function BrewTasting({ brewId, edit = false, live = false }: { brewId: st
       if (read.brew.executionStatus !== "completed") { router.replace(`/brew/${encodeURIComponent(brewId)}`); return; }
       setText(read.value?.freeformNotes ?? "");
       setWords(quickTasteWordsFrom(read.value));
-      setState({ status: "ready", brew: read.brew, step: !edit && (read.brew.feedbackStatus === "completed" || read.brew.feedbackStatus === "skipped") ? "end" : "pick" });
+      setState({ status: "ready", brew: read.brew, step: !edit && (read.brew.feedbackStatus === "completed" || read.brew.feedbackStatus === "skipped") ? "end" : live ? "taste" : "pick" });
     }, 0);
     return () => clearTimeout(timer);
-  }, [brewId, edit, router]);
+  }, [brewId, edit, live, router]);
 
   const step = state.status === "ready" ? state.step : null;
   useEffect(() => {
@@ -88,6 +93,7 @@ export function BrewTasting({ brewId, edit = false, live = false }: { brewId: st
     if (!result.ok) { setNotice("沒有存成功，內容還在，請再按一次。"); return; }
     dictation.current?.stop();
     setState({ status: "ready", brew: result.value, step: "end" });
+    if (live && !skip && wantShare && !sharing.shared) void sharing.toggle();
   };
 
   const go = (step: Step) => setState({ status: "ready", brew, step });
@@ -121,14 +127,20 @@ export function BrewTasting({ brewId, edit = false, live = false }: { brewId: st
       {state.step === "pick" ? <>
         <div className="cm-taste-top cm-taste-a1"><span /><button type="button" onClick={() => finishTasting(true)} disabled={saving}>先跳過</button></div>
         <div className="cm-taste-a1 cm-tm-wrap"><TastingPick onPick={mode => go(mode === "line" ? "taste" : mode)} /></div>
-      </> : state.step === "guide" ? <div className="cm-tm-wrap is-shown"><TastingGuide initial={brew.flavorFeedback?.guided} saving={saving} onBack={() => go("pick")} onDone={saveGuide} />{notice && <p className="cm-taste-notice cm-tm-err" role="alert">{notice}</p>}</div>
-      : state.step === "sheet" ? <div className="cm-tm-wrap is-shown"><TastingSheet initial={cupping} saving={saving} onBack={() => go("pick")} onDone={saveSheet} />{notice && <p className="cm-taste-notice cm-tm-err" role="alert">{notice}</p>}</div>
+      </> : state.step === "guide" ? <div className="cm-tm-wrap is-shown"><TastingGuide initial={brew.flavorFeedback?.guided} saving={saving} onBack={() => go(home)} onDone={saveGuide} />{notice && <p className="cm-taste-notice cm-tm-err" role="alert">{notice}</p>}</div>
+      : state.step === "sheet" ? <div className="cm-tm-wrap is-shown"><TastingSheet initial={cupping} saving={saving} onBack={() => go(home)} onDone={saveSheet} />{notice && <p className="cm-taste-notice cm-tm-err" role="alert">{notice}</p>}</div>
       : state.step === "taste" ? <>
-        <div className="cm-taste-top cm-taste-a1"><button type="button" onClick={() => go("pick")}>‹ 回開頭</button><span /><button type="button" onClick={() => finishTasting(true)} disabled={saving}>先跳過</button></div>
+        {live ? <div className="cm-taste-top cm-taste-a1"><button type="button" onClick={() => finishTasting(true)} disabled={saving}>先不記</button><span /></div>
+          : <div className="cm-taste-top cm-taste-a1"><button type="button" onClick={() => go("pick")}>‹ 回開頭</button><span /><button type="button" onClick={() => finishTasting(true)} disabled={saving}>先跳過</button></div>}
         <div className="cm-taste-body">
           <div className="cm-taste-sp" />
           <div className="cm-taste-a1">
             <h1 id="cm-taste-h" className="cm-taste-big">喝一口。</h1>
+            {live && <div className="cm-taste-modes" role="group" aria-label="怎麼記">
+              <button type="button" aria-pressed="true">說一句<Underline /></button>
+              <button type="button" aria-pressed="false" onClick={() => go("guide")}>慢慢品<Underline /></button>
+              <button type="button" aria-pressed="false" onClick={() => go("sheet")}>分次記<Underline /></button>
+            </div>}
             <p className="cm-taste-meta">{meta}</p>
           </div>
           <div className="cm-taste-a2">
@@ -144,6 +156,10 @@ export function BrewTasting({ brewId, edit = false, live = false }: { brewId: st
             <div className="cm-taste-words" role="group" aria-labelledby="cm-taste-words">
               {QUICK_TASTE_WORDS.map(({ word }) => <button type="button" key={word} aria-pressed={words.includes(word)} onClick={() => toggleWord(word)}>{word}<Underline /></button>)}
             </div>
+            {live && auth.status === "authenticated" && <div className="cm-taste-shr">
+              <div><b>放到「大家在沖」</b><small>別人會看到這杯的照片、豆子、配方和你說的話</small></div>
+              <button type="button" className="cm-taste-sw" role="switch" aria-checked={wantShare || sharing.shared} aria-label="放到「大家在沖」" disabled={sharing.shared} onClick={() => setWantShare(!wantShare)} />
+            </div>}
             {notice && <p className="cm-taste-notice" role="alert">{notice}</p>}
           </div>
         </div>
