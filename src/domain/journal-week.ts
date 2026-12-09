@@ -22,3 +22,11 @@ export function journalTimeOfDay(at: string | Date): string {
   const part = hour < 5 ? "深夜" : hour < 11 ? "早上" : hour < 13 ? "中午" : hour < 18 ? "下午" : "晚上";
   return `${part} ${hour % 12 || 12}:${minute}`;
 }
+
+/** 往前幾週（含這週），每週週一到週日；給日誌上面一週一週滑的小月曆。 */
+export function journalWeeks(today: Date, completedAt: readonly string[], weeks = 4, timeZone?: string): JournalWeekDay[][] {
+  return Array.from({ length: weeks }, (_, index) => {
+    const anchor = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (weeks - 1 - index) * 7);
+    return journalWeek(anchor, completedAt, timeZone).map(day => ({ ...day, today: journalDateKey(day.date, timeZone) === journalDateKey(today, timeZone), future: journalDateKey(day.date, timeZone) > journalDateKey(today, timeZone) }));
+  });
+}

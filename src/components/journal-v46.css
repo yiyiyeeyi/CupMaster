@@ -74,3 +74,48 @@ main.cm-jr { min-height: 100svh; max-width: var(--page-max, 440px); margin: 0 au
 .cm-jr-empty { margin: 20px 24px 0; display: grid; gap: 12px; font-size: 14px; color: var(--color-text-muted); }
 .cm-jr-empty a { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; color: var(--color-text); text-decoration: underline; text-underline-offset: 4px; }
 .cm-jr-end { padding: 40px 24px 0; font-size: 12.5px; color: var(--color-text-muted); text-align: center; }
+
+/* 一週一週滑（原型 journal.js .jwk） */
+.cm-jr-wk { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-top: 16px; touch-action: pan-x pan-y; }
+.cm-jr-wk::-webkit-scrollbar { display: none; }
+.cm-jr .cm-jr-wk .cm-jr-week { flex: none; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; margin: 0; box-sizing: border-box; }
+.cm-jr-week > li { display: flex; justify-content: center; }
+.cm-jr .cm-jr-day { width: 100%; color: var(--color-text); transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
+.cm-jr .cm-jr-day:active { transform: scale(.94); transition-duration: .08s; }
+.cm-jr .cm-jr-day:disabled { cursor: default; }
+.cm-jr-day.is-today b::after { content: none; }
+.cm-jr-ring { position: absolute; left: -4px; top: -6px; width: 38px; height: 36px; overflow: visible; pointer-events: none; }
+.cm-jr-ring path { fill: none; stroke: var(--color-text); stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 120; stroke-dashoffset: 120; animation: cm-jr-ring 1.1s .3s ease forwards; }
+@keyframes cm-jr-ring { to { stroke-dashoffset: 0; } }
+.cm-jr-day.is-sel b::before { content: ""; position: absolute; left: 6px; right: 6px; bottom: -5px; height: 1.5px; background: var(--color-text); border-radius: 1px; }
+.cm-jr-bags > .cm-bag { position: absolute; bottom: 0; left: 10px; z-index: 2; width: 24px; height: 32px; }
+.cm-jr-bags > .cm-bag + .cm-bag { left: 20px; bottom: 3px; transform: rotate(7deg); z-index: 1; }
+.cm-jr :is(.cm-jr-bags, .cm-jr-still, .cm-jr-tp) .cm-bag svg, .cm-jr :is(.cm-jr-bags, .cm-jr-still, .cm-jr-tp) .cm-bag img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cm-jr :is(.cm-jr-bags, .cm-jr-still, .cm-jr-tp) .cm-bag .bag { fill: var(--bag-fill, #F3F2EF); }
+.cm-jr :is(.cm-jr-bags, .cm-jr-still, .cm-jr-tp) .cm-bag .lip { fill: var(--bag-lip, #E2E0DB); }
+.cm-jr :is(.cm-jr-bags, .cm-jr-still, .cm-jr-tp) .cm-bag .label { fill: #fff; }
+.cm-jr-bags .cm-bag-name { display: none; }
+.cm-jr :is(.cm-jr-still, .cm-jr-tp) .cm-bag-name { position: absolute; left: 20%; right: 19%; top: 38%; height: 31%; display: flex; align-items: center; justify-content: center; font: 400 9px/1 var(--font-hand-zh); white-space: nowrap; overflow: hidden; }
+.cm-jr-hint { min-height: 18px; text-align: center; font-size: 12px; color: var(--color-text-muted); }
+
+/* 沒有照片的一篇：灰底，中間站著豆袋（原型 .cp.np .still） */
+.cm-jr .cm-jr-ph { aspect-ratio: 4 / 3; }
+.cm-jr .cm-jr-still { position: absolute; left: 38%; top: 12%; right: auto; bottom: auto; width: 24%; height: 76%; aspect-ratio: auto; filter: drop-shadow(0 2px 2px rgba(0,0,0,.08)) drop-shadow(0 10px 14px rgba(30,31,34,.12)); }
+.cm-jr .cm-jr-still .cm-bag { position: relative; display: block; width: 100%; height: 100%; }
+.cm-jr-entry.is-picked .cm-jr-ph { animation: cm-jr-pick .52s cubic-bezier(.3, 1.4, .5, 1) .42s; }
+@keyframes cm-jr-pick { 50% { transform: scale(1.025); } }
+
+/* 一篇篇／一格格 */
+.cm-jr-vw { display: flex; gap: 14px; font-size: 13px; color: var(--color-text-muted); }
+.cm-jr .cm-jr-vw button { position: relative; min-height: 32px; padding: 6px 0; }
+.cm-jr .cm-jr-vw button[aria-pressed="true"] { color: var(--color-text); }
+.cm-jr-vw button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: var(--color-text); }
+.cm-jr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 14px; padding: 0 24px; margin-top: 20px; }
+.cm-jr-gm { grid-column: 1 / -1; font: 400 15px var(--font-serif); color: var(--color-text-muted); margin-bottom: -12px !important; }
+.cm-jr-t { display: block; min-width: 0; transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
+.cm-jr-t:active { transform: scale(.95); transition-duration: .08s; }
+.cm-jr-tp { position: relative; display: block; aspect-ratio: 1; border-radius: 4px; background: var(--color-surface-sunk); }
+.cm-jr-tp .cm-bag { position: absolute; left: 32%; top: 14%; width: 36%; height: 72%; display: block; }
+.cm-jr-t i { display: block; margin-top: 12px; font: 400 13px/1 var(--font-serif); font-style: normal; color: var(--color-text-muted); }
+@media (prefers-reduced-motion: reduce) { .cm-jr-ring path { animation: none; stroke-dashoffset: 0; } .cm-jr-entry.is-picked .cm-jr-ph { animation: none; } }
+@media (min-width: 720px) { .cm-jr-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

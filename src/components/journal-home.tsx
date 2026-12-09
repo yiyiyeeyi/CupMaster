@@ -4,13 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Brew } from "@/domain";
 import { groupJournal } from "@/domain/journal";
-import { journalTimeOfDay, journalWeek } from "@/domain/journal-week";
+import { journalDateKey } from "@/domain/journal";
+import { journalTimeOfDay, journalWeeks } from "@/domain/journal-week";
 import { cupHeadline, nextTryFromFeedback } from "@/domain/quick-tasting";
 import type { SavedBrewPreparation } from "@/domain/brew-preparation";
 import { JournalService } from "@/application/journal-service";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { LocalBrewPreparationRepository } from "@/repositories/local-brew-preparation-repository";
 import { HandNote } from "../../design/base-ui/components/Cupmaster";
+import { BeanBag } from "./bean-bag";
 import { journalCopy as copy } from "./journal-copy";
 import "./journal-v46.css";
 import styles from "./brew-return-dialog.module.css";
@@ -21,10 +23,9 @@ const at = (brew: Brew) => brew.completedAt ?? brew.updatedAt;
 const beanOf = (brew: Brew) => brew.recordDetails?.bean?.name ?? brew.recipeSnapshot.bean?.name ?? brew.brewPlan.beanMetadata?.name ?? null;
 const cupTitle = (brew: Brew) => { const bean = beanOf(brew); return bean ? `${bean} × ${brew.recipeSnapshot.title}` : brew.recipeSnapshot.title; };
 const dayLabel = (date: Date) => `${date.getMonth() + 1}.${String(date.getDate()).padStart(2, "0")}`;
-const fmtTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-function Bag({ tilt = 0 }: { tilt?: number }) {
-  return <svg className="cm-jr-bag" viewBox="0 0 24 32" aria-hidden="true" style={{ transform: `rotate(${tilt}deg)` }}><path d="M2 4 3 1.5h18L22 4l.6 26.4-3 .8-4-.6-4 .7-4-.7-4 .6-1.6-.8Z" /><rect x="7" y="12" width="10" height="9" rx=".6" /></svg>;
+function DayBags({ brews }: { brews: Brew[] }) {
+  return <span className="cm-jr-bags" aria-hidden="true">{brews.slice(0, 2).map(brew => <BeanBag key={brew.id} beanId={brew.beanId} name="" />)}{brews.length > 2 && <em>+{brews.length - 2}</em>}</span>;
 }
 
 /** 日誌：一週的小月曆、下一杯一句話、一天一篇（原型 v46）。 */
@@ -34,6 +35,8 @@ export function JournalHome() {
   const [data, setData] = useState<ReturnType<JournalService["load"]> | null>(null);
   const [deleting, setDeleting] = useState<SavedBrewPreparation | null>(null), [deleteError, setDeleteError] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
+  const [view, setView] = useState<"list" | "grid">("list"), [weekIndex, setWeekIndex] = useState(3), [picked, setPicked] = useState<string | null>(null), [hint, setHint] = useState("");
+  const weekRail = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null), deleteButton = useRef<HTMLButtonElement | null>(null);
   function reload() { setData(service.load()); setNow(new Date()); }
   useEffect(() => {
@@ -49,6 +52,7 @@ export function JournalHome() {
     const timer = window.setTimeout(() => document.getElementById(`cup-${fresh}`)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), 500);
     return () => window.clearTimeout(timer);
   }, [loaded, fresh]);
+  useEffect(() => { const rail = weekRail.current; if (rail) rail.scrollLeft = rail.scrollWidth; }, [loaded]);
   function closeDialog() { setDeleting(null); setDeleteError(null); deleteButton.current?.focus(); }
   function remove() {
     if (!deleting) return;
@@ -59,7 +63,10 @@ export function JournalHome() {
 
   const cups = data ? groupJournal(data.brews, [], "completed").flatMap(group => group.items).flatMap(item => item.kind === "completed" ? [item.brew] : []) : [];
   const preparations = data?.preparations ?? [];
-  const week = journalWeek(now, cups.map(at)), weekCount = week.reduce((sum, day) => sum + day.count, 0);
+  const weeks = journalWeeks(now, cups.map(at)), shownWeek = weeks[weekIndex] ?? weeks[weeks.length - 1];
+  const weekCount = shownWeek.reduce((sum, day) => sum + day.count, 0);
+  const byDay = new Map<string, Brew[]>();
+  for (const brew of cups) { const key = journalDateKey(at(brew)); byDay.set(key, [...(byDay.get(key) ?? []), brew]); }
   const latest = cups[0];
 
   function nextLine(brew: Brew) {
@@ -73,12 +80,10 @@ export function JournalHome() {
   function entry(brew: Brew) {
     const done = new Date(at(brew)), words = cupTasteWords(brew.flavorFeedback), said = brew.flavorFeedback?.freeformNotes;
     const next = nextTryFromFeedback(brew.flavorFeedback), isNew = brew.id === fresh;
-    return <article className={`cm-jr-entry${isNew ? " is-new" : ""}`} key={brew.id} id={`cup-${brew.id}`}>
+    return <article className={`cm-jr-entry${isNew ? " is-new" : ""}${picked === journalDateKey(at(brew)) ? " is-picked" : ""}`} key={brew.id} id={`cup-${brew.id}`} data-day={journalDateKey(at(brew))}>
       <div className="cm-jr-dh"><i>{dayLabel(done)}</i><span>週{WEEKDAY[done.getDay()]} · {journalTimeOfDay(done)}</span>{isNew && <HandNote className="cm-jr-new">just now</HandNote>}</div>
       <Link className="cm-jr-ph" href={`/journal/${encodeURIComponent(brew.id)}`} aria-label={`打開 ${dayLabel(done)} 這一杯`}>
-        <span className="cm-jr-ph-ti">{brew.recipeSnapshot.title}</span>
-        <span className="cm-jr-still"><Bag /></span>
-        <span className="cm-jr-ph-meta">{brew.actualTotalTimeSeconds == null ? "—" : fmtTime(brew.actualTotalTimeSeconds)} · {brew.brewPlan.coffeeDose.value} g / {brew.brewPlan.waterTotal.value} g</span>
+        <span className="cm-jr-still"><BeanBag beanId={brew.beanId} name={beanOf(brew) ?? ""} /></span>
       </Link>
       {next.title !== "照這樣再沖一次" && <HandNote lang="zh" className="cm-jr-nx">{next.title}</HandNote>}
       <p className="cm-jr-q">{cupHeadline(said, words)}</p>
@@ -87,15 +92,38 @@ export function JournalHome() {
     </article>;
   }
 
+  function onWeekScroll() {
+    const rail = weekRail.current; if (!rail) return;
+    const index = Math.round(rail.scrollLeft / rail.clientWidth);
+    if (index !== weekIndex) setWeekIndex(index);
+  }
+  function pickDay(key: string, count: number) {
+    if (!count) { setHint("那天沒有沖"); window.setTimeout(() => setHint(""), 1800); return; }
+    setPicked(key); setView("list");
+    window.setTimeout(() => document.querySelector(`.cm-jr-entry[data-day="${key}"]`)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), 60);
+  }
+  function grid() {
+    let month = -1;
+    return <div className="cm-jr-grid">{cups.map(brew => {
+      const done = new Date(at(brew)), head = done.getMonth() !== month ? <p className="cm-jr-gm" key={`m-${brew.id}`}>{done.getMonth() + 1} 月</p> : null;
+      month = done.getMonth();
+      return [head, <Link key={brew.id} className="cm-jr-t" href={`/journal/${encodeURIComponent(brew.id)}`} aria-label={`打開 ${dayLabel(done)} 這一杯`}><span className="cm-jr-tp"><BeanBag beanId={brew.beanId} name={beanOf(brew) ?? ""} /></span><i>{dayLabel(done)}</i></Link>];
+    })}</div>;
+  }
+
   return <main className="cm-jr">
-    <header className="cm-jr-top"><h1>日誌</h1><span>{now.getMonth() + 1} 月</span></header>
-    <p className="cm-jr-sub">這週沖了 {weekCount} 杯</p>
-    <ol className="cm-jr-week" aria-label="這週每天沖了幾杯">
-      {week.map(day => <li key={day.key} className={`cm-jr-day${day.future ? " is-future" : ""}${day.today ? " is-today" : ""}`} aria-label={`週${day.weekday} ${day.day} 日，${day.count ? `沖了 ${day.count} 杯` : "沒有沖"}`}>
-        <small aria-hidden="true">{day.weekday}</small><b aria-hidden="true">{day.day}</b>
-        {day.count ? <span className="cm-jr-bags" aria-hidden="true"><Bag />{day.count > 1 && <Bag tilt={7} />}{day.count > 2 && <em>+{day.count - 2}</em>}</span> : <span className="cm-jr-dot" aria-hidden="true" />}
-      </li>)}
-    </ol>
+    <header className="cm-jr-top"><h1>日誌</h1><span key={shownWeek[6].date.getMonth()}>{shownWeek[6].date.getMonth() + 1} 月</span></header>
+    <p className="cm-jr-sub" aria-live="polite">{weekIndex === weeks.length - 1 ? "這週" : `${shownWeek[0].date.getMonth() + 1}/${shownWeek[0].day} 那週`}沖了 {weekCount} 杯</p>
+    <div className="cm-jr-wk" ref={weekRail} onScroll={onWeekScroll} aria-label="一週一週的小月曆，左右滑看前幾週">
+      {weeks.map((week, index) => <ol className="cm-jr-week" key={week[0].key} aria-label={index === weeks.length - 1 ? "這週" : `${week[0].date.getMonth() + 1}/${week[0].day} 那週`}>
+        {week.map(day => { const brews = byDay.get(day.key) ?? [];
+          return <li key={day.key}><button type="button" disabled={day.future} onClick={() => pickDay(day.key, brews.length)} className={`cm-jr-day${day.future ? " is-future" : ""}${day.today ? " is-today" : ""}${picked === day.key ? " is-sel" : ""}`} aria-label={`${day.date.getMonth() + 1} 月 ${day.day} 日，${brews.length ? `沖了 ${brews.length} 杯` : "沒有沖"}`}>
+            <small aria-hidden="true">{day.weekday}</small><b aria-hidden="true">{day.day}{day.today && <svg className="cm-jr-ring" viewBox="0 0 38 36"><path d="M21 4.5C10 3 3 9.5 4 19s9.5 13.5 18 12.5S35.5 24 34 15 25 2.5 13.5 6.2" /></svg>}</b>
+            {brews.length ? <DayBags brews={brews} /> : <span className="cm-jr-dot" aria-hidden="true" />}
+          </button></li>; })}
+      </ol>)}
+    </div>
+    <p className="cm-jr-hint" role="status">{hint}</p>
 
     {data?.brewError && <p className="cm-jr-alert" role="alert">{data.brewError} <button type="button" onClick={reload}>{copy.retry}</button></p>}
     {data?.preparationError && <p className="cm-jr-alert" role="alert">{data.preparationError} <button type="button" onClick={reload}>{copy.retry}</button></p>}
@@ -115,9 +143,10 @@ export function JournalHome() {
     </section>}
 
     <section className="cm-jr-sec" aria-labelledby="cm-jr-all-h">
-      <div className="cm-jr-sec-h"><h2 id="cm-jr-all-h">每一杯</h2></div>
+      <div className="cm-jr-sec-h"><h2 id="cm-jr-all-h">每一杯</h2>{!!cups.length && <div className="cm-jr-vw" role="group" aria-label="怎麼排">
+        <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>一篇篇</button><button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")}>一格格</button></div>}</div>
       {!data ? <p className="cm-jr-empty" role="status">{copy.loading}</p>
-        : cups.length ? cups.map(entry)
+        : cups.length ? (view === "list" ? cups.map(entry) : grid())
         : <div className="cm-jr-empty"><p>還沒有沖過的杯。沖完的每一杯都會留在這裡。</p><Link href="/brew/prepare">去沖一杯 →</Link></div>}
       {!!cups.length && <p className="cm-jr-end">{copy.localNotice}</p>}
     </section>

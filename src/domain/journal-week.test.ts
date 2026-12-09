@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { journalTimeOfDay, journalWeek } from "./journal-week";
+import { journalTimeOfDay, journalWeek, journalWeeks } from "./journal-week";
 
 describe("journal week strip", () => {
   it("runs Monday to Sunday and counts cups per day", () => {
@@ -17,5 +17,15 @@ describe("journal week strip", () => {
   it("says the time of day in words", () => {
     expect(journalTimeOfDay(new Date(2026, 11, 3, 8, 40))).toBe("早上 8:40");
     expect(journalTimeOfDay(new Date(2026, 11, 3, 21, 5))).toBe("晚上 9:05");
+  });
+  it("lays out the last four weeks, oldest first, keeping today and the future marked", () => {
+    const today = new Date(2026, 11, 9, 10);
+    const weeks = journalWeeks(today, [new Date(2026, 10, 20, 8).toISOString()]);
+    expect(weeks).toHaveLength(4);
+    expect(weeks[0][0].date.getDate()).toBe(16);
+    expect(weeks[0].find(day => day.day === 20)?.count).toBe(1);
+    expect(weeks[3].find(day => day.today)?.day).toBe(9);
+    expect(weeks[3].filter(day => day.future).map(day => day.day)).toEqual([10, 11, 12, 13]);
+    expect(weeks[2].some(day => day.today || day.future)).toBe(false);
   });
 });
