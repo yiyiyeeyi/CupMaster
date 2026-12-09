@@ -7,6 +7,8 @@ import type { Brew } from "@/domain";
 import { BrewService } from "@/application/brew-service";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { CoolLater } from "./cooled-tasting";
+import { QrSlip, ShareCards, shareCupLink } from "./share-cards";
+import { shareCupData } from "./share-cup-data";
 import { QUICK_TASTE_TEXT_MAX, QUICK_TASTE_WORDS, cupHeadline, nextTryFromFeedback, quickTasteWordsFrom } from "@/domain/quick-tasting";
 import { WebDictationAdapter } from "@/infrastructure/voice";
 import { guidedWords, type CooledTasting as CooledTastingValue, type CuppingSheet, type GuidedTasting } from "@/domain/cup-tasting";
@@ -32,6 +34,7 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
   const [saving, setSaving] = useState(false), [notice, setNotice] = useState<string | null>(null);
   const [listening, setListening] = useState(false), [heard, setHeard] = useState("");
   const [shown, setShown] = useState(0);
+  const [share, setShare] = useState<"cards" | "qr" | null>(null);
   const lock = useRef(false), dictation = useRef<WebDictationAdapter | null>(null);
 
   useEffect(() => {
@@ -92,6 +95,7 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
   };
   const saveGuide = (guided: GuidedTasting) => saveMode(() => service().saveGuidedTasting(brew.id, guided));
   const saveCooled = (cooled: CooledTastingValue) => { let ok = false; saveMode(() => { const result = service().saveCooled(brew.id, cooled); ok = result.ok; return result; }); return ok; };
+  const shareData = () => shareCupData(brew, cupHeadline(saidText, savedWords), window.location.origin);
   const saveSheet = (sheet: CuppingSheet) => saveMode(() => service().saveCupping(brew.id, sheet));
 
   const saidText = brew.flavorFeedback?.freeformNotes, savedGuide = brew.flavorFeedback?.guided, savedWords = savedGuide ? guidedWords(savedGuide) : quickTasteWordsFrom(brew.flavorFeedback);
@@ -161,8 +165,16 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
             {brew.feedbackStatus === "skipped" && <button type="button" className="cm-taste-link" onClick={() => go("pick")}>補記這杯的味道</button>}
             <div className="cm-taste-rule" aria-hidden="true" />
           </div>
+          <div className="cm-shr cm-taste-a2">
+          <button type="button" onClick={() => setShare("cards")}><svg viewBox="0 0 40 40" aria-hidden="true"><path style={{ ["--l" as string]: 190 }} d="M9 11.5 C 16 10.8, 24 10.6, 31.6 10.9 C 31.9 18, 31.7 25, 31.5 32.2 C 24 32.6, 16 32.5, 8.8 32.3 C 8.4 25, 8.6 18, 9 11.5 M12.5 7.4 C 18 7.1, 24 7.2, 28.4 7.5 M13 26.5 C 17 22, 20 20.5, 22.5 23.5 C 24.5 21.5, 26.5 21.8, 28.6 25" /></svg>做成卡片</button>
+          <button type="button" onClick={() => setShare("qr")}><svg viewBox="0 0 40 40" aria-hidden="true"><path style={{ ["--l" as string]: 260 }} d="M7 7.3 C 10.5 7, 13.5 7.2, 16 7.1 C 16.2 10.2, 16 13.4, 16.1 16 C 13 16.2, 10 16, 7.2 16.1 C 7 13, 7.2 10, 7 7.3 M24 7.2 C 27 7, 30 7.3, 33 7.1 C 33.2 10.4, 32.9 13.2, 33.1 16 C 30 16.1, 27 15.9, 24.1 16.2 C 23.9 13, 24.2 10.2, 24 7.2 M7.1 24 C 10.2 24.2, 13 23.9, 16 24.1 C 16.2 27, 15.9 30.2, 16.1 33 C 13 33.1, 10 32.9, 7.2 33.1 C 7 30, 7.3 27, 7.1 24 M24 24.5 L 26 24.4 M30 24.2 L 33 24.4 M24.2 29 L 28.5 28.9 M31.5 29.2 L 33 29 M24 33 L 26.5 33.1 M29.5 33 L 33 32.9" /></svg>掃碼拿配方</button>
+          <button type="button" onClick={async () => { const note = await shareCupLink(shareData()); if (note) setNotice(note); }}><svg viewBox="0 0 40 40" aria-hidden="true"><path style={{ ["--l" as string]: 140 }} d="M20 25 C 19.6 18, 20.3 11, 20 6 M13.5 12 C 16 9.6, 18 7.6, 20 5.6 C 22.2 7.8, 24.2 9.8, 26.5 12.2 M12 18.5 C 9.5 18.6, 8.6 19.4, 8.7 22 C 8.6 26.4, 8.8 30.2, 9 33.4 C 16 33.8, 24 33.6, 31.2 33.3 C 31.4 28.6, 31.3 23.8, 31 19.2 C 30.6 18.6, 29.6 18.4, 28 18.5" /></svg>傳給朋友</button>
+        </div>
+        {notice && <p className="cm-taste-notice cm-shr-note" role="status">{notice}</p>}
         </div>
         <Link href={`/journal?new=${encodeURIComponent(brew.id)}`} className="cm-taste-save cm-taste-ghost cm-taste-a2">收進日誌</Link>
+        {share === "cards" && <ShareCards data={shareData()} onClose={() => setShare(null)} />}
+        {share === "qr" && <QrSlip url={shareData().url} onClose={() => setShare(null)} />}
       </>}
     </section>
   </main>;
