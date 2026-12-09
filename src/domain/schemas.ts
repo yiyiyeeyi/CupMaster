@@ -1,4 +1,4 @@
-import { cuppingSheetSchema, guidedTastingSchema } from "./cup-tasting";
+import { cooledTastingSchema, cuppingSheetSchema, guidedTastingSchema } from "./cup-tasting";
 import { z } from "zod";
 import { grindSettingSchema, storedGrindSettingSchema } from "./grinders";
 import type { BrewEquipmentDetails } from "./types";
@@ -81,7 +81,7 @@ const flavorFeedbackFields = z.object({
   body: flavorRatingSchema.optional(), clarity: flavorRatingSchema.optional(), aftertaste: flavorRatingSchema.optional(), balance: flavorRatingSchema.optional(),
   flavorNotes: z.array(flavorNoteSchema).refine((notes) => new Set(notes).size === notes.length, "Flavor notes cannot be repeated."),
   freeformNotes: z.string().trim().max(500).transform((value) => value || undefined).optional(),
-  guided: guidedTastingSchema.optional(), cupping: cuppingSheetSchema.optional(),
+  guided: guidedTastingSchema.optional(), cupping: cuppingSheetSchema.optional(), cooled: cooledTastingSchema.optional(),
 });
 export const flavorFeedbackInputSchema=flavorFeedbackFields.extend({stars:flavorRatingSchema});
 export const flavorFeedbackSchema = flavorFeedbackFields.extend({ id: z.string().min(1), brewId: z.string().min(1), createdAt: z.string().datetime(), updatedAt: z.string().datetime() });

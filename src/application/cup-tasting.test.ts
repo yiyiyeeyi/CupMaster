@@ -3,7 +3,8 @@ import { createBrewDraft, createQuickPrepareDefaults } from "./brew-factory";
 import { BrewService } from "./brew-service";
 import { recipeFixtures } from "@/data/fixtures/recipes";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
-import { guidedWords, type GuidedTasting } from "@/domain/cup-tasting";
+import { cooledLine, guidedWords, type GuidedTasting } from "@/domain/cup-tasting";
+import { nextTryFromFeedback } from "@/domain/quick-tasting";
 
 class MemoryStorage { values = new Map<string, string>(); getItem(key: string) { return this.values.get(key) ?? null; } setItem(key: string, value: string) { this.values.set(key, value); } }
 const recipe = recipeFixtures[0], at = "2026-12-09T08:00:00.000Z";
@@ -68,5 +69,22 @@ describe("分次記", () => {
     expect(feedback?.freeformNotes).toBe("很順");
     expect(feedback?.tasteTags).toEqual(["sweet"]);
     expect(feedback?.cupping?.rounds).toHaveLength(1);
+  });
+});
+
+describe("涼了以後", () => {
+  it("adds onto what was said while hot and steers the next cup", () => {
+    const { service } = setup();
+    service.saveGuidedTasting("cup", guided);
+    const result = service.saveCooled("cup", { change: "sourer", note: "還是很好喝", at });
+    expect(result.ok).toBe(true);
+    const feedback = result.ok ? result.value.flavorFeedback : null;
+    expect(feedback?.guided?.smell.words).toEqual(["花香", "水果"]);
+    expect(feedback?.cooled && cooledLine(feedback.cooled)).toBe("變酸了。還是很好喝。");
+    expect(nextTryFromFeedback(feedback).title).toBe("磨細一格就好");
+  });
+  it("needs a choice or a sentence", () => {
+    const { service } = setup();
+    expect(service.saveCooled("cup", { at }).ok).toBe(false);
   });
 });

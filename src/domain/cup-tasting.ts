@@ -81,3 +81,19 @@ export function guidedWords(guided: GuidedTasting | undefined): string[] {
 export function cupTasteWords(feedback: Pick<FlavorFeedback, "flavorNotes" | "tasteTags" | "guided"> | null | undefined): string[] {
   return feedback?.guided ? guidedWords(feedback.guided) : quickTasteWordsFrom(feedback);
 }
+
+/** 涼了以後（原型 end.html「十分鐘後」）：跟熱的時候比，變了什麼。 */
+export const COOLED_CHANGES = [{ key: "sweeter", label: "更甜了" }, { key: "same", label: "差不多" }, { key: "sourer", label: "變酸了" }, { key: "bitterer", label: "變苦了" }] as const;
+export type CooledChange = (typeof COOLED_CHANGES)[number]["key"];
+export const cooledTastingSchema = z.object({
+  change: z.enum(["sweeter", "same", "sourer", "bitterer"]).optional(),
+  note: z.string().trim().max(200).optional(),
+  at: z.iso.datetime(),
+}).refine(value => value.change !== undefined || !!value.note, { message: "涼了以後至少選一個或寫一句。" });
+export type CooledTasting = z.infer<typeof cooledTastingSchema>;
+
+/** 「變酸了。還是很好喝。」 */
+export function cooledLine(cooled: CooledTasting): string {
+  const label = COOLED_CHANGES.find(item => item.key === cooled.change)?.label;
+  return `${label ? `${label}。` : ""}${cooled.note ? cooled.note.replace(/[。.]?$/, "。") : ""}`;
+}

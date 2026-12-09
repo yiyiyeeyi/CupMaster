@@ -9,7 +9,7 @@ import type { BrewAnalysisProvider } from "./brew-analysis-provider";
 import { RuleBasedBrewAnalysisProvider } from "./rule-based-brew-analysis-provider";
 import { calculateActiveSeconds } from "@/domain/brew-timer";
 import { QUICK_TASTE_TEXT_MAX, quickTastingFields } from "@/domain/quick-tasting";
-import { cuppingImpression, cuppingSheetSchema, guidedFeedbackFields, guidedTastingSchema, roundFilled, type CuppingSheet, type GuidedTasting } from "@/domain/cup-tasting";
+import { cooledTastingSchema, cuppingImpression, cuppingSheetSchema, guidedFeedbackFields, guidedTastingSchema, roundFilled, type CooledTasting, type CuppingSheet, type GuidedTasting } from "@/domain/cup-tasting";
 import type { BrewRepository, BrewWriteResult } from "@/repositories/brew-repository";
 
 export type BrewDomainErrorCode = "brew_not_found" | "invalid_execution_status" | "no_stages" | "invalid_stage_order" | "duplicate_stage_completion" | "stages_incomplete" | "already_completed" | "already_saved" | "invalid_quick_rating" | "invalid_feedback" | "feedback_not_found" | "already_skipped" | "invalid_record_details" | "analysis_already_pending" | "invalid_analysis_input" | "invalid_analysis_result" | "analysis_provider_failed" | "persistence_failed";
@@ -222,6 +222,13 @@ export class BrewService {
     if (!parsed.success) return this.feedbackInvalid(brewId, parsed.error.issues[0]?.message);
     if (!parsed.data.rounds.length) return this.writeTasting(brewId, null);
     return this.writeTasting(brewId, { cupping: parsed.data, overallImpression: cuppingImpression(parsed.data) });
+  }
+
+  /** 涼了以後：跟熱的時候放在同一杯。 */
+  saveCooled(brewId: string, cooled: CooledTasting): BrewOperationResult {
+    const parsed = cooledTastingSchema.safeParse(cooled);
+    if (!parsed.success) return this.feedbackInvalid(brewId, parsed.error.issues[0]?.message);
+    return this.writeTasting(brewId, { cooled: parsed.data });
   }
 
   private feedbackInvalid(brewId: string, message: string | undefined): BrewOperationResult {

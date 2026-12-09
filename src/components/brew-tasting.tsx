@@ -6,9 +6,10 @@ import { useRouter } from "next/navigation";
 import type { Brew } from "@/domain";
 import { BrewService } from "@/application/brew-service";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
+import { CoolLater } from "./cooled-tasting";
 import { QUICK_TASTE_TEXT_MAX, QUICK_TASTE_WORDS, cupHeadline, nextTryFromFeedback, quickTasteWordsFrom } from "@/domain/quick-tasting";
 import { WebDictationAdapter } from "@/infrastructure/voice";
-import { guidedWords, type CuppingSheet, type GuidedTasting } from "@/domain/cup-tasting";
+import { guidedWords, type CooledTasting as CooledTastingValue, type CuppingSheet, type GuidedTasting } from "@/domain/cup-tasting";
 import { CuppingChange, TastingGuide, TastingPick, TastingSheet } from "./tasting-modes";
 import "./tasting-v46.css";
 
@@ -90,6 +91,7 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
     setState({ status: "ready", brew: result.value, step: "end" });
   };
   const saveGuide = (guided: GuidedTasting) => saveMode(() => service().saveGuidedTasting(brew.id, guided));
+  const saveCooled = (cooled: CooledTastingValue) => { let ok = false; saveMode(() => { const result = service().saveCooled(brew.id, cooled); ok = result.ok; return result; }); return ok; };
   const saveSheet = (sheet: CuppingSheet) => saveMode(() => service().saveCupping(brew.id, sheet));
 
   const saidText = brew.flavorFeedback?.freeformNotes, savedGuide = brew.flavorFeedback?.guided, savedWords = savedGuide ? guidedWords(savedGuide) : quickTasteWordsFrom(brew.flavorFeedback);
@@ -155,6 +157,7 @@ export function BrewTasting({ brewId, edit = false }: { brewId: string; edit?: b
             <h2 className="cm-taste-next">{next.title}</h2>
             <p className="cm-taste-sub">{next.detail}</p>
             <p className="cm-taste-sub">{meta}</p>
+            {!(cupping && cupping.rounds.length) && <CoolLater cooled={brew.flavorFeedback?.cooled} hot={brew.feedbackStatus === "completed" ? cupHeadline(saidText, savedWords) : ""} bean={bean} saving={saving} onSave={saveCooled} />}
             {brew.feedbackStatus === "skipped" && <button type="button" className="cm-taste-link" onClick={() => go("pick")}>補記這杯的味道</button>}
             <div className="cm-taste-rule" aria-hidden="true" />
           </div>

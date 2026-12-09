@@ -8,7 +8,7 @@ import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { BeanBag } from "./bean-bag";
 import { useCupSharing } from "./share-cup-toggle";
 import { CuppingChange } from "./tasting-modes";
-import { CUPPING_PHASES } from "@/domain/cup-tasting";
+import { CUPPING_PHASES, cooledLine } from "@/domain/cup-tasting";
 import { cupCopy as copy } from "./cup-copy";
 import "./cup-v46.css";
 import { cupTasteWords } from "@/domain/cup-tasting";
@@ -65,6 +65,11 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
       <h2 id="cm-cup-cva">分次記</h2>
       <p className="cm-cup-sub">{f.cupping.rounds.map(round => `${CUPPING_PHASES.find(item => item.key === round.phase)?.label}${round.liking !== undefined ? ` 喜歡 ${round.liking}` : ""}${round.note ? `：${round.note}` : ""}`).join("　")}</p>
       <CuppingChange rounds={Object.fromEntries(f.cupping.rounds.map(round => [round.phase, round]))} phases={f.cupping.rounds.map(round => round.phase)} />
+    </section>}
+
+    {f?.cooled && <section className="cm-cup-sec" aria-labelledby="cm-cup-cool">
+      <h2 id="cm-cup-cool">涼了以後</h2>
+      <p className="cm-cup-sub">{cooledLine(f.cooled)}</p>
     </section>}
 
     <section className="cm-cup-sec" aria-labelledby="cm-cup-used">

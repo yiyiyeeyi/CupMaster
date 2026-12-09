@@ -51,7 +51,10 @@ export function quickNextTry(words: readonly string[]): QuickNextTry {
 }
 
 /** 從存好的回饋算下一杯：一句話、慢慢品都看同一組標籤（酸、苦、澀）。 */
-export function nextTryFromFeedback(feedback: Pick<FlavorFeedback, "tasteTags"> | null | undefined): QuickNextTry {
+export function nextTryFromFeedback(feedback: Pick<FlavorFeedback, "tasteTags" | "cooled"> | null | undefined): QuickNextTry {
+  // 涼了以後變酸／變苦，比熱的時候的感覺更能說明萃取（原型 end.html）。
+  if (feedback?.cooled?.change === "sourer") return { title: "磨細一格就好", detail: "涼了變酸，研磨調細一格，其他不用動。" };
+  if (feedback?.cooled?.change === "bitterer") return { title: "磨粗一格就好", detail: "涼了變苦，研磨調粗一格，其他不用動。" };
   const tags = feedback?.tasteTags ?? [];
   return quickNextTry([...(tags.includes("sour") ? ["有點酸"] : []), ...(tags.includes("bitter") || tags.includes("astringent") ? ["有點苦"] : [])]);
 }

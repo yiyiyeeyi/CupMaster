@@ -164,3 +164,35 @@ main.cm-taste-page { padding: 0; min-height: 100svh; background: var(--color-pho
 .cm-tm-pen .ring { stroke-dasharray: 620; stroke-dashoffset: 620; animation: cm-pen-ring 2.4s ease-out .3s forwards; }
 @keyframes cm-pen-ring { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .cm-tm-pen * { animation: none !important; stroke-dashoffset: 0 !important; opacity: .8 !important; } }
+/* 十分鐘後：涼了以後（原型 end.html .later / .ntf / .cool） */
+.cm-cool-later { margin-top: 14px; font-size: 13px; color: rgba(255,255,255,.62); }
+.cm-taste .cm-cool-later button { position: relative; color: #fff; margin-left: 2px; }
+.cm-cool-later button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: rgba(255,255,255,.7); }
+.cm-cool-n { margin-top: 14px; font: 400 19px/1.7 var(--font-serif, "Noto Serif TC", serif); color: #fff; }
+.cm-cool-n small { display: block; font: 11px var(--font-sans, "Noto Sans TC", sans-serif); color: rgba(255,255,255,.62); letter-spacing: .06em; margin-bottom: 2px; }
+.cm-cool-ntf { position: fixed; left: 50%; width: min(370px, calc(100% - 20px)); transform: translateX(-50%); top: -90px; z-index: 60; border: 0; cursor: pointer; text-align: left; background: rgba(40,36,32,.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-radius: 16px; padding: 10px 14px; color: #fff; font-size: 13px; line-height: 1.5; transition: top .9s cubic-bezier(.22,.61,.36,1); }
+.cm-cool-ntf b { display: block; font-weight: 500; font-size: 11px; color: rgba(255,255,255,.62); }
+.cm-cool-ntf span { display: block; }
+.cm-cool-ntf.is-on { top: calc(10px + env(safe-area-inset-top)); }
+.cm-cool { position: absolute; inset: 0; z-index: 8; background: linear-gradient(rgba(22,18,14,0), rgba(22,18,14,.2) 24%, rgba(22,18,14,.82) 48%, rgba(22,18,14,.95)); display: flex; flex-direction: column; justify-content: flex-end; color: #fff; animation: cm-cool-in 1.2s ease both; }
+@keyframes cm-cool-in { from { opacity: 0; } }
+.cm-cool-in { padding: 0 30px calc(34px + env(safe-area-inset-bottom)); }
+.cm-cool-meta { font-size: 12px; color: rgba(255,255,255,.62); }
+.cm-cool h2 { margin: 8px 0 6px; font: 400 28px/1.4 var(--font-serif, "Noto Serif TC", serif); }
+.cm-cool-was { font-size: 13px; color: rgba(255,255,255,.62); line-height: 1.7; }
+.cm-cool-was q { color: #fff; quotes: "「" "」"; }
+.cm-cool-ops { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 22px 0 4px; }
+.cm-taste .cm-cool-ops button, .cm-cool-ops button { position: relative; font: 400 20px var(--font-serif, "Noto Serif TC", serif); color: rgba(255,255,255,.62); padding-bottom: 6px; min-height: 44px; transition: color .6s; }
+.cm-taste .cm-cool-ops button[aria-pressed="true"] { color: #fff; }
+.cm-cool-ops svg { position: absolute; left: -2px; bottom: 4px; width: calc(100% + 4px); height: 8px; opacity: 0; }
+.cm-cool-ops path { stroke: #fff; stroke-width: 1.4; fill: none; stroke-linecap: round; stroke-dasharray: 130; stroke-dashoffset: 130; }
+.cm-cool-ops button[aria-pressed="true"] svg { opacity: 1; }
+.cm-cool-ops button[aria-pressed="true"] path { animation: cm-cool-du 1.2s ease-in-out forwards; }
+@keyframes cm-cool-du { to { stroke-dashoffset: 0; } }
+.cm-cool input { width: 100%; margin-top: 18px; background: none; border: none; border-bottom: 1px solid rgba(255,255,255,.3); color: #fff; font: 15px var(--font-sans, "Noto Sans TC", sans-serif); padding: 8px 0; outline: none; }
+.cm-cool input::placeholder { color: rgba(255,255,255,.3); }
+.cm-taste .cm-cool-ok, .cm-cool-ok { display: block; width: 100%; margin-top: 28px; padding: 13px 0; border: 1px solid rgba(255,255,255,.85); font: 400 16px var(--font-serif, "Noto Serif TC", serif); letter-spacing: .12em; color: #fff; background: rgba(255,255,255,.06); }
+.cm-cool-skip { display: block; margin: 14px auto 0; font-size: 13px; color: rgba(255,255,255,.62); min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .cm-cool, .cm-cool-ntf { animation: none; transition: none; } .cm-cool-ops path { stroke-dashoffset: 0; animation: none !important; } }
+.cm-taste:has(.cm-cool) :is(.cm-taste-body, .cm-taste-top, .cm-taste-save) * , .cm-taste:has(.cm-cool) :is(.cm-taste-top, .cm-taste-save) { visibility: hidden; }
+.cm-taste:has(.cm-cool) .cm-taste-body .cm-cool, .cm-taste:has(.cm-cool) .cm-taste-body .cm-cool * { visibility: visible; }
