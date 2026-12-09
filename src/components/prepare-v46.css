@@ -116,16 +116,19 @@
 
 /* 這杯想要 */
 .cm-prep-want { padding: 34px 0 22px; border-bottom: var(--line-hair) solid var(--color-border); }
-.cm-prep-want .cm-prep-gh .r { font-size: 12.5px; }
+.cm-prep-want .cm-prep-gh .r { font-size: 13px; color: var(--color-text-muted); }
 .cm-prep-tags { display: flex; gap: 8px; overflow-x: auto; margin: 12px calc(-1 * var(--gutter)) 0; padding: 4px var(--gutter); scrollbar-width: none; }
 .cm-prep-tags::-webkit-scrollbar { display: none; }
 .cm-prep-chip { flex: none; min-width: 0; white-space: nowrap; }
+.cm-prep .cm-chip.cm-prep-chip { height: 38px; padding: 0 16px; font-size: 14px; color: var(--color-text-muted); --outline-color: var(--color-border-strong); transition: transform var(--dur-slow) var(--ease-out), color var(--dur-base); }
+.cm-prep .cm-chip.cm-prep-chip:active { transform: scale(.92); transition-duration: .1s; }
+.cm-prep .cm-chip.cm-prep-chip[data-pressed] { color: var(--color-on-primary); }
 .cm-prep-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .cm-prep-say { display: flex; align-items: center; gap: 6px; height: var(--input-h); margin-top: 12px; padding: 0 5px 0 16px; border-radius: var(--radius-pill);
   background: var(--color-surface-sunk); transition: background var(--dur-base), box-shadow var(--dur-base); }
 .cm-prep-say:focus-within, .cm-prep-say.listen { background: var(--color-surface); box-shadow: inset 0 0 0 1.2px var(--color-text); }
 .cm-prep-say input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 400 var(--text-input) var(--font-ui); color: var(--color-text); }
-.cm-prep-say input::placeholder { color: var(--color-text-faint); }
+.cm-prep-say input::placeholder { color: var(--color-text-muted); }
 .cm-prep-mic { width: 38px; height: 38px; flex: none; border: 0; padding: 0; border-radius: var(--radius-pill); background: transparent; box-shadow: inset 0 0 0 1px var(--color-border-strong);
   display: grid; place-items: center; cursor: pointer; transition: transform var(--dur-slow) var(--ease-out), background var(--dur-base); }
 .cm-prep-mic:active { transform: scale(.86); transition-duration: .1s; }

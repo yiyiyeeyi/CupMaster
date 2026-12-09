@@ -58,15 +58,30 @@ main.cm-me, main.cm-set { min-height: 100svh; max-width: 440px; margin: 0 auto; 
 .cm-me-plans small { font-size: 12.5px; color: var(--color-text-muted); }
 
 /* 設定 */
-.cm-set-top { display: flex; align-items: center; height: 56px; }
-.cm-set-top a { min-height: 44px; display: flex; align-items: center; font-size: 14px; }
-.cm-set h1 { font: 400 30px var(--font-serif); margin-top: 4px !important; }
-.cm-set-sec { margin-top: 30px; }
-.cm-set-sec h2 { font: 400 13px var(--font-ui); color: var(--color-text-muted); margin-bottom: 6px !important; }
-.cm-set-rows { border-top: 1px solid var(--color-border); }
-.cm-set-rows > * { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--color-border); font-size: 15px; }
-.cm-set-rows small { display: block; font-size: 12.5px; color: var(--color-text-muted); line-height: 1.5; }
-.cm-set-rows .is-danger { color: var(--color-danger); }
-.cm-set-rows button { width: 100%; text-align: left; }
-.cm-set-note { margin-top: 10px !important; font-size: 12.5px; line-height: 1.6; color: var(--color-text-muted); }
+/* 設定（原型 v46 .pgh / .meset） */
+.cm-set-top { height: 56px; display: flex; align-items: center; gap: 8px; margin-left: -8px; }
+.cm-set-top .bk { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; }
+.cm-set-top .bk svg { width: 20px; height: 20px; fill: none; stroke: var(--color-text); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.cm-set h1 { font: 400 24px var(--font-serif); }
+.cm-set > h2 { margin: 26px 0 2px !important; font: 400 12px var(--font-ui); letter-spacing: .14em; color: var(--color-text-muted); }
+.cm-set > h2:first-of-type { margin-top: 12px !important; }
+.cm-set > h2 small { margin-left: 10px; letter-spacing: 0; font-size: 12px; color: var(--color-text-faint); }
+.cm-set .setrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 58px; padding: 8px 0; border-bottom: 1px solid var(--color-border); font-size: 15px; text-align: left; color: var(--color-text); }
+.cm-set .setrow > span:first-child { flex: 1; min-width: 0; }
+.cm-set .setrow small { display: block; margin-top: 2px; font-size: 12px; color: var(--color-text-muted); }
+.cm-set .setrow em { flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-size: 14px; color: var(--color-text-muted); }
+.cm-set .setrow .cv { flex: none; margin-left: -6px; font-size: 17px; color: var(--color-text-faint); }
+.cm-set :is(a, button).setrow:active { background: var(--color-surface-sunk); }
+.cm-set .setrow.is-danger { color: var(--color-danger); font-size: 13px; }
+.cm-set button.setrow:disabled { cursor: default; }
+.cm-set-opts { padding-left: 14px; border-left: 1px solid var(--color-border); margin-left: 2px; }
+.cm-set-opts .setrow { min-height: 52px; font-size: 14px; }
+.cm-set .mck { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--color-text); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .3s ease; }
+.cm-set .mck.on { stroke-dashoffset: 0; }
+.cm-set .sw { flex: none; position: relative; width: 50px; height: 30px; border-radius: 15px; background: var(--color-border-strong); transition: background .3s; }
+.cm-set .sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); transition: transform var(--dur-slow, .45s) var(--ease-out, ease); }
+.cm-set .sw[aria-checked="true"] { background: var(--color-primary); }
+.cm-set .sw[aria-checked="true"]::after { transform: translateX(20px); }
+.cm-set .cm-set-out { display: block; width: 100%; height: 52px; margin-top: 30px; border-radius: 26px; box-shadow: inset 0 0 0 1px var(--color-border-strong); font-size: 15px; }
+.cm-set-note { margin-top: 12px !important; text-align: center; font-size: 12.5px; line-height: 1.6; color: var(--color-text-muted); }
 .cm-me-login + * { border-top: 1px solid var(--color-border); padding-top: 28px; }
