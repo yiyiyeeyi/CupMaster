@@ -43,3 +43,8 @@ main.cm-cup { position: relative; min-height: 100svh; max-width: var(--page-max,
 .cm-cup-use:disabled { opacity: .6; cursor: default; }
 .cm-cup.is-fresh .cm-cup-qt { animation: cm-cup-in .6s var(--ease-out, ease) both; }
 @keyframes cm-cup-in { from { opacity: 0; transform: translateY(8px); } }
+.cm-cup-tb.is-split { right: 12px; justify-content: space-between; }
+.cm-cup-sv { border: 0; padding: 0; cursor: pointer; }
+.cm-cup-sv svg { transition: fill .3s; }
+.cm-cup-sv.on svg { fill: var(--color-text); }
+a.cm-cup-use { display: grid; place-items: center; color: var(--color-on-primary); }
