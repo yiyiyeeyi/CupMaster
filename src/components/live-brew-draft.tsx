@@ -12,6 +12,7 @@ import { BrewBackButton } from "./brew-back-button";
 import { LiveBrewWakeLock } from "./live-brew-wake-lock";
 import { BrewTimers } from "./brew-timers";
 import { GuidedBrewV1 } from "./guided-brew-v1";
+import { useLiveLayout } from "./live-layout";
 import { LiveBrewHud, LivePauseSheet } from "./live-brew-hud";
 import { PourPathGuide } from "./pour-path-guide";
 import { brewSheetCopy as sheetCopy } from "./brew-sheet-copy";
@@ -36,6 +37,7 @@ export function LiveBrewDraft({ brewId }: { brewId: string }) {
   const [state, setState] = useState<ViewState>({ status: "loading" });const actionLock = useRef(false); const [acting, setActing] = useState(false); const router = useRouter();
   const [interruption] = useState(() => new BrewInterruptionService(new LocalBrewRepository(), new LocalLiveBrewRepository()));
   const redirecting = useRef(false);
+  const [layout, setLayout] = useLiveLayout();
   const [clock, setClock] = useState(()=>Date.now());
   useEffect(()=>{const timer=window.setInterval(()=>setClock(Date.now()),1000);return()=>window.clearInterval(timer);},[]);
   const reload = useCallback(() => {
@@ -86,7 +88,7 @@ export function LiveBrewDraft({ brewId }: { brewId: string }) {
   const title = [snapshot.bean?.name, snapshot.title, snapshot.dripper.value].filter(Boolean).join(" · ");
   const stageSeconds = calculateStageElapsedSeconds(brew.currentStageStartedAt, brew.pausedAt ? Date.parse(brew.pausedAt) : clock, brew.currentStagePausedSeconds);
   const discard = () => { if (actionLock.current) return; actionLock.current = true; const result = interruption.discard(brew.id, brew.executionRun ?? 1); if (result.ok) router.replace(`/brew/${brew.id}/prepare`); else { setState({ ...state, notice: result.message }); actionLock.current = false; } };
-  return <main className="cm-live-page"><LiveBrewHud title={title} stage={current?.title ?? sheetCopy.complete} target={current?.targetWaterGrams} drain={current?.pourMethod === "drain"} instruction={current?.instruction ?? sheetCopy.complete}
+  return <main className="cm-live-page"><LiveBrewHud layout={layout} onLayoutChange={setLayout} title={title} stage={current?.title ?? sheetCopy.complete} target={current?.targetWaterGrams} drain={current?.pourMethod === "drain"} instruction={current?.instruction ?? sheetCopy.complete}
     elapsed={<BrewTimers accumulatedPauseSeconds={brew.accumulatedPauseSeconds} currentStagePausedSeconds={brew.currentStagePausedSeconds} pausedAt={brew.pausedAt} completedSeconds={brew.actualTotalTimeSeconds} currentStageStartedAt={brew.currentStageStartedAt} running={brew.executionStatus !== "completed"} startedAt={brew.startedAt} />}
     expected={formatDuration(snapshot.expectedTimeSeconds.value)} pourPathPlayback={createPourPathPlaybackProps(current, stageSeconds)} renderPourPath={(props) => <PourPathGuide {...props} paused={paused} />}
     progress={steps.map((step,index)=>({id:step.id,name:step.title,current:index===brew.currentStageOrder,completed:brew.stageResults.some(result=>result.stageId===step.id),duration:step.pourMethod === "drain" ? undefined : step.durationSeconds,fraction:index===brew.currentStageOrder && step.durationSeconds && step.pourMethod !== "drain" ? Math.min(1,stageSeconds/step.durationSeconds) : 0}))}
