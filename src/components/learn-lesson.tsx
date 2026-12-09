@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { markLearned } from "@/repositories/local-me-extras";
 import { LEARN_TOPICS, LearnIcon, type LearnKey } from "./learn-topics";
 import "./learn-v46.css";
 
@@ -112,6 +113,7 @@ function FirstBrew() {
 }
 
 export function LearnLesson({ topic }: { topic: LearnKey }) {
+  useEffect(() => { markLearned(topic); }, [topic]);
   if (topic === "first") return <FirstBrew />;
   const lesson = LESSONS[topic], order = LEARN_TOPICS.findIndex(item => item.key === topic), next = LEARN_TOPICS[(order + 1) % LEARN_TOPICS.length];
   return <main className="cm-ls">

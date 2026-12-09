@@ -85,3 +85,25 @@ main.cm-me, main.cm-set { min-height: 100svh; max-width: var(--page-max, 440px);
 .cm-set .cm-set-out { display: block; width: 100%; height: 52px; margin-top: 30px; border-radius: 26px; box-shadow: inset 0 0 0 1px var(--color-border-strong); font-size: 15px; }
 .cm-set-note { margin-top: 12px !important; text-align: center; font-size: 12.5px; line-height: 1.6; color: var(--color-text-muted); }
 .cm-me-login + * { border-top: 1px solid var(--color-border); padding-top: 28px; }
+
+/* 我的器材（原型 me.js .gr）：一行一個，點了直接換 */
+.cm-me-gr { margin-top: 10px; }
+.cm-me-gr button { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center; width: 100%; min-height: 56px; padding: 14px 0; border: 0; border-bottom: 1px solid var(--color-border); background: none; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
+.cm-me-gr button:active { background: var(--color-surface-sunk); }
+.cm-me-gr button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.cm-me-gr svg { width: 26px; height: 26px; fill: none; stroke: var(--color-text); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.cm-me-gr span { font-size: 13px; color: var(--color-text-muted); }
+.cm-me-gr b { font: 400 17px var(--font-serif); text-align: right; transition: opacity .2s, transform .35s cubic-bezier(.3, 1.4, .5, 1); }
+.cm-me-gr b.is-sw { animation: cm-me-sw .32s ease; }
+@keyframes cm-me-sw { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: none; } }
+
+/* 學手沖進度 */
+.cm-me-sec h2.cm-me-h2row { display: flex; justify-content: space-between; align-items: baseline; }
+.cm-me-h2row a { font: 400 13px var(--font-sans); color: var(--color-text-muted); padding: 6px 0 6px 12px; text-decoration: none; min-height: 32px; }
+.cm-me-lrn { display: flex; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.cm-me-lrn li { flex: 1; min-width: 0; }
+.cm-me-lrn a { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0; min-height: 48px; font-size: 11.5px; color: var(--color-text-muted); text-decoration: none; }
+.cm-me-lrn a .cm-learn-ic { width: 26px; height: 26px; fill: none; stroke: var(--color-text-faint, var(--color-border-strong)); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.cm-me-lrn a.is-ok { color: var(--color-text); }
+.cm-me-lrn a.is-ok .cm-learn-ic { stroke: var(--color-text); }
+@media (prefers-reduced-motion: reduce) { .cm-me-gr b.is-sw { animation: none; } }
