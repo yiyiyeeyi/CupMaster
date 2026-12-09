@@ -6,7 +6,8 @@ import { beanBrews, beanDisplayName, roastAgeDays, roastAgeNote } from "@/domain
 import { cupHeadline, quickTasteWordsFrom } from "@/domain/quick-tasting";
 import { beanCopy as copy } from "./bean-copy";
 import { bestStars } from "@/domain/brew-ratings";
-import { PaperBag } from "./paper-bag";
+import { BeanBag } from "./bean-bag";
+import { BagPhotoCapture } from "./bag-photo-capture";
 import "./cabinet-v46.css";
 
 const dayLabel = (at: string) => { const date = new Date(at); return `${date.getMonth() + 1}.${String(date.getDate()).padStart(2, "0")}`; };
@@ -37,9 +38,10 @@ export function BeanDetailPage({ beanId }: { beanId: string }) {
     <header className="cm-bean-top"><Link href="/collection">‹ 豆櫃</Link><Link href={`/beans/${id}/edit`}>{copy.edit}</Link></header>
     <div className="cm-bean-stage" aria-hidden="true">
       {days !== null && <span className="cm-cab-day">day {days}</span>}
-      <PaperBag name={name} className="cm-bean-big" />
+      <BeanBag beanId={bean.id} name={name} className="cm-bean-big" />
       <span className="cm-bean-shelf" />
     </div>
+    <BagPhotoCapture beanId={bean.id} />
     <h1 className="cm-bean-name">{name}</h1>
     {(bean.roaster || bean.roastLevel) && <p className="cm-bean-ro">{[bean.roaster, bean.roastLevel].filter(Boolean).join(" · ")}</p>}
     {!!bean.flavors?.length && <p className="cm-bean-flv"><small>風味</small>{bean.flavors.join(" · ")}</p>}

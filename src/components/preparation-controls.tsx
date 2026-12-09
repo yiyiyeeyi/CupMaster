@@ -13,7 +13,7 @@ import { pourMethodSchema } from "@/domain/schemas";
 import { formatGrindSetting, grinders, grinderDefinition, switchGrinderSetting, type GrindSetting } from "@/domain/grinders";
 import { roastAgeDays } from "@/domain/beans";
 import { BREW_GOAL_CHIPS, BREW_GOAL_MAX, composeBrewGoal, parseBrewGoal, toggleBrewGoalChip } from "@/domain/brew-goal";
-import { PaperBag } from "./paper-bag";
+import { BeanBag } from "./bean-bag";
 import { WebDictationAdapter } from "@/infrastructure/voice";
 import { GrinderSettingPicker } from "./grinder-setting-picker";
 import { GrindRulerDial } from "./grind-ruler-dial";
@@ -128,7 +128,7 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
     <div className="cm-prep-hero" aria-hidden="true"><Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" /></div>
     <div className="cm-prep-bean">
       {bean
-        ? pickBean(<PaperBag className="cm-prep-bag" name={bean.name} />)
+        ? pickBean(<BeanBag beanId={seed.beanId} className="cm-prep-bag" name={bean.name} />)
         : pickBean(<span className="cm-prep-pickbean"><b aria-hidden="true">＋</b>選今天的豆子</span>)}
     </div>
     {roastDays !== null && <span className="cm-prep-hnote" aria-hidden="true">烘焙後 {roastDays} 天</span>}

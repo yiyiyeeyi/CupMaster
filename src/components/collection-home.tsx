@@ -5,6 +5,7 @@ import { CollectionService } from "@/application/collection-service";
 import { beanDisplayName, roastAgeDays } from "@/domain/beans";
 import { beanCopy as copy } from "./bean-copy";
 import { PaperBag } from "./paper-bag";
+import { BeanBag } from "./bean-bag";
 import "./cabinet-v46.css";
 
 /** 豆櫃：層板上的豆袋，點一包就拿出來（原型 v46）。 */
@@ -47,7 +48,7 @@ export function CollectionHome() {
           const days = roastAgeDays(bean.roastDate, today), name = beanDisplayName(bean);
           return <li key={bean.id}><Link className="cm-cab-bag" href={`/beans/${encodeURIComponent(bean.id)}`} aria-label={`${name}${bean.roaster ? `，${bean.roaster}` : ""}${days !== null ? `，烘焙後第 ${days} 天` : ""}`}>
             {days !== null && <span className="cm-cab-day" aria-hidden="true">day {days}</span>}
-            <PaperBag name={name} />
+            <BeanBag beanId={bean.id} name={name} />
             <span className="cm-cab-nm" aria-hidden="true"><b>{name}</b>{[bean.roaster, count ? `沖過 ${count} 次` : null].filter(Boolean).join(" · ")}</span>
           </Link></li>;
         })}</ul>
