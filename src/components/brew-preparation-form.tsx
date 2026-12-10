@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { TopBar, TopBarIcon } from "./top-bar";
 import { useRouter } from "next/navigation";
 import { LocalBeanRepository } from "@/repositories/local-bean-repository";
 import { selectPreparationBean } from "@/application/bean-service";
@@ -25,7 +26,7 @@ const emptyRecipes: Recipe[] = [];
 export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, preparationId, recipe, recipes = emptyRecipes, quick = false, returnTo }: { beanId?:string; sourceBrewId?: string; recommendationId?: string; preparationId?: string; recipe?: Recipe; recipes?: Recipe[]; quick?: boolean; returnTo?: string }) {
   const router = useRouter(), lock = useRef(false);
   const [seed, setSeed] = useState<PreparationSeed | null>(null), [error, setError] = useState<string | null>(null), [outdated, setOutdated] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null), [switched, setSwitched] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null), [switched, setSwitched] = useState(false), [kept, setKept] = useState(0);
   const [service] = useState(() => new BrewPreparationService(new LocalBrewRepository(), new LocalBrewPreparationRepository()));
   const savedId = useRef<string | null>(preparationId ?? null);
   // 我的配方存在這支手機上：載入後放進「換沖法」裡一起選
@@ -48,14 +49,17 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
     if (saveOnly) {
       const id = savedId.current ?? crypto.randomUUID(); savedId.current = id;
       const result = new LocalBrewPreparationRepository().save(seed, id, new Date().toISOString());
-      if (result.ok) { router.push("/journal"); return; } else setError(result.message);
+      if (result.ok) setKept(Date.now()); else setError(result.message);
     } else { const result = service.create(seed, seed.sourcePreparationId); if (result.ok) { const to = `/brew/${result.value.id}`; const button = document.querySelector<HTMLElement>(".cm-prep-cta"); if (button) expandIntoBrew(button, () => router.push(to)); else router.push(to); return; } else setError(result.message); }
     lock.current = false;
   }
   const back = returnTo ? safePrepareReturnTo(returnTo) : quick ? "/discover" : recipe ? `/recipes/${recipe.id}` : sourceBrewId ? `/journal/${sourceBrewId}${recommendationId ? "/analysis" : ""}` : "/journal";
   if (!seed) return <main className="state-page"><h1>Quick Prepare</h1><p role="status">{error ?? copy.loading}</p>{quick && error && beginnerRecipe(recipes) && <button type="button" className="secondary-button" onClick={() => { const fallback = beginnerRecipe(recipes); if (fallback) { setSeed(preparationFromRecipe(fallback, habits.current)); setNotice(error); setError(null); } }}>{startCopy.useBeginner}</button>}<Link href={back}>←</Link></main>;
   return <main className="cm-prep">
-    <PrepareTopBar back={back} title={seed.snapshot.bean?.name ?? seed.snapshot.title} />
+    <PrepareTopBar back={back} title={seed.snapshot.bean?.name ?? seed.snapshot.title}>
+      <button type="button" className={kept ? "cm-tb-btn on" : "cm-tb-btn"} aria-label={prepareCopy.saveLater} onClick={() => start(true)}>{TopBarIcon.save}</button>
+    </PrepareTopBar>
+    {kept > 0 && <p key={kept} className="cm-tb-toast" role="status">存起來了</p>}
     <form onSubmit={event=>{event.preventDefault();start();}}>
       <PreparationControls key={seed.plan.sourceRecipeId+":"+seed.snapshot.sourceRecipeVersion} seed={seed} onChange={setSeed} recipes={[...(recipes.length?recipes:[]), ...(recipe?[recipe]:[]), ...mine].filter((item, index, list) => list.findIndex(other => other.id === item.id) === index)} onRecipe={selected=>{setSeed(switchPreparationRecipe(seed,selected,habits.current));setSwitched(true);setOutdated(false);setError(null);}} />
       <div className="cm-prep-pad cm-prep-notes-area">
@@ -65,7 +69,6 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
         {error && <p className="cm-prep-error" role="alert">{error}</p>}
         {seed.appliedAdjustment && <aside className="cm-prep-applied"><strong>{copy.applied}</strong><p>{seed.appliedAdjustment.adjustment.description}</p><button type="button" className="cm-prep-textbtn" onClick={()=>setSeed(cancelBrewAdjustment(seed))}>{copy.cancel}</button></aside>}
         {switched && preparationId && <p className="cm-prep-hint" role="status">{startCopy.updatePreparation}</p>}
-        <button className="cm-prep-textbtn cm-prep-save" type="button" onClick={()=>start(true)}>{prepareCopy.saveLater}</button>
       </div>
       <div className="cm-prep-fade" aria-hidden="true" />
       <Button type="submit" size="lg" block className="cm-prep-cta">開始沖<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12M10.5 4.5 15 9l-4.5 4.5" /></svg></Button>
@@ -73,13 +76,7 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
   </main>;
 }
 
-/** 頂部列：返回固定在上面，往下捲時豆名／沖法收成小標題。 */
-export function PrepareTopBar({ back, title }: { back: string; title: string }) {
-  const bar = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const update = () => { const p = Math.min(1, Math.max(0, (window.scrollY - 150) / 70)); bar.current?.style.setProperty("--p", String(p)); bar.current?.toggleAttribute("data-solid", p > .5); };
-    update(); window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-  return <div ref={bar} className="cm-prep-cbar"><Link href={back} className="cm-prep-nb" aria-label="返回"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg></Link><span className="cm-prep-ct" aria-hidden="true">{title}</span></div>;
+/** 準備頁的頂部列：照片頁首上的圓返回鍵；捲下去後豆名／沖法縮成中間的小標題。右邊可以放「存起來」。 */
+export function PrepareTopBar({ back, title, children }: { back: string; title: string; children?: ReactNode }) {
+  return <TopBar back={{ href: back, label: "返回" }} title={title} tone="photo" spacer={false}>{children}</TopBar>;
 }

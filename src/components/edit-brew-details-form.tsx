@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { TopBar } from "./top-bar";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Brew, BrewRecordDetailsInput } from "@/domain";
@@ -49,7 +49,7 @@ export function EditBrewDetailsForm({ brewId }: { brewId: string }) {
   }
 
   const back = `/journal/${encodeURIComponent(brewId)}`;
-  const top = <header className="cm-bed-top"><Link href={back} aria-label="回這一杯"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.6 4.2C10.4 6.3 8.4 8.2 6.6 10c1.9 1.8 3.9 3.8 6 5.9" /></svg></Link><h1>編輯這一杯</h1></header>;
+  const top = <><TopBar back={{ href: back, label: "回這一杯" }} title="編輯這一杯" /><h1 className="cm-pg-h">編輯這一杯</h1></>;
   if (state.status !== "ready") return <main className="cm-bed-page">{top}<p className="cm-bed-status" role="status">{state.status === "loading" ? "讀取中…" : state.status === "blocked" ? "沖完之後才能補這杯的紀錄。" : state.message}</p></main>;
   const field = (key: Key, className = "cm-bed-f") => <label className={className} key={key}><small>{LABEL[key]}</small>
     <input type={key === "roastDate" ? "date" : "text"} inputMode={NUMERIC.has(key) ? "decimal" : undefined} maxLength={key === "notes" ? 1000 : 120} placeholder={targets[key] ?? ""} value={fields[key]} onChange={event => change(key, event.target.value)} aria-invalid={!!fieldErrors[key]} />

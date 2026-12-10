@@ -276,6 +276,8 @@ dd { font-weight:700; margin:.2rem 0 0; overflow-wrap:anywhere; }
 
 /* 響應式：手機照原型 440 寬；平板以上欄寬放到 600，底色全白，不再出現兩種底色 */
 :root { --page-max: 440px; }
+/* 頁面頂端的安全距離：瀏覽器分頁裡內容本來就在狀態列下面（inset=0），只留一點；App 模式用系統給的瀏海高度 */
+:root { --sat: max(env(safe-area-inset-top), 6px); }
 @media (min-width: 700px) { :root { --page-max: 600px; } }
 html, body { background: var(--color-bg); }
 /* 沒有分頁列的頁面（推進來的頁），底部按鈕往下貼到離底 12px，不再空出分頁列的位置。 */

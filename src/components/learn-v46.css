@@ -1,14 +1,11 @@
 /* 學手沖（原型 v46）。只用 Base UI 2.3 token。 */
-main.cm-ls { min-height: 100svh; max-width: var(--page-max, 440px); margin: 0 auto; padding: max(env(safe-area-inset-top), 20px) 0 calc(var(--bottom-nav-height, 88px) + 40px); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
+main.cm-ls { min-height: 100svh; max-width: var(--page-max, 440px); margin: 0 auto; padding: var(--sat) 0 calc(var(--bottom-nav-height, 88px) + 40px); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
 .cm-ls :where(h1, h2, p) { margin: 0; }
 .cm-ls a { color: inherit; text-decoration: none; }
 .cm-ls button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .cm-ls :is(a, button):focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 4px; }
 
 .cm-ls .cm-learn-ic { flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-.cm-ls-top { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px 0 12px; }
-.cm-ls-top a { width: 44px; height: 44px; display: grid; place-items: center; font-size: 26px; line-height: 1; }
-.cm-ls-top span { font-size: 12px; letter-spacing: .14em; color: var(--color-text-muted); }
 .cm-ls-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 6px 24px 0; }
 .cm-ls-hd h1 { font: 400 32px/1.25 var(--font-serif); letter-spacing: .02em; }
 .cm-ls-hd .cm-learn-ic { width: 44px; height: 44px; margin-top: 4px; stroke-width: 1.1; }
@@ -74,3 +71,4 @@ main.cm-ls-first { display: flex; flex-direction: column; height: 100svh; paddin
 .cm-ls-dots { display: flex; gap: 6px; justify-content: center; padding: 16px 0 6px; }
 .cm-ls-dots i { width: 5px; height: 5px; border-radius: 3px; background: var(--color-border-strong); transition: width .35s var(--ease-out, ease), background .3s; }
 .cm-ls-dots i.on { width: 18px; background: var(--color-text); }
+.cm-ls-kick { font-size: 12px; letter-spacing: .14em; color: var(--color-text-muted); padding-right: 12px; }

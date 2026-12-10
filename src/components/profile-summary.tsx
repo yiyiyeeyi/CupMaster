@@ -1,6 +1,7 @@
 "use client";
 import { LocalUserRecipeRepository } from "@/repositories/local-user-recipe-repository";
 import Link from "next/link";
+import { TopBar, TopBarIcon } from "./top-bar";
 import { useEffect, useState } from "react";
 import { LocalSavedCupRepository, type SavedCup } from "@/repositories/local-saved-cup-repository";
 import { LocalSavedRecipeRepository, type SavedRecipe } from "@/repositories/local-saved-recipe-repository";
@@ -70,9 +71,7 @@ export function ProfileSummary() {
   const [top, ...rest] = summary.words;
 
   return <main className="cm-me">
-    <header className="cm-me-mast"><span />
-      <Link href="/me/settings" className="cm-me-gear" aria-label="設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg></Link>
-    </header>
+    <TopBar><Link href="/me/settings" className="cm-tb-btn" aria-label="設定">{TopBarIcon.gear}</Link></TopBar>
     {notice && <p className="cm-me-s" role="status">{notice}</p>}
 
     {signedIn && name ? <section className="cm-me-prof"><span className="cm-me-av" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span><div><h1>{name}</h1><small>{since}{summary.total} 杯{signedIn ? "" : " · 只存在這台裝置"}</small></div></section>
@@ -88,18 +87,17 @@ export function ProfileSummary() {
         {summary.morningHour !== null && <circle className="sun" cx={X(summary.morningHour)} cy={Y(summary.morningHour) - 16} r="5" />}
         {summary.hours.map((hour, index) => <circle key={index} className="cd" cx={X(hour).toFixed(1)} cy={Y(hour).toFixed(1)} r="3.2" />)}
       </svg>
-      <figcaption>{summary.when ?? "這個月還沒沖。沖了，就會在這條線上留一個點。"}</figcaption>
+      {summary.when && <figcaption>{summary.when}</figcaption>}
     </figure>}
 
-    <section className="cm-me-sec" aria-labelledby="cm-me-words">
-      <h2 id="cm-me-words">你常說的味道</h2><p className="cm-me-s">從你記下的每一杯整理出來</p>
-      {top ? <><p className="cm-me-wq"><span>{top[0]}</span><small>說了 {top[1]} 次</small></p>{rest.length > 0 && <p className="cm-me-wr">{rest.slice(0, 5).map(([word]) => word).join(" / ")}</p>}</>
-        : <p className="cm-me-empty">沖完說一句、點幾個感覺，這裡就會慢慢長出來。</p>}
+    {(top || summary.favoriteBean) && <section className="cm-me-sec" aria-labelledby="cm-me-words">
+      <h2 id="cm-me-words">你常說的味道</h2>
+      {top && <><p className="cm-me-wq"><span>{top[0]}</span><small>說了 {top[1]} 次</small></p>{rest.length > 0 && <p className="cm-me-wr">{rest.slice(0, 5).map(([word]) => word).join(" / ")}</p>}</>}
       {summary.favoriteBean && <Link className="cm-me-fav" href="/collection"><PaperBag name={summary.favoriteBean.name} /><span><small>沖最多次的豆子</small><b>{summary.favoriteBean.name}</b></span><em><b>{summary.favoriteBean.count}</b><br />杯</em></Link>}
-    </section>
+    </section>}
 
     <section className="cm-me-sec" aria-labelledby="cm-me-gear">
-      <h2 id="cm-me-gear">我的器材</h2><p className="cm-me-s">你手邊有的，點一下就換</p>
+      <h2 id="cm-me-gear">我的器材</h2>
       <div className="cm-me-gr">{([["drip", "濾杯", habits?.dripper], ["grind", "磨豆機", habits?.grinderId ? grinders.find(item => item.id === habits.grinderId)?.name ?? habits.grinderId : undefined], ["kettle", "手沖壺", extra.kettle], ["scale", "秤", extra.scale]] as const).map(([kind, label, value]) =>
         <button type="button" key={kind} onClick={() => swap(kind)} aria-label={`${label}：${value ?? "還沒選"}，點一下換`}>
           <svg viewBox="0 0 26 26" aria-hidden="true"><path d={GEAR_ICON[kind]} /></svg><span>{label}</span><b className={swapping === kind ? "is-sw" : undefined}>{value ?? "還沒選"}</b></button>)}</div>
@@ -114,12 +112,12 @@ export function ProfileSummary() {
       <h2 id="cm-me-plans" className="cm-me-h2row">我存的配方<Link className="cm-me-more" href="/me/recipes">我的配方 ›</Link></h2>
       {myRecipes.length > 0 && <ul className="cm-me-plans">{myRecipes.slice(0, 3).map(recipe => <li key={recipe.id}><Link href={`/me/recipes/${encodeURIComponent(recipe.id)}`}><b>{recipe.currentVersion.title}</b><small>我的配方 · {recipe.currentVersion.dripper} · 1:{(recipe.currentVersion.totalWaterGrams / recipe.currentVersion.doseGrams).toFixed(1)}</small></Link></li>)}</ul>}
       {plans.length ? <ul className="cm-me-plans">{plans.slice(0, 3).map(plan => <li key={plan.id}><Link href={`/brew/prepare?preparationId=${encodeURIComponent(plan.id)}`}><b>{plan.snapshot.title}</b><small>{[plan.snapshot.bean?.name, `1:${(plan.snapshot.totalWaterGrams.value / plan.snapshot.doseGrams.value).toFixed(1)}`].filter(Boolean).join(" · ")}</small></Link></li>)}</ul>
-        : <p className="cm-me-empty">在準備頁按「先存起來」，下次想沖的就會在這裡。</p>}
+        : <p className="cm-me-empty">還沒有存。</p>}
     </section>
     <section className="cm-me-sec" aria-labelledby="cm-me-collected">
       <h2 id="cm-me-collected">收藏</h2>
       {collected.length || savedRecipes.length ? <ul className="cm-me-plans">{savedRecipes.map(item => <li key={`r-${item.recipeId}`}><Link href={`/recipes/${encodeURIComponent(item.recipeId)}`}><b>{item.title}</b><small>配方 · {item.byline}</small></Link></li>)}{collected.map(({ detail: { cup } }) => <li key={cup.id}><Link href={`/cups/${encodeURIComponent(cup.id)}`}><b>{cup.recipeTitle}</b><small>{[cup.nickname, cup.beanName, cup.ratio !== null ? `1:${Number.isInteger(cup.ratio) ? cup.ratio : cup.ratio.toFixed(1)}` : null].filter(Boolean).join(" · ")}</small></Link></li>)}</ul>
-        : <p className="cm-me-empty">在「大家在沖」看到想試的，按右上角存起來，就會在這裡。</p>}
+        : <p className="cm-me-empty">還沒有收藏。</p>}
     </section>
   </main>;
 }

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { TopBar, TopBarIcon } from "./top-bar";
 import { useEffect, useState } from "react";
 import type { SharedCupDetail } from "@/domain/shared-cup";
 import { LocalSavedCupRepository } from "@/repositories/local-saved-cup-repository";
@@ -8,7 +9,7 @@ import { loadSharedCup } from "./shared-cup-loader";
 import "./cup-v46.css";
 
 const Arrow = () => <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.4 10.6 8 6 12.6" /></svg>;
-const Back = () => <Link href="/discover" className="cm-cup-bk" aria-label="回探索"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.6 4.2C10.4 6.3 8.4 8.2 6.6 10c1.9 1.8 3.9 3.8 6 5.9" /></svg></Link>;
+const back = { href: "/discover", label: "回探索" };
 
 /** 別人公開的一杯（原型 v46 lib.js openCup，不是自己的）：封面、豆子 × 配方、他說的話、這杯用的，右上角存起來，「照著沖一杯」。 */
 export function SharedCupView({ cupId }: { cupId: string }) {
@@ -20,7 +21,7 @@ export function SharedCupView({ cupId }: { cupId: string }) {
     return () => { alive = false; };
   }, [cupId]);
 
-  if (state.status !== "ready") return <main className="cm-cup"><div className="cm-cup-tb"><Back /></div><p className="cm-cup-status" role="status">{state.status === "loading" ? "讀取中…" : "這杯已經不公開了。"}</p></main>;
+  if (state.status !== "ready") return <main className="cm-cup"><TopBar back={back} spacer={false} /><p className="cm-cup-status" role="status">{state.status === "loading" ? "讀取中…" : "這杯已經不公開了。"}</p></main>;
   const { cup, recipe } = state.detail;
   const ratio = Number((recipe.totalWaterGrams / recipe.doseGrams).toFixed(1));
   const day = cup.brewedAt ? new Date(cup.brewedAt) : null;
@@ -31,7 +32,7 @@ export function SharedCupView({ cupId }: { cupId: string }) {
   }
 
   return <main className="cm-cup">
-    <div className="cm-cup-tb is-split"><Back /><button type="button" className={saved ? "cm-cup-bk cm-cup-sv on" : "cm-cup-bk cm-cup-sv"} aria-pressed={saved} aria-label="存起來" onClick={toggleSave}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.4 3.4h9.2v13.4L10 13.2l-4.6 3.6z" /></svg></button></div>
+    <TopBar back={back} spacer={false}><button type="button" className={saved ? "cm-tb-btn on" : "cm-tb-btn"} aria-pressed={saved} aria-label="存起來" onClick={toggleSave}>{TopBarIcon.save}</button></TopBar>
     <div className="cm-cup-cov" aria-hidden="true"><BeanBag name={cup.beanName ?? ""} className="cm-cup-still" /></div>
 
     <p className="cm-cup-k">{cup.beanName ? `${cup.beanName} × ${recipe.title}` : recipe.title}</p>

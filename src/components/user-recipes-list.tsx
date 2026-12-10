@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { TopBar, TopBarIcon } from "./top-bar";
 import { useEffect, useState } from "react";
 import type { Recipe } from "@/domain";
 import { LocalUserRecipeRepository } from "@/repositories/local-user-recipe-repository";
@@ -21,17 +22,14 @@ export function UserRecipesList() {
   }, []);
 
   return <main className="cm-myl">
-    <header className="cm-myl-top">
-      <Link className="bk" href="/me" aria-label="回到我"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.6 4.2C10.4 6.3 8.4 8.2 6.6 10c1.9 1.8 3.9 3.8 6 5.9" /></svg></Link>
-      <h1>我的配方</h1>
-      <Link className="add" href="/me/recipes/new">＋ 新配方</Link>
-    </header>
-    <p className="cm-myl-sub">配方不綁豆子，沖的時候再選。登入後會跟帳號同步。</p>
+    <TopBar back={{ href: "/me", label: "回到我" }} title="我的配方">
+      <Link className="cm-tb-btn" href="/me/recipes/new" aria-label="新配方">{TopBarIcon.add}</Link>
+    </TopBar>
+    <h1 className="cm-pg-h">我的配方</h1>
     {error && <p className="cm-myl-sub" role="alert">{error}</p>}
     {recipes === null ? <p className="cm-myl-sub" role="status">讀取中…</p>
       : recipes.length === 0 ? <div className="cm-myl-empty">
         <p>還沒有自己的配方。</p>
-        <p>從頭開始，或打開一個經典配方，按「改成我的配方」。</p>
         <Link href="/me/recipes/new">＋ 從頭開始</Link>
       </div>
       : <ul className="cm-myl-list">{recipes.map(recipe => { const v = recipe.currentVersion; return <li key={recipe.id}>

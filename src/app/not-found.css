@@ -1,5 +1,5 @@
 /* 找不到頁面：跟其他頁一樣的白紙、襯線標題，不用 Next 預設的英文 404。 */
-main.cm-nf { min-height: 100svh; max-width: var(--page-max, 440px); margin: 0 auto; padding: max(env(safe-area-inset-top), 20px) 24px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: center; background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
+main.cm-nf { min-height: 100svh; max-width: var(--page-max, 440px); margin: 0 auto; padding: var(--sat) 24px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: center; background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
 .cm-nf-k { margin: 0; font-size: 12.5px; letter-spacing: .14em; color: var(--color-text-muted); }
 .cm-nf h1 { margin: 10px 0 0; font: 400 32px/1.35 var(--font-serif); letter-spacing: .02em; }
 .cm-nf-s { margin: 12px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--color-text-secondary); }

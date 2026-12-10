@@ -25,7 +25,7 @@ main.cm-taste-page { padding: 0; min-height: 100svh; background: var(--color-pho
 .cm-taste[data-shown="1"] .cm-taste-a1, .cm-taste[data-shown="2"] :is(.cm-taste-a1, .cm-taste-a2) { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .cm-taste-a1, .cm-taste-a2, .cm-taste-bg > img { transition: none; } }
 
-.cm-taste-top { position: absolute; left: var(--space-3); right: var(--space-3); top: max(env(safe-area-inset-top), 20px); height: 56px; z-index: 3; display: flex; align-items: center; gap: var(--space-2); }
+.cm-taste-top { position: absolute; left: var(--space-3); right: var(--space-3); top: var(--sat); height: 56px; z-index: 3; display: flex; align-items: center; gap: var(--space-2); }
 .cm-taste-top > span { flex: 1; }
 .cm-taste-top > button { min-height: 44px; padding: 0 var(--space-1); font-size: 13.5px; color: var(--color-on-photo-soft); }
 .cm-taste-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-pill); }
@@ -34,7 +34,7 @@ main.cm-taste-page { padding: 0; min-height: 100svh; background: var(--color-pho
   background: var(--color-glass); backdrop-filter: var(--glass-blur, blur(12px)); -webkit-backdrop-filter: var(--glass-blur, blur(12px)); }
 
 .cm-taste-body { position: relative; z-index: 2; flex: 1; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; padding: 0 26px calc(120px + env(safe-area-inset-bottom)); }
-.cm-taste-sp { flex: 1; min-height: calc(max(env(safe-area-inset-top), 20px) + 120px); }
+.cm-taste-sp { flex: 1; min-height: calc(var(--sat) + 120px); }
 
 .cm-taste-big { font: 400 44px/1.2 var(--font-serif); letter-spacing: .02em; }
 .cm-taste-meta { margin-top: 10px; font-size: 13px; line-height: 1.6; color: var(--color-on-photo-soft); }
@@ -101,7 +101,7 @@ main.cm-taste-page { padding: 0; min-height: 100svh; background: var(--color-pho
 .cm-tm-ul { position: absolute; left: 0; bottom: 6px; width: 100%; height: 8px; overflow: visible; fill: none; stroke: var(--color-on-photo); stroke-width: 1.4; stroke-linecap: round; opacity: .6; }
 
 .cm-tm-guide { position: absolute; inset: 0; cursor: pointer; }
-.cm-tm-cnt { position: absolute; right: 22px; top: calc(max(env(safe-area-inset-top), 20px) + 18px); font-size: 12px; color: var(--color-on-photo-soft); }
+.cm-tm-cnt { position: absolute; right: 22px; top: calc(var(--sat) + 18px); font-size: 12px; color: var(--color-on-photo-soft); }
 .cm-tm-gbody { position: absolute; left: 26px; right: 26px; bottom: calc(72px + env(safe-area-inset-bottom)); min-height: 262px; animation: cm-tm-in .7s ease both; }
 .cm-tm-lab { height: 20px; font-size: 12px; letter-spacing: .08em; color: var(--color-on-photo-soft); }
 .cm-tm-gbody .cm-tm-line { margin-top: 4px; min-height: 90px; }

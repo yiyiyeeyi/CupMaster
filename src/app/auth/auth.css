@@ -28,9 +28,9 @@
 .cm-lgn-ph { position: relative; flex: 1; min-height: 200px; background: #16120E; }
 .cm-lgn-ph img { object-fit: cover; object-position: 50% 30%; }
 .cm-lgn-ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, .25), transparent 30%, transparent 62%, var(--color-bg)); }
-.cm-lgn .cm-lgn-x { position: absolute; left: 14px; top: max(env(safe-area-inset-top), 20px); z-index: 2; width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; background: rgba(22, 18, 14, .25); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.cm-lgn .cm-lgn-x { position: absolute; left: 14px; top: var(--sat); z-index: 2; width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; background: rgba(22, 18, 14, .25); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .cm-lgn-x svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; }
-.cm-lgn .cm-lgn-br { position: absolute; left: 0; right: 0; top: calc(max(env(safe-area-inset-top), 20px) + 12px); z-index: 2; text-align: center; font-size: 12px; letter-spacing: .28em; color: #fff; pointer-events: none; }
+.cm-lgn .cm-lgn-br { position: absolute; left: 0; right: 0; top: calc(var(--sat) + 12px); z-index: 2; text-align: center; font-size: 12px; letter-spacing: .28em; color: #fff; pointer-events: none; }
 .cm-lgn-bd { flex: none; padding: 0 24px calc(18px + env(safe-area-inset-bottom)); }
 .cm-lgn h1 { font: 400 30px/1.35 var(--font-serif); margin: -8px 0 0; letter-spacing: .02em; }
 .cm-lgn .cm-lgn-sub { margin-top: 8px; font-size: 14px; color: var(--color-text-muted); }

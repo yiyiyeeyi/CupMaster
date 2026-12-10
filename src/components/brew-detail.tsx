@@ -1,6 +1,7 @@
 "use client";
 import { isUserRecipeId } from "@/domain/user-recipe";
 import Link from "next/link";
+import { TopBar, TopBarIcon } from "./top-bar";
 import { useEffect, useState } from "react";
 import type { Brew, BrewRecipeSnapshot } from "@/domain";
 import { CupPicture } from "./cup-picture";
@@ -37,9 +38,9 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
     return () => clearTimeout(timer);
   }, [brewId]);
 
-  const back = <Link href="/journal" className="cm-cup-bk" aria-label="回日誌"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.6 4.2C10.4 6.3 8.4 8.2 6.6 10c1.9 1.8 3.9 3.8 6 5.9" /></svg></Link>;
-  if (state.status === "loading") return <main className="cm-cup"><div className="cm-cup-tb">{back}</div><p className="cm-cup-status" role="status">{copy.loading}</p></main>;
-  if (state.status === "missing") return <main className="cm-cup"><div className="cm-cup-tb">{back}</div><div className="cm-cup-status"><h1>{copy.missing}</h1><p>{state.message}</p></div></main>;
+  const back = { href: "/journal", label: "回日誌" };
+  if (state.status === "loading") return <main className="cm-cup"><TopBar back={back} spacer={false} /><p className="cm-cup-status" role="status">{copy.loading}</p></main>;
+  if (state.status === "missing") return <main className="cm-cup"><TopBar back={back} spacer={false} /><div className="cm-cup-status"><h1>{copy.missing}</h1><p>{state.message}</p></div></main>;
 
   const { brew } = state, s = brew.recipeSnapshot, d = brew.recordDetails, f = brew.flavorFeedback;
   const bean = d?.bean?.name ?? s.bean?.name ?? brew.brewPlan.beanMetadata?.name ?? null;
@@ -60,7 +61,7 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
   const measured = [d?.actualDoseGrams != null && "粉", d?.actualWaterGrams != null && "水", d?.actualTemperatureCelsius != null && "水溫", brew.actualTotalTimeSeconds != null && "時間"].filter(Boolean);
 
   return <main className={`cm-cup${justCompleted ? " is-fresh" : ""}`}>
-    <div className="cm-cup-tb is-split">{back}{brew.recordStatus === "saved" && <Link href={`/journal/${encodeURIComponent(brew.id)}/edit`} className="cm-cup-bk" aria-label="編輯這杯"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16h3.2L15.6 7.6a1.6 1.6 0 0 0 0-2.3l-.9-.9a1.6 1.6 0 0 0-2.3 0L4 12.8Z" /></svg></Link>}</div>
+    <TopBar back={back} spacer={false}>{brew.recordStatus === "saved" && <Link href={`/journal/${encodeURIComponent(brew.id)}/edit`} className="cm-tb-btn" aria-label="編輯這杯">{TopBarIcon.edit}</Link>}</TopBar>
     {state.notice && <p className="cm-cup-notice" role="status">{state.notice}</p>}
 
     <div className="cm-cup-cov" aria-hidden="true"><CupPicture brewId={brew.id} beanId={brew.beanId} bean={bean ?? ""} stillClass="cm-cup-still" /></div>

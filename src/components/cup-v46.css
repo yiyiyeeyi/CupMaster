@@ -3,9 +3,6 @@ main.cm-cup { position: relative; min-height: 100svh; max-width: var(--page-max,
 .cm-cup :is(h1, h2, p) { margin: 0; }
 .cm-cup a { color: inherit; text-decoration: none; }
 .cm-cup :is(a, button):focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.cm-cup-tb { position: absolute; left: 12px; top: max(env(safe-area-inset-top), 20px); z-index: 3; height: 56px; display: flex; align-items: center; }
-.cm-cup-bk { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; background: rgba(30, 31, 34, .06); }
-.cm-cup-bk svg { width: 20px; height: 20px; fill: none; stroke: var(--color-text); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .cm-cup-status { padding-top: 110px; display: grid; gap: 8px; font-size: 14px; color: var(--color-text-muted); }
 .cm-cup-status h1 { font: 400 24px var(--font-serif); color: var(--color-text); }
 .cm-cup-notice { padding-top: 90px; font-size: 13px; color: var(--color-text-muted); }
@@ -43,12 +40,7 @@ main.cm-cup { position: relative; min-height: 100svh; max-width: var(--page-max,
 .cm-cup-use:disabled { opacity: .6; cursor: default; }
 .cm-cup.is-fresh .cm-cup-qt { animation: cm-cup-in .6s var(--ease-out, ease) both; }
 @keyframes cm-cup-in { from { opacity: 0; transform: translateY(8px); } }
-.cm-cup-tb.is-split { right: 12px; justify-content: space-between; }
-.cm-cup-sv { border: 0; padding: 0; cursor: pointer; }
-.cm-cup-sv svg { transition: fill .3s; }
-.cm-cup-sv.on svg { fill: var(--color-text); }
 a.cm-cup-use { display: grid; place-items: center; color: var(--color-on-primary); }
-.cm-cup-bk svg path { fill: none; }
 .cm-cup-nums { display: flex; margin: 0; border-top: 1px solid var(--color-text); border-bottom: 1px solid var(--color-border); }
 .cm-cup-nums div { flex: 1; padding: 12px 0 10px; }
 .cm-cup-nums div + div { padding-left: 12px; }

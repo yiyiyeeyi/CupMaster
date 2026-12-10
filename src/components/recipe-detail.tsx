@@ -5,6 +5,7 @@ import type { Brew, Recipe } from "@/domain";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { LocalSavedRecipeRepository } from "@/repositories/local-saved-recipe-repository";
 import { CupPicture } from "./cup-picture";
+import { TopBar, TopBarIcon } from "./top-bar";
 import "./recipe-v46.css";
 import { cupTasteWords } from "@/domain/cup-tasting";
 
@@ -23,16 +24,17 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
   for (const brew of mine) for (const word of cupTasteWords(brew.flavorFeedback)) counts.set(word, (counts.get(word) ?? 0) + 1);
   const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([word]) => `「${word}」`).join("");
 
-  useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), 1800); return () => clearTimeout(timer); }, [toast]);
+  useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), 2200); return () => clearTimeout(timer); }, [toast]);
   function toggleSave() {
     const repo = new LocalSavedRecipeRepository(), result = saved ? repo.remove(recipe.id) : repo.save({ recipeId: recipe.id, title: v.title, byline: `${v.author} · ${v.dripper}` });
     if (result.ok) { setSaved(!saved); setToast(saved ? "已取消" : "已存起來"); } else setToast(result.message);
   }
 
   return <main className="cm-rc">
-    <nav className="cm-rc-tb"><Link href="/discover" aria-label="回探索"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.6 4.2C10.4 6.3 8.4 8.2 6.6 10c1.9 1.8 3.9 3.8 6 5.9" /></svg></Link>
-      <button type="button" className={saved ? "sv on" : "sv"} aria-pressed={saved} aria-label="存起來" onClick={toggleSave}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.4 3.4h9.2v13.4L10 13.2l-4.6 3.6z" /></svg></button></nav>
-    {toast && <p className="cm-rc-toast" role="status">{toast}</p>}
+    <TopBar back={{ href: "/discover", label: "回探索" }} title={v.title} spacer={false}>
+      <button type="button" className={saved ? "cm-tb-btn on" : "cm-tb-btn"} aria-pressed={saved} aria-label="存起來" onClick={toggleSave}>{TopBarIcon.save}</button>
+    </TopBar>
+    {toast && <p key={toast + String(saved)} className="cm-tb-toast" role="status">{toast}</p>}
     <div className="cm-rc-hd">
       <p className="k">配方</p>
       <h1>{v.title}</h1>

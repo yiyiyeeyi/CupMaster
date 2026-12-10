@@ -7,7 +7,7 @@ import { buildUserRecipe, scalePours, userRecipeDraft, USER_RECIPE_PREFIX, type 
 import { LocalUserRecipeRepository } from "@/repositories/local-user-recipe-repository";
 import { Chip } from "../../design/base-ui/components/Chip";
 import { AddChip, Step } from "./preparation-controls";
-import { PrepareTopBar } from "./brew-preparation-form";
+import { TopBar } from "./top-bar";
 import "./quick-prepare-v17.css";
 import "./prepare-v46.css";
 import "./user-recipes.css";
@@ -39,7 +39,7 @@ export function UserRecipeEditor({ recipeId, from }: { recipeId?: string; from?:
     return () => clearTimeout(timer);
   }, [recipeId, from]);
 
-  if (missing) return <main className="cm-prep cm-myr"><PrepareTopBar back="/me/recipes" title="我的配方" /><div className="cm-prep-pad"><p className="cm-prep-hint" role="status">找不到這個配方，可能已經刪掉了。</p><Link href="/me/recipes">回我的配方</Link></div></main>;
+  if (missing) return <main className="cm-prep cm-myr"><TopBar back={{ href: "/me/recipes", label: "回我的配方" }} title="我的配方" spacer={false} /><div className="cm-prep-pad"><p className="cm-prep-hint" role="status">找不到這個配方，可能已經刪掉了。</p><Link href="/me/recipes">回我的配方</Link></div></main>;
   if (!draft) return <main className="cm-prep cm-myr"><p className="cm-prep-hint" role="status">讀取中…</p></main>;
 
   const set = (patch: Partial<UserRecipeDraft>) => { setDraft({ ...draft, ...patch }); setError(null); };
@@ -84,7 +84,7 @@ export function UserRecipeEditor({ recipeId, from }: { recipeId?: string; from?:
   }
 
   return <main className="cm-prep cm-myr">
-    <PrepareTopBar back="/me/recipes" title={draft.title || (existing ? "我的配方" : "新配方")} />
+    <TopBar back={{ href: "/me/recipes", label: "回我的配方" }} title={draft.title || (existing ? "我的配方" : "新配方")} spacer={false} />
     <form onSubmit={event => { event.preventDefault(); save(); }}>
       <div className="cm-prep-pad cm-myr-pad">
         <p className="cm-prep-kick">{existing ? "我的配方" : "新配方"}</p>

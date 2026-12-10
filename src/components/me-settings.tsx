@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { TopBar } from "./top-bar";
 import { useEffect, useState } from "react";
 import type { UserExperienceLevel as ExperienceLevel, UserNeed } from "@/domain/types";
 import { experienceLevelSchema, userNeedSchema } from "@/domain/schemas";
@@ -39,7 +40,7 @@ export function MeSettings() {
   const syncLine = otherOwner ? "這台裝置的紀錄屬於另一個帳號，不會同步。"
     : sync?.lastError ?? (sync?.lastSyncedAt ? `上次 ${new Date(sync.lastSyncedAt).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}` : "還沒同步過");
   return <main className="cm-set">
-    <header className="cm-set-top"><Link className="bk" href="/me" aria-label="回到我"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.6 4.2C10.4 6.3 8.4 8.2 6.6 10c1.9 1.8 3.9 3.8 6 5.9" /></svg></Link><h1>設定</h1></header>
+    <TopBar back={{ href: "/me", label: "回到我" }} title="設定" /><h1 className="cm-pg-h">設定</h1>
 
     <h2>帳號</h2>
     <div className="cm-set-grp">
@@ -123,7 +124,7 @@ function Notifications() {
 function SubPage({ title, leaving, onLeave, onClose, children }: { title: string; leaving: boolean; onLeave(): void; onClose(): void; children: React.ReactNode }) {
   useEffect(() => { const key = (event: KeyboardEvent) => { if (event.key === "Escape") onLeave(); }; window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key); }, [onLeave]);
   return <div className={`cm-set-pg${leaving ? " is-out" : ""}`} role="dialog" aria-modal="true" aria-label={title} onAnimationEnd={event => { if (leaving && event.target === event.currentTarget) onClose(); }}>
-    <header className="cm-set-top"><button type="button" className="bk" aria-label="回去" onClick={onLeave}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.6 4.2C10.4 6.3 8.4 8.2 6.6 10c1.9 1.8 3.9 3.8 6 5.9" /></svg></button><h1>{title}</h1></header>
+    <header className="cm-set-top"><button type="button" className="cm-tb-btn" aria-label="回去" onClick={onLeave}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.6 4.2C10.4 6.3 8.4 8.2 6.6 10c1.9 1.8 3.9 3.8 6 5.9" /></svg></button></header><h1 className="cm-pg-h">{title}</h1>
     {children}
   </div>;
 }

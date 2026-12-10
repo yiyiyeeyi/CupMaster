@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { TopBar, TopBarIcon } from "./top-bar";
 import { useEffect, useState } from "react";
 import { CollectionService } from "@/application/collection-service";
 import { beanBrews, beanDisplayName, roastAgeDays, roastAgeNote } from "@/domain/beans";
@@ -30,7 +31,7 @@ export function BeanDetailPage({ beanId }: { beanId: string }) {
 
   if (!state) return <main className="cm-bean"><p className="cm-cab-sub" role="status">{copy.loading}</p></main>;
   if (!state.ok) return <main className="cm-bean"><p className="cm-cab-alert" role="alert">{state.message} <button type="button" onClick={reload}>{copy.retry}</button></p></main>;
-  if (!bean) return <main className="cm-bean"><header className="cm-bean-top"><Link href="/collection">‹ 豆櫃</Link></header><p className="cm-cab-sub" role="status">{copy.missing}</p></main>;
+  if (!bean) return <main className="cm-bean"><TopBar back={{ href: "/collection", label: "回豆櫃" }} /><p className="cm-cab-sub" role="status">{copy.missing}</p></main>;
 
   const records = beanBrews(bean, state.value.allBeans, state.value.brews), best = bestStars(records);
   const name = beanDisplayName(bean), days = roastAgeDays(bean.roastDate, today);
@@ -39,7 +40,7 @@ export function BeanDetailPage({ beanId }: { beanId: string }) {
   const id = encodeURIComponent(bean.id);
 
   return <main className="cm-bean">
-    <header className="cm-bean-top"><Link href="/collection">‹ 豆櫃</Link><Link href={`/beans/${id}/edit`}>{copy.edit}</Link></header>
+    <TopBar back={{ href: "/collection", label: "回豆櫃" }} title={name}><Link href={`/beans/${id}/edit`} className="cm-tb-btn" aria-label={copy.edit}>{TopBarIcon.edit}</Link></TopBar>
     <div className={opened ? "cm-bean-stage is-open" : "cm-bean-stage"} aria-hidden="true">
       {days !== null && <span className="cm-cab-day">day {days}</span>}
       <span className="cm-bean-smell">smells good!</span>

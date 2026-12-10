@@ -17,20 +17,6 @@
 .cm-prep-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; filter: var(--photo-film); }
 .cm-prep-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--p-umber-a25), transparent 26%, transparent 52%, color-mix(in srgb, var(--color-bg) 82%, transparent) 78%, var(--color-bg) 96%); }
 
-/* 頂部列：返回鈕一直在；往下捲時標題浮出來 */
-.cm-prep-cbar { --p: 0; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: var(--page-max, 440px); z-index: var(--z-nav);
-  height: calc(56px + max(env(safe-area-inset-top), 20px)); padding: max(env(safe-area-inset-top), 20px) var(--space-3) 0;
-  display: flex; align-items: center; gap: var(--space-2); pointer-events: none; box-sizing: border-box; }
-.cm-prep-cbar::before { content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .95); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  opacity: var(--p); box-shadow: 0 1px 0 var(--color-border); }
-.cm-prep-nb { position: relative; pointer-events: auto; width: 44px; height: 44px; border-radius: var(--radius-pill); display: grid; place-items: center;
-  background: var(--color-glass); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); transition: background var(--dur-base); }
-.cm-prep-nb svg { width: 20px; height: 20px; fill: none; stroke: var(--color-on-photo); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.cm-prep-cbar[data-solid] .cm-prep-nb { background: transparent; }
-.cm-prep-cbar[data-solid] .cm-prep-nb svg { stroke: var(--color-text); }
-.cm-prep-nb:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.cm-prep-ct { position: relative; font: 400 17px var(--font-serif); opacity: var(--p); transform: translateY(calc((1 - var(--p)) * 8px)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
 /* 豆子：剪紙豆袋或「選今天的豆子」 */
 .cm-prep-bean { position: absolute; right: 22px; top: 286px; z-index: 2; }
 .cm-prep-bean .prepare-picker-trigger { display: block; width: auto; min-height: 0; padding: 0; border: 0; background: none; }
@@ -196,12 +182,11 @@
   font: 400 var(--text-input) var(--font-ui); color: var(--color-text); resize: vertical; border-radius: 0; }
 .cm-prep-notes textarea:focus-visible { outline: none; border-bottom-color: var(--input-border-focus); }
 
-/* 下方：提示、先存起來、主按鈕 */
+/* 下方：提示、主按鈕 */
 .cm-prep-notes-area { padding-top: var(--space-4); }
 .cm-prep-applied { margin-top: var(--space-4); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface-sunk); font-size: var(--text-label); }
 .cm-prep .cm-prep-applied p { margin: 4px 0; color: var(--color-text-muted); }
 .cm-prep-textbtn { border: 0; background: none; padding: 0; min-height: 44px; font-size: var(--text-label); color: var(--color-text-muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.cm-prep-save { display: block; margin: var(--space-2) auto 0; }
 .cm-prep-fade { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: var(--page-max, 440px); height: calc(var(--prep-tabbar) + 110px); z-index: 4; pointer-events: none;
   background: linear-gradient(rgba(255, 255, 255, 0), var(--color-bg) 42%); }
 .cm-prep .cm-prep-cta { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(var(--prep-tabbar) + 12px); width: calc(min(100%, var(--page-max, 440px)) - 40px);

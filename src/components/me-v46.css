@@ -1,5 +1,5 @@
 /* 我與設定（原型 v46）。只用 Base UI 2.3 token。 */
-main.cm-me, main.cm-set { min-height: 100svh; max-width: var(--page-max, 440px); margin: 0 auto; padding: max(env(safe-area-inset-top), 20px) 24px calc(var(--bottom-nav-height, 88px) + 48px); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
+main.cm-me, main.cm-set { min-height: 100svh; max-width: var(--page-max, 440px); margin: 0 auto; padding: var(--sat) 24px calc(var(--bottom-nav-height, 88px) + 48px); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
 :is(.cm-me, .cm-set) :is(h1, h2, p, ul, figure) { margin: 0; }
 :is(.cm-me, .cm-set) ul { list-style: none; padding: 0; }
 :is(.cm-me, .cm-set) a { color: inherit; text-decoration: none; }
@@ -7,9 +7,6 @@ main.cm-me, main.cm-set { min-height: 100svh; max-width: var(--page-max, 440px);
 :is(.cm-me, .cm-set) :is(a, button):focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 4px; }
 .cm-me-s { font-size: 12.5px; line-height: 1.6; color: var(--color-text-muted); }
 
-.cm-me-mast { height: 56px; display: flex; align-items: center; justify-content: space-between; }
-.cm-me-gear { width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; }
-.cm-me-gear svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 
 .cm-me-prof { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
 .cm-me-av { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--color-surface-sunk); font: 400 22px var(--font-serif); }
@@ -59,10 +56,7 @@ main.cm-me, main.cm-set { min-height: 100svh; max-width: var(--page-max, 440px);
 
 /* 設定 */
 /* 設定（原型 v46 .pgh / .meset） */
-.cm-set-top { height: 56px; display: flex; align-items: center; gap: 8px; margin-left: -8px; }
-.cm-set-top .bk { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; }
-.cm-set-top .bk svg { width: 20px; height: 20px; fill: none; stroke: var(--color-text); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.cm-set h1 { font: 400 24px var(--font-serif); }
+.cm-set-top { height: var(--tb-h, 52px); display: flex; align-items: center; margin-left: -12px; }
 .cm-set > h2 { margin: 26px 0 2px !important; font: 400 12px var(--font-ui); letter-spacing: .14em; color: var(--color-text-muted); }
 .cm-set > h2:first-of-type { margin-top: 12px !important; }
 .cm-set > h2 small { margin-left: 10px; letter-spacing: 0; font-size: 12px; color: var(--color-text-faint); }
@@ -109,7 +103,7 @@ main.cm-me, main.cm-set { min-height: 100svh; max-width: var(--page-max, 440px);
 @media (prefers-reduced-motion: reduce) { .cm-me-gr b.is-sw { animation: none; } }
 
 /* 一個選項一頁：從右邊推進來，左上角退回去（原型 me.js page/pick） */
-.cm-set-pg { position: fixed; inset: 0; z-index: 40; overflow-y: auto; max-width: var(--page-max, 440px); margin: 0 auto; padding: 0 24px 40px; background: var(--color-bg); animation: cm-set-in .38s cubic-bezier(.2, .9, .25, 1) both; box-shadow: -12px 0 30px rgba(0, 0, 0, .06); }
+.cm-set-pg { position: fixed; inset: 0; z-index: calc(var(--z-nav, 40) + 2); overflow-y: auto; max-width: var(--page-max, 440px); margin: 0 auto; padding: var(--sat) 24px 40px; background: var(--color-bg); animation: cm-set-in .38s cubic-bezier(.2, .9, .25, 1) both; box-shadow: -12px 0 30px rgba(0, 0, 0, .06); }
 .cm-set-pg.is-out { animation: cm-set-out .28s ease-in both; }
 @keyframes cm-set-in { from { transform: translateX(100%); } }
 @keyframes cm-set-out { to { transform: translateX(100%); } }

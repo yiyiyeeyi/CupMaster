@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { TopBar } from "./top-bar";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { markLearned } from "@/repositories/local-me-extras";
 import { LEARN_TOPICS, LearnIcon, type LearnKey } from "./learn-topics";
@@ -103,7 +104,7 @@ function FirstBrew() {
   const [page, setPage] = useState(0), scroller = useRef<HTMLDivElement>(null);
   const go = (k: number) => scroller.current?.scrollTo({ left: k * scroller.current.offsetWidth, behavior: "smooth" });
   return <main className="cm-ls cm-ls-first">
-    <header className="cm-ls-top"><Link href="/discover" aria-label="回探索">‹</Link><span>第一次手沖 · {page + 1}/{STEPS.length}</span></header>
+    <TopBar back={{ href: "/discover", label: "回探索" }}><span className="cm-ls-kick">第一次手沖 · {page + 1}/{STEPS.length}</span></TopBar>
     <div className="cm-ls-pages" ref={scroller} onScroll={event => { const el = event.currentTarget, k = Math.round(el.scrollLeft / el.offsetWidth); if (k !== page) setPage(k); }}>
       {STEPS.map((step, k) => <section key={step.title} className="cm-ls-pg" aria-label={`第 ${k + 1} 步`}>
         <button type="button" className="cm-ls-ph" onClick={() => k < STEPS.length - 1 && go(k + 1)} aria-label={k < STEPS.length - 1 ? "下一步" : step.title}><svg viewBox="0 0 120 100" aria-hidden="true"><path d={step.art} /></svg><span>{step.note}</span></button>
@@ -121,7 +122,7 @@ export function LearnLesson({ topic }: { topic: LearnKey }) {
   if (topic === "first") return <FirstBrew />;
   const lesson = LESSONS[topic], order = LEARN_TOPICS.findIndex(item => item.key === topic), next = LEARN_TOPICS[(order + 1) % LEARN_TOPICS.length];
   return <main className="cm-ls">
-    <header className="cm-ls-top"><Link href="/discover" aria-label="回探索">‹</Link><span>學手沖 · 0{order + 1}/0{LEARN_TOPICS.length}</span></header>
+    <TopBar back={{ href: "/discover", label: "回探索" }} title={lesson.title}><span className="cm-ls-kick">學手沖 · 0{order + 1}/0{LEARN_TOPICS.length}</span></TopBar>
     <div className="cm-ls-hd"><h1>{lesson.title}</h1><LearnIcon name={topic} /></div>
     <p className="cm-ls-lede">{lesson.lede}</p>
     <section className="cm-ls-try" aria-label="小實驗">{lesson.try.kind === "slider" ? <SliderTry t={lesson.try} /> : lesson.try.kind === "choice" ? <ChoiceTry t={lesson.try} /> : <QuizTry t={lesson.try} />}</section>
