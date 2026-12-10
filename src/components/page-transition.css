@@ -10,6 +10,9 @@ html[data-vt="push"]::view-transition-old(root) { animation-name: cm-vt-out-left
 /* 往外退：舊頁往右滑走，底下那頁從左邊回到原位 */
 html[data-vt="pop"]::view-transition-old(root) { animation-name: cm-vt-out-right; z-index: 2; box-shadow: -12px 0 32px rgba(0, 0, 0, .08); }
 html[data-vt="pop"]::view-transition-new(root) { animation-name: cm-vt-in-left; z-index: 1; }
+/* 從左邊滑回來：舊頁已經被手指推出畫面，只剩底下那頁從左邊回到原位 */
+html[data-vt="swipe"]::view-transition-old(root) { animation: none; opacity: 0; }
+html[data-vt="swipe"]::view-transition-new(root) { animation-name: cm-vt-in-left; animation-duration: .36s; }
 /* 切分頁：換情境，乾脆一點，只淡入 */
 html[data-vt="tab"]::view-transition-old(root),
 html[data-vt="tab"]::view-transition-new(root) { animation-duration: .16s; animation-timing-function: ease-out; }
