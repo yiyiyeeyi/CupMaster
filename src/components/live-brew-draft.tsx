@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Brew } from "@/domain";
-import { calculateStageElapsedSeconds, createPourPathPlaybackProps, formatDuration } from "@/domain";
+import { calculateStageElapsedSeconds, createPourPathPlaybackProps, formatDuration, pourIndexOf } from "@/domain";
 import { BrewService, type BrewDomainErrorCode } from "@/application/brew-service";
 import { BrewInterruptionService } from "@/application/brew-interruption-service";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
@@ -90,7 +90,7 @@ export function LiveBrewDraft({ brewId }: { brewId: string }) {
   const discard = () => { if (actionLock.current) return; actionLock.current = true; const result = interruption.discard(brew.id, brew.executionRun ?? 1); if (result.ok) router.replace(`/brew/${brew.id}/prepare`); else { setState({ ...state, notice: result.message }); actionLock.current = false; } };
   return <main className="cm-live-page"><LiveBrewHud layout={layout} onLayoutChange={setLayout} title={title} stage={current?.title ?? sheetCopy.complete} target={current?.targetWaterGrams} drain={current?.pourMethod === "drain"} instruction={current?.instruction ?? sheetCopy.complete}
     elapsed={<BrewTimers accumulatedPauseSeconds={brew.accumulatedPauseSeconds} currentStagePausedSeconds={brew.currentStagePausedSeconds} pausedAt={brew.pausedAt} completedSeconds={brew.actualTotalTimeSeconds} currentStageStartedAt={brew.currentStageStartedAt} running={brew.executionStatus !== "completed"} startedAt={brew.startedAt} />}
-    expected={formatDuration(snapshot.expectedTimeSeconds.value)} pourPathPlayback={createPourPathPlaybackProps(current, stageSeconds)} renderPourPath={(props) => <PourPathGuide {...props} paused={paused} />}
+    expected={formatDuration(snapshot.expectedTimeSeconds.value)} pourPathPlayback={createPourPathPlaybackProps(current, stageSeconds, pourIndexOf(steps, brew.currentStageOrder))} renderPourPath={(props) => <PourPathGuide {...props} paused={paused} />}
     progress={steps.map((step,index)=>({id:step.id,name:step.title,current:index===brew.currentStageOrder,completed:brew.stageResults.some(result=>result.stageId===step.id),duration:step.pourMethod === "drain" ? undefined : step.durationSeconds,fraction:index===brew.currentStageOrder && step.durationSeconds && step.pourMethod !== "drain" ? Math.min(1,stageSeconds/step.durationSeconds) : 0}))}
     next={steps[brew.currentStageOrder+1]?.title} back={<BrewBackButton brewId={brew.id}/>}
     message={state.notice ? <span role={state.errorCode ? "alert" : undefined}>{state.notice}</span> : undefined}

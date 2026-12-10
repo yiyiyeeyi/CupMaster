@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { methodGuide, pourRuns, sampleMethod, sampleTrace } from "./pour-path-geometry";
+import { methodGuide, pouredRuns, pourRuns, sampleMethod, sampleTrace } from "./pour-path-geometry";
 
 const trace = [{ t: 0, x: 0, y: 0 }, { t: 0.2, x: 0.5, y: -0.5 }, { t: 0.4, x: 0.5, y: 0.5 }, { t: 1, x: -0.4, y: 0 }, { t: 1.1, x: -0.5, y: 0 }];
 
@@ -28,5 +28,13 @@ describe("pour path geometry", () => {
     }
     expect(sampleMethod("drain", 3)).toBeNull();
     expect(methodGuide("center")).toEqual([]);
+  });
+});
+
+describe("poured part of a trace", () => {
+  it("grows with time, ends at the current pour point and breaks at gaps", () => {
+    expect(pouredRuns(trace, -1)).toEqual([]);
+    expect(pouredRuns(trace, 0.1)).toEqual([[{ x: 0, y: 0 }, { x: 0.25, y: -0.25 }]]);
+    expect(pouredRuns(trace, 5).map((run) => run.length)).toEqual([3, 2]);
   });
 });

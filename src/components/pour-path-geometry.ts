@@ -70,3 +70,13 @@ export function methodGuide(method: PourMethod): PathPoint[] {
   if (method === "outward" || method === "inward") return Array.from({ length: steps + 1 }, (_, i) => sampleMethod(method, (i / steps) * 7.999) as PathPoint);
   return [];
 }
+
+/** The part of a trace already poured by stage time t, split at lifted-kettle gaps; the last run ends where the water lands now. */
+export function pouredRuns(points: readonly RecipePourPathPoint[], t: number): PathPoint[][] {
+  const done = points.filter((point) => point.t <= t);
+  const runs: PathPoint[][] = pourRuns(done).map((run) => run.map(({ x, y }) => ({ x: clamp(x), y: clamp(y) })));
+  const head = sampleTrace(points, t);
+  const last = runs[runs.length - 1];
+  if (head && last) last.push(head);
+  return runs;
+}

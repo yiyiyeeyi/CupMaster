@@ -27,7 +27,7 @@ const wallStart = Date.parse("2026-10-24T00:00:00.000Z");
 function setup(autoPersist = true) {
   const storage = new TestStorage();
   const repository = new LocalBrewRepository(storage);
-  const recipe = structuredClone(recipeFixtures[0]);
+  const recipe = structuredClone(recipeFixtures[3]) /* Quick Morning：兩段 */;
   recipe.currentVersion.steps.forEach((step) => { step.durationSeconds = 5; });
   const draft = createBrewDraft(recipe, createQuickPrepareDefaults(recipe), {
     now: () => new Date(wallStart).toISOString(), createId: () => "timing-brew",

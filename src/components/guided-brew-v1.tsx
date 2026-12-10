@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { Brew, RecipeStep } from "@/domain";
-import { createPourPathPlaybackProps, formatDuration } from "@/domain";
+import { createPourPathPlaybackProps, formatDuration, pourIndexOf } from "@/domain";
+import { effectivePourMethod } from "@/domain/pour-method";
 import { BrewRuntimeController } from "@/application/brew-runtime/brew-runtime-controller";
 import { GuidedBrewPersistenceService, type GuidedBrewClockAnchor } from "@/application/brew-runtime/guided-brew-persistence";
 import { inspectGuidedBrewForeground } from "@/application/brew-runtime/guided-brew-foreground";
@@ -42,15 +43,24 @@ function executionNow() {
   return Date.now();
 }
 
+/** 說給人聽的話只用中文和數字：配方步驟的英文標題、說明不唸，免得中文語音硬唸英文。 */
+function spokenStart(step: RecipeStep, index: number): string {
+  const method = effectivePourMethod(step);
+  if (method === "drain") return "停手，等它滴完。";
+  const grams = `${Math.round(step.targetWaterGrams)} 克`;
+  if (index === 0) return `悶蒸，倒到 ${grams}。`;
+  return method === undefined || method === "circle" ? `繞圈倒到 ${grams}。` : `${sheetCopy.pourMethods[method]}，倒到 ${grams}。`;
+}
+
 function withFallbackGuidance(steps: readonly RecipeStep[]): RecipeStep[] {
   return steps.map((step, index) => {
     if (step.guidance !== undefined) return step;
-    const next = steps[index + 1];
+    const last = index === steps.length - 1;
     return {
       ...step,
       guidance: {
-        start: step.instruction,
-        end: next === undefined ? "這是最後一段。" : `${step.title}完成，準備${next.title}。`,
+        start: spokenStart(step, index),
+        end: last ? "倒完了，等它滴完。" : "好，準備下一段。",
       },
     };
   });
@@ -453,7 +463,7 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
             : <>把手機架在濾杯正上方<small>讓濾杯口落進虛線圈，差一點沒關係</small>{rimHelp && <button type="button" className="cm-live-link" onClick={() => session.confirmDripperPlacement()}>找不到？濾杯已經放在圈裡了</button>}</>;
   const message = notice !== null && !isSetup ? <>{notice}</> : setupMessage ?? (notice !== null ? <>{notice}</> : null);
 
-  const pathPlayback = isSetup ? undefined : createPourPathPlaybackProps(step, snapshot.stageElapsedMs / 1000);
+  const pathPlayback = isSetup ? undefined : createPourPathPlaybackProps(step, snapshot.stageElapsedMs / 1000, pourIndexOf(brew.recipeSnapshot.steps, stageIndex));
   const pathOnDripper = cameraLive ? pathPlayback : undefined;
   const backdrop = <div ref={cameraPreviewRef} className="guided-camera-preview" data-off={cameraLive ? undefined : ""} onPointerMove={moveRegionDrag} onPointerUp={endRegionDrag} onPointerCancel={endRegionDrag}>
     {!cameraLive && <Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" />}
@@ -477,7 +487,7 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
     {/* 原型 v46 live.js .spi：注水路線直接畫在對準好的濾杯上 */}
     {cameraLive && !isSetup && pathOnDripper && <div className="guided-path-on-dripper" aria-hidden="true"
       style={{ left: `${dripperRegion.x * 100}%`, top: `${dripperRegion.y * 100}%`, width: `${dripperRegion.width * 100}%`, height: `${dripperRegion.height * 100}%` }}>
-      <PourPathGuide {...pathOnDripper} paused={runtime.state === "paused"} />
+      <PourPathGuide {...pathOnDripper} paused={runtime.state === "paused"} rim={false} />
     </div>}
   </div>;
 

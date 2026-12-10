@@ -53,12 +53,13 @@ export function BrewBackButton({ brewId, onLeaving }: { brewId: string; onLeavin
 
   return <>
     <button aria-label={copy.backToPrepare} className="back-link" onClick={() => { setError(null); leave(false); }} type="button">←</button>
-    <dialog className={styles.dialog} ref={dialog} onCancel={() => setConfirming(false)} onClose={() => setConfirming(false)} aria-labelledby="brew-return-question">
-      <p id="brew-return-question">{copy.returnQuestion}</p>
-      {error && <p role="alert">{error}</p>}
-      <div className={styles.actions}>
-        <button className="secondary-button" onClick={() => { setConfirming(false); setError(null); }} type="button">{copy.returnNo}</button>
-        <button className="primary-button" onClick={() => leave(true)} type="button">{copy.returnYes}</button>
+    {/* 跟暫停時的選單同一個樣子：從下面上來，深色玻璃，兩行選項，不用黑白兩顆按鈕 */}
+    <dialog className={styles.dialog} ref={dialog} onCancel={() => setConfirming(false)} onClose={() => setConfirming(false)} onClick={(event) => { if (event.target === event.currentTarget) setConfirming(false); }} aria-labelledby="brew-return-question">
+      <div className={styles.sheet}>
+        <h2 id="brew-return-question">{copy.returnQuestion}</h2>
+        {error && <p role="alert">{error}</p>}
+        <button className={styles.first} onClick={() => { setConfirming(false); setError(null); }} type="button" autoFocus>{copy.returnNo}<span aria-hidden="true">›</span></button>
+        <button onClick={() => leave(true)} type="button">{copy.returnYes}<span>{copy.returnYesNote}</span></button>
       </div>
     </dialog>
     {!confirming && error && <span role="alert">{error}</span>}

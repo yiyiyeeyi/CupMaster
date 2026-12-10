@@ -15,7 +15,7 @@ class MemoryStorage {
 const start = Date.parse("2026-10-24T00:00:00.000Z");
 function setup(stageCount = 2) {
   const storage = new MemoryStorage(), brews = new LocalBrewRepository(storage), live = new LocalLiveBrewRepository(storage);
-  const recipe = structuredClone(recipeFixtures[0]);
+  const recipe = structuredClone(recipeFixtures[3]) /* Quick Morning：兩段 */;
   if (stageCount === 3) recipe.currentVersion.steps.push({ ...recipe.currentVersion.steps[1], id: "third-stage", order: 2 });
   recipe.currentVersion.steps.forEach(s => { s.durationSeconds = 5; });
   recipe.currentVersion.expectedTimeSeconds = stageCount * 5;
