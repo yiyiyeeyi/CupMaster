@@ -1,0 +1,11 @@
+/* 打字時，底部浮著的東西往下讓開（原型 .typing .cta / .kb .tabs）。用 translate，不動元件自己的 transform。 */
+:is(.cm-navbar, .cm-prep-cta, .cm-rc-use, .cm-cup-use, .cm-myr-acts, .cm-bean-acts, .cm-prep-fade, .cm-rc-fade, .cm-cup-fade) {
+  transition: translate .5s var(--ease-out, cubic-bezier(.2, .9, .25, 1)), opacity .3s, transform .35s var(--ease-out, cubic-bezier(.2, .9, .25, 1));
+}
+html:is(.cm-kb, .cm-typing) :is(.cm-navbar, .cm-prep-cta, .cm-rc-use, .cm-cup-use, .cm-myr-acts, .cm-bean-acts) {
+  translate: 0 160px; opacity: 0; pointer-events: none;
+}
+html:is(.cm-kb, .cm-typing) :is(.cm-prep-fade, .cm-rc-fade, .cm-cup-fade) { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.cm-navbar, .cm-prep-cta, .cm-rc-use, .cm-cup-use, .cm-myr-acts, .cm-bean-acts, .cm-prep-fade, .cm-rc-fade, .cm-cup-fade) { transition: opacity .2s; }
+}
