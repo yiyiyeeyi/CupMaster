@@ -1,6 +1,7 @@
 /* 準備頁（原型 v46）。只用 Base UI 2.3 token；舊的 .prepare-* 樣式只剩彈出選單與刻度尺沿用，在這裡蓋掉。 */
 .cm-prep {
-  --prep-hero-h: 430px;
+  /* 照片高度跟著螢幕：一般手機 430，矮的手機（SE 這類）縮短，下面的選項才看得到 */
+  --prep-hero-h: clamp(340px, 52svh, 430px);
   --prep-tabbar: calc(16px + 64px + env(safe-area-inset-bottom));
   position: relative; max-width: var(--page-max, 440px); margin: 0 auto; min-height: 100svh; font-weight: 400;
   padding: 0 0 calc(var(--prep-tabbar) + 120px);
@@ -18,7 +19,7 @@
 .cm-prep-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--p-umber-a25), transparent 26%, transparent 52%, color-mix(in srgb, var(--color-bg) 82%, transparent) 78%, var(--color-bg) 96%); }
 
 /* 豆子：剪紙豆袋或「選今天的豆子」 */
-.cm-prep-bean { position: absolute; right: 22px; top: 286px; z-index: 2; }
+.cm-prep-bean { position: absolute; right: 22px; top: calc(var(--prep-hero-h) - 144px); z-index: 2; }
 .cm-prep-bean .prepare-picker-trigger { display: block; width: auto; min-height: 0; padding: 0; border: 0; background: none; }
 .cm-prep-bean .prepare-picker-trigger > span:last-child:not(.cm-prep-bag):not(.cm-prep-pickbean) { display: none; }
 .cm-prep-bag { position: relative; display: block; width: 100px; transform: rotate(5deg); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)) drop-shadow(0 12px 18px rgba(0, 0, 0, .3));
@@ -42,7 +43,7 @@
 /* 不設 z-index：抽屜是 fixed，要能蓋過分頁列 */
 .cm-prep-pad { position: relative; z-index: 1; padding: 0 var(--gutter); margin-top: -108px; }
 .cm-prep .cm-prep-kick { font-size: 13px; color: var(--color-text-muted); max-width: calc(100% - 120px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cm-prep .cm-prep-title { font: 400 34px/1.25 var(--font-serif); margin: 2px 0 2px; overflow-wrap: anywhere; }
+.cm-prep .cm-prep-title { font: 400 clamp(28px, 8.6vw, 34px)/1.25 var(--font-serif); margin: 2px 0 2px; overflow-wrap: anywhere; }
 .cm-prep-head { align-items: baseline; gap: 0 14px; max-width: calc(100% - 110px); }
 .cm-prep-head .cm-prep-title .prepare-picker-trigger { font: inherit; }
 .cm-prep-head > .prepare-picker-anchor .prepare-picker-trigger { font: 400 15px/1.4 var(--font-ui); color: var(--color-text-secondary); }
