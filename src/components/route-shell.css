@@ -1,0 +1,15 @@
+/* 換頁頁殼：只有形狀、沒有字。延遲 .4s 才開始呼吸，資料很快回來時看起來就像一張乾淨的新頁。 */
+.cm-shell { min-height: 100dvh; padding: 0 20px; background: var(--color-bg); }
+.cm-shell[data-tone="dark"] { background: #16120E; }
+.cm-shell-tb { height: calc(var(--sat) + var(--tb-h, 52px)); display: flex; align-items: center; padding-top: var(--sat); box-sizing: border-box; }
+.cm-shell-tb i { width: 44px; height: 44px; border-radius: 22px; background: rgba(30, 31, 34, .06); }
+.cm-shell[data-tone="dark"] .cm-shell-tb i { background: rgba(255, 255, 255, .1); }
+.cm-shell-body { display: grid; gap: 12px; padding-top: 20px; }
+.cm-shell-body b { display: block; border-radius: 4px; background: rgba(30, 31, 34, .06); animation: cm-shell-breathe 1.4s .4s ease-in-out infinite alternate both; }
+.cm-shell-eyebrow { width: 40px; height: 12px; }
+.cm-shell-title { width: 62%; height: 36px; }
+.cm-shell-sub { width: 38%; height: 14px; }
+.cm-shell-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding-top: 20px; border-top: 1px solid rgba(30, 31, 34, .08); margin-top: 12px; }
+.cm-shell-row b { height: 28px; }
+@keyframes cm-shell-breathe { from { opacity: 1; } to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .cm-shell-body b { animation: none; } }

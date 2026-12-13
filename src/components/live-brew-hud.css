@@ -107,6 +107,9 @@ main.cm-live-page { padding: 0; min-height: 100svh; background: var(--color-phot
 
 .cm-live-wake { position: fixed; left: 50%; transform: translateX(-50%); top: calc(var(--sat) + 112px); z-index: calc(var(--z-nav) + 1); color: var(--color-on-photo-sub); font-size: var(--text-caption); }
 .cm-live-wake p { margin: 0; color: inherit; }
+/* 上方有提示（對準濾杯、通知）時，「保持螢幕常亮」先讓位，免得兩行字疊在同一個位置；提示消失後再回來。 */
+.cm-live-wake { transition: opacity .3s; }
+body:has(.cm-live-msg) .cm-live-wake { opacity: 0; pointer-events: none; }
 
 
 @keyframes cm-live-in { from { opacity: 0; transform: translateY(8px); } }
