@@ -8,7 +8,7 @@ import { MyRecipePrepare } from "@/components/my-recipe-prepare";
 export default async function Page({ searchParams }: { searchParams: Promise<StartQuery> }) {
   const [query, recipes] = await Promise.all([searchParams, recipeService.discover()]);
   const parsed = prepareEntryQuerySchema.safeParse(query);
-  if (!parsed.success) return <main className="state-page"><h1>Quick Prepare</h1><p role="alert">請使用單一有效的準備入口。</p><Link href="/discover">Discover</Link></main>;
+  if (!parsed.success) return <main className="state-page cm-state"><p role="alert">這個連結打不開，回探索再挑一次。</p><Link className="cm-state-back" href="/discover">回探索</Link></main>;
   const input = parsed.data;
   const returnTo = input.returnTo ? safePrepareReturnTo(input.returnTo) : undefined;
   if (input.myRecipe) return <MyRecipePrepare recipeId={input.myRecipe} beanId={input.beanId} recipes={recipes} returnTo={returnTo} />;

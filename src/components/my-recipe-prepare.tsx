@@ -12,7 +12,7 @@ export function MyRecipePrepare({ recipeId, beanId, recipes, returnTo }: { recip
     const timer = setTimeout(() => { const recipe = new LocalUserRecipeRepository().get(recipeId); setState(recipe ? { status: "ready", recipe } : { status: "missing" }); }, 0);
     return () => clearTimeout(timer);
   }, [recipeId]);
-  if (state.status === "loading") return <main className="state-page"><p role="status">讀取中…</p></main>;
+  if (state.status === "loading") return <main className="route-loading" aria-busy="true" />;
   if (state.status === "missing") return <main className="state-page"><p role="status">找不到這個配方，可能已經刪掉了。</p><Link href="/me/recipes">回我的配方</Link></main>;
   return <BrewPreparationForm recipe={state.recipe} recipes={recipes} beanId={beanId} returnTo={returnTo ?? "/me/recipes"} />;
 }

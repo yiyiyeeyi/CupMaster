@@ -1,1 +1,2 @@
-export default function DiscoverLoading() { return <main className="route-loading" aria-live="polite"><p className="eyebrow">Discover</p><h1>Finding a good place to start…</h1><div className="skeleton-card" /><div className="skeleton-card" /></main>; }
+/** 探索讀取中：白紙，不寫字（開場動畫已經在前面）。 */
+export default function DiscoverLoading() { return <main className="route-loading" aria-busy="true" />; }

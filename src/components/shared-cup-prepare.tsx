@@ -19,7 +19,7 @@ export function SharedCupPrepare({ cupId, beanId, recipes, returnTo }: { cupId: 
     });
     return () => { alive = false; };
   }, [cupId, recipes]);
-  if (state.status === "loading") return <main className="state-page"><p role="status">讀取中…</p></main>;
+  if (state.status === "loading") return <main className="route-loading" aria-busy="true" />;
   if (state.status === "missing") return <main className="state-page"><p role="status">這杯已經不公開了，也不在你的收藏裡。</p><Link href="/discover">回探索</Link></main>;
   return <BrewPreparationForm recipe={state.recipe} recipes={state.recipes} beanId={beanId} returnTo={returnTo} />;
 }
