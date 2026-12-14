@@ -3,7 +3,7 @@ import { createBrewDraft, createQuickPrepareDefaults } from "./brew-factory";
 import { BrewService } from "./brew-service";
 import { recipeFixtures } from "@/data/fixtures/recipes";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
-import { cooledLine, guidedWords, type GuidedTasting } from "@/domain/cup-tasting";
+import { cooledLine, guidedDiary, guidedWords, type GuidedTasting } from "@/domain/cup-tasting";
 import { nextTryFromFeedback } from "@/domain/quick-tasting";
 
 class MemoryStorage { values = new Map<string, string>(); getItem(key: string) { return this.values.get(key) ?? null; } setItem(key: string, value: string) { this.values.set(key, value); } }
@@ -86,5 +86,25 @@ describe("涼了以後", () => {
   it("needs a choice or a sentence", () => {
     const { service } = setup();
     expect(service.saveCooled("cup", { at }).ok).toBe(false);
+  });
+});
+
+describe("慢慢品 2026-12-14：二選一與手寫日記", () => {
+  const picked: GuidedTasting = { smell: { words: ["像水果"] }, sip: { words: ["亮亮的"] }, after: { words: ["一直留著"] }, cool: { words: ["更甜了"] }, like: { words: ["喜歡"], note: "想再沖一次" } };
+  it("點過的選擇組成一句日記", () => {
+    expect(guidedDiary(picked)).toBe("聞起來像水果，第一口亮亮的，尾巴一直留著，涼了更甜了。喜歡。");
+    expect(guidedDiary({ smell: { words: [] }, sip: { words: [] }, after: { words: [] }, like: { words: [] } })).toBe("");
+  });
+  it("存得進去，涼了的選擇也算進風味", () => {
+    const { service } = setup();
+    const result = service.saveGuidedTasting("cup", picked);
+    expect(result.ok).toBe(true);
+    const feedback = result.ok ? result.value.flavorFeedback : null;
+    expect(feedback?.guided?.cool?.words).toEqual(["更甜了"]);
+    expect(feedback?.tasteTags).toEqual(expect.arrayContaining(["bright", "sweet"]));
+  });
+  it("涼了只能選一個", () => {
+    const { service } = setup();
+    expect(service.saveGuidedTasting("cup", { ...picked, cool: { words: ["更甜了", "變酸了"] } }).ok).toBe(false);
   });
 });

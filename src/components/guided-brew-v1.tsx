@@ -538,7 +538,7 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
         backdrop={backdrop}
         message={message}
         actions={actions}
-        overlay={haze ? <BrewTasting brewId={brew.id} live /> : paused && !overrun ? <LivePauseSheet onResume={() => session.resume(executionNow())} onDiscard={() => decideOverrun(false)} /> : null}
+        overlay={haze ? <BrewTasting brewId={brew.id} live paper={!cameraLive} /> : paused && !overrun ? <LivePauseSheet onResume={() => session.resume(executionNow())} onDiscard={() => decideOverrun(false)} /> : null}
       />
       <div className="cm-live-wake"><LiveBrewWakeLock preparing={isSetup} active={snapshot.phase !== "COMPLETED"} /></div>
     </main>

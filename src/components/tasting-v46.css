@@ -238,3 +238,36 @@ main.cm-taste-page { padding: 0; min-height: 100svh; background: var(--color-pho
 .cm-taste .cm-taste-sw[aria-checked="true"] { background: var(--color-on-photo-sub); }
 .cm-taste .cm-taste-sw[aria-checked="true"]::after { transform: translateX(20px); }
 .cm-taste .cm-taste-sw:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* ===== 慢慢品 2026-12-14（原型 end.html）：一口一個二選一、等它涼、手寫日記 ===== */
+.cm-tm-wd .sl { margin: 0 14px; font-size: 14px; letter-spacing: .1em; color: var(--color-on-photo-faint); }
+.cm-taste .cm-tm-wd button { font: 400 22px/1.6 var(--font-serif); }
+.cm-tm-wt { font: 300 15px/1 var(--font-ui); letter-spacing: .08em; font-variant-numeric: tabular-nums; color: var(--color-on-photo-soft); }
+.cm-taste-diary { font: 400 30px/1.6 "CM Hand ZH", var(--font-serif) !important; -webkit-text-stroke: .35px currentColor; letter-spacing: .02em; }
+/* 底部：左邊圓形返回，右邊一顆 pill（原型 .ctl） */
+.cm-tm-ctl { left: 20px; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); align-items: center; gap: 12px; }
+.cm-tm-ctl::before { content: ""; position: absolute; left: -20px; right: -20px; bottom: calc(-24px - env(safe-area-inset-bottom)); height: 120px; background: linear-gradient(transparent, rgba(22, 18, 14, .92) 55%); z-index: -1; pointer-events: none; }
+.cm-taste .cm-tm-back { flex: none; width: 44px; height: 44px; min-height: 44px; border-radius: 22px; display: grid; place-items: center; background: rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.cm-tm-back svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.cm-taste .cm-tm-next { flex: 1; height: 52px; border-radius: 26px; background: #F5F3EF; color: #16120E; font-size: 16px; letter-spacing: .06em; font-weight: 500; }
+.cm-tm-guide .cm-tm-gbody { bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+/* 杯子和分享壺（剪紙咖啡＋墨線） */
+.cm-cs { overflow: visible; }
+.cm-cs .l { fill: none; stroke: rgba(30, 31, 34, .85); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.cm-cs .k { fill: none; stroke: rgba(30, 31, 34, .35); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cm-cs .tilt, .cm-cs .sfl { transform-box: view-box; transform-origin: 124px 108px; }
+.cm-cs .dr path { fill: #5a3a26; opacity: 0; }
+.cm-cs .sfl { transform: translateY(20px); }
+.cm-tm-art { position: absolute; left: 0; right: 0; top: calc(var(--sat, 0px) + 72px); display: flex; justify-content: center; pointer-events: none; }
+.cm-tm-art .cm-cs { width: min(64%, 260px); height: auto; }
+
+/* 白紙（沒開鏡頭）：墨色字、白色漸層、墨色 pill */
+.cm-taste.is-paper { background: #fff; color: #1E1F22; --color-on-photo: #1E1F22; --color-on-photo-soft: rgba(30, 31, 34, .55); --color-on-photo-faint: rgba(30, 31, 34, .25); }
+.cm-taste.is-paper .cm-taste-shade { display: none; }
+.cm-taste.is-paper .cm-tm-line { text-shadow: none; }
+.cm-taste.is-paper .cm-tm-ctl::before { background: linear-gradient(rgba(255, 255, 255, 0), #fff 45%); }
+.cm-taste.is-paper .cm-tm-back { background: #fff; box-shadow: 0 0 0 1px rgba(30, 31, 34, .12); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.cm-taste.is-paper .cm-tm-back svg { stroke: #1E1F22; }
+.cm-taste.is-paper .cm-tm-next { background: #1E1F22; color: #fff; }
+.cm-taste.is-paper .cm-tm-note input::placeholder { color: rgba(30, 31, 34, .4); }

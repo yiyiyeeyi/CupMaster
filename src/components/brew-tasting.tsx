@@ -13,7 +13,7 @@ import { QrSlip, ShareCards, shareCupLink } from "./share-cards";
 import { shareCupData } from "./share-cup-data";
 import { QUICK_TASTE_TEXT_MAX, QUICK_TASTE_WORDS, cupHeadline, nextTryFromFeedback, quickTasteWordsFrom } from "@/domain/quick-tasting";
 import { WebDictationAdapter } from "@/infrastructure/voice";
-import { guidedWords, type CooledTasting as CooledTastingValue, type CuppingSheet, type GuidedTasting } from "@/domain/cup-tasting";
+import { guidedDiary, guidedWords, type CooledTasting as CooledTastingValue, type CuppingSheet, type GuidedTasting } from "@/domain/cup-tasting";
 import { CuppingChange, TastingGuide, TastingPick, TastingSheet } from "./tasting-modes";
 import { useAuth } from "./auth-provider";
 import { useCupSharing } from "./share-cup-toggle";
@@ -34,7 +34,7 @@ function Underline() {
 /**
  * 記錄這杯。live：沖完直接疊在沖煮畫面上（原型 v46），背景是起霧的鏡頭畫面，不另外放照片。
  */
-export function BrewTasting({ brewId, edit = false, live = false }: { brewId: string; edit?: boolean; live?: boolean }) {
+export function BrewTasting({ brewId, edit = false, live = false, paper: paperProp }: { brewId: string; edit?: boolean; live?: boolean; paper?: boolean }) {
   const router = useRouter();
   const [state, setState] = useState<State>({ status: "loading" });
   const [text, setText] = useState(""), [words, setWords] = useState<string[]>([]);
@@ -72,6 +72,8 @@ export function BrewTasting({ brewId, edit = false, live = false }: { brewId: st
   if (state.status === "loading") return live ? null : <main className="cm-taste-page"><p className="cm-taste-status" role="status">正在讀取這一杯…</p></main>;
   if (state.status === "missing") return <main className="cm-taste-page"><div className="cm-taste-status"><h1>找不到這一杯</h1><p>{state.message}</p><Link href="/journal">回日誌</Link></div></main>;
 
+  /* 沒開鏡頭（沒有這杯的照片）：白紙，畫杯子和分享壺（原型 html.nophoto / .rec2.lite）。 */
+  const paper = paperProp ?? !cupPhoto;
   const { brew } = state, plan = brew.brewPlan, snapshot = brew.recipeSnapshot;
   const bean = brew.recordDetails?.bean?.name ?? snapshot.bean?.name ?? plan.beanMetadata?.name ?? null;
   const used = brew.actualTotalTimeSeconds;
@@ -118,8 +120,8 @@ export function BrewTasting({ brewId, edit = false, live = false }: { brewId: st
 
   const Shell = live ? "div" : "main";
   return <Shell className={live ? "cm-taste-live" : "cm-taste-page"}>
-    <section className={`cm-taste${live ? " is-live" : ""} cm-taste-${state.step}${state.step === "end" && allShown ? " is-all" : ""}`} data-shown={shown} aria-labelledby="cm-taste-h" onClick={state.step === "end" ? event => { if (!(event.target as Element).closest("a, button, input, textarea")) setAllShown(true); } : undefined}>
-      {!live && <div className="cm-taste-bg" aria-hidden="true">{cupPhoto
+    <section className={`cm-taste${live ? " is-live" : ""}${paper ? " is-paper" : ""} cm-taste-${state.step}${state.step === "end" && allShown ? " is-all" : ""}`} data-shown={shown} aria-labelledby="cm-taste-h" onClick={state.step === "end" ? event => { if (!(event.target as Element).closest("a, button, input, textarea")) setAllShown(true); } : undefined}>
+      {!live && !paper && <div className="cm-taste-bg" aria-hidden="true">{cupPhoto
         // eslint-disable-next-line @next/next/no-img-element -- 這杯鏡頭取的照片（本機 blob）；沖完就在它上面起霧、寫字。
         ? <img src={cupPhoto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
         : <Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" />}</div>}
@@ -127,7 +129,7 @@ export function BrewTasting({ brewId, edit = false, live = false }: { brewId: st
       {state.step === "pick" ? <>
         <div className="cm-taste-top cm-taste-a1"><span /><button type="button" onClick={() => finishTasting(true)} disabled={saving}>先跳過</button></div>
         <div className="cm-taste-a1 cm-tm-wrap"><TastingPick onPick={mode => go(mode === "line" ? "taste" : mode)} /></div>
-      </> : state.step === "guide" ? <div className="cm-tm-wrap is-shown"><TastingGuide initial={brew.flavorFeedback?.guided} saving={saving} onBack={() => go(home)} onDone={saveGuide} />{notice && <p className="cm-taste-notice cm-tm-err" role="alert">{notice}</p>}</div>
+      </> : state.step === "guide" ? <div className="cm-tm-wrap is-shown"><TastingGuide initial={brew.flavorFeedback?.guided} saving={saving} paper={paper} onBack={() => go(home)} onDone={saveGuide} />{notice && <p className="cm-taste-notice cm-tm-err" role="alert">{notice}</p>}</div>
       : state.step === "sheet" ? <div className="cm-tm-wrap is-shown"><TastingSheet initial={cupping} saving={saving} onBack={() => go(home)} onDone={saveSheet} />{notice && <p className="cm-taste-notice cm-tm-err" role="alert">{notice}</p>}</div>
       : state.step === "taste" ? <>
         {live ? <div className="cm-taste-top cm-taste-a1"><button type="button" onClick={() => finishTasting(true)} disabled={saving}>先不記</button><span /></div>
@@ -175,9 +177,12 @@ export function BrewTasting({ brewId, edit = false, live = false }: { brewId: st
           <div className="cm-taste-sp" />
           <div>
             <p className="cm-taste-meta cm-rv" style={{ ["--d" as string]: ".3s" }}>{when}{bean ? ` · ${bean}` : ""}</p>
-            <h1 id="cm-taste-h" className="cm-taste-head cm-rv" style={{ ["--d" as string]: "1.2s" }}>{cupHeadline(saidText, savedWords)}</h1>
-            {saidText && cupHeadline(saidText, []) !== saidText && <p className="cm-taste-quote cm-rv" style={{ ["--d" as string]: "1.8s" }}>「{saidText}」</p>}
-            {!!savedWords.length && <p className="cm-taste-tags cm-rv" style={{ ["--d" as string]: "2.2s" }}>{savedWords.join(" · ")}</p>}
+            {savedGuide && guidedDiary(savedGuide)
+              ? <h1 id="cm-taste-h" className="cm-taste-head cm-taste-diary cm-rv" style={{ ["--d" as string]: "1.2s" }}>{guidedDiary(savedGuide)}</h1>
+              : <h1 id="cm-taste-h" className="cm-taste-head cm-rv" style={{ ["--d" as string]: "1.2s" }}>{cupHeadline(saidText, savedWords)}</h1>}
+            {savedGuide?.like.note && <p className="cm-taste-quote cm-rv" style={{ ["--d" as string]: "1.8s" }}>{savedGuide.like.note}</p>}
+            {!savedGuide && saidText && cupHeadline(saidText, []) !== saidText && <p className="cm-taste-quote cm-rv" style={{ ["--d" as string]: "1.8s" }}>「{saidText}」</p>}
+            {!savedGuide && !!savedWords.length && <p className="cm-taste-tags cm-rv" style={{ ["--d" as string]: "2.2s" }}>{savedWords.join(" · ")}</p>}
             {cupping && cupping.rounds.length > 0 && <p className="cm-taste-tags cm-rv" style={{ ["--d" as string]: "2.2s" }}>分次記了 {cupping.rounds.length} 輪{cupping.rounds.some(round => round.liking !== undefined) ? ` · 喜歡程度 ${cupping.rounds.filter(round => round.liking !== undefined).map(round => round.liking).join(" → ")}` : ""}</p>}
             {cupping && cupping.rounds.length > 1 && <CuppingChange rounds={Object.fromEntries(cupping.rounds.map(round => [round.phase, round]))} phases={cupping.rounds.map(round => round.phase)} />}
           </div>
@@ -188,7 +193,7 @@ export function BrewTasting({ brewId, edit = false, live = false }: { brewId: st
             <p className="cm-taste-sub">{next.detail}</p>
             <p className="cm-taste-sub">{meta}</p></div>
             <div className="cm-rv" style={{ ["--d" as string]: "4.6s" }}>
-            {!(cupping && cupping.rounds.length) && <CoolLater cooled={brew.flavorFeedback?.cooled} hot={brew.feedbackStatus === "completed" ? cupHeadline(saidText, savedWords) : ""} bean={bean} saving={saving} onSave={saveCooled} />}
+            {!(cupping && cupping.rounds.length) && !savedGuide && <CoolLater cooled={brew.flavorFeedback?.cooled} hot={brew.feedbackStatus === "completed" ? cupHeadline(saidText, savedWords) : ""} bean={bean} saving={saving} onSave={saveCooled} />}
             {brew.feedbackStatus === "skipped" && <button type="button" className="cm-taste-link" onClick={() => go("pick")}>補記這杯的味道</button>}
             </div>
             <svg className="cm-pdl" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path style={{ ["--d" as string]: "5.6s" }} d="M2 6 C 60 3, 120 8, 180 5 S 270 4, 298 6" /></svg>
