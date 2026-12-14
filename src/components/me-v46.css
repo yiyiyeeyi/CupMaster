@@ -123,3 +123,11 @@ main.cm-me, main.cm-set { min-height: 100svh; max-width: var(--page-max, 440px);
 .cm-set-lede { margin-top: 8px !important; font-size: 14px; line-height: 1.7; color: var(--color-text-muted); }
 .cm-set .cm-set-del { display: block; margin: 18px auto 0; min-height: 44px; padding: 0 12px; font-size: 13.5px; color: var(--color-text-muted); transition: color .2s; }
 .cm-set .cm-set-del.is-armed { color: var(--color-danger, #B3261E); }
+
+/* 原型 v46 me.js + polish（2026-12-14 網頁對齊）：最常沖的豆子不要灰底，上下細線；存的配方一行：左名字、右小字 */
+.cm-me-fav { padding: 14px 0; border-radius: 0; background: none; border-top: 1px solid rgba(30, 31, 34, .1); border-bottom: 1px solid rgba(30, 31, 34, .1); }
+.cm-me-fav .cm-bag { transform: rotate(-3deg); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .14)) drop-shadow(0 8px 10px rgba(30, 31, 34, .14)); }
+.cm-me-plans a { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; }
+.cm-me-plans b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-me-plans small { font-size: 11.5px; white-space: nowrap; }
+.cm-me-plans, .cm-me-plans a { border-color: rgba(30, 31, 34, .1); }

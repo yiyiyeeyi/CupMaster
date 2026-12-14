@@ -39,3 +39,5 @@
 .cm-tb-btn svg { stroke-width: 1.5; }
 .cm-topbar[data-tone="photo"]:not([data-sc]) .cm-tb-btn { color: var(--color-text, #1E1F22); background: rgba(255, 255, 255, .86); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .cm-topbar[data-sc] .cm-tb-btn { background: #fff; box-shadow: inset 0 0 0 1px rgba(30, 31, 34, .1); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* 白頁上的圓鈕：白底細框，不要灰底（原型 polish .pgh .bk、探索頂列） */
+.cm-topbar:not([data-tone="photo"]):not([data-tone="dark"]) .cm-tb-btn { background: #fff; box-shadow: inset 0 0 0 1px rgba(30, 31, 34, .1); }

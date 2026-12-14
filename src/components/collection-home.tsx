@@ -42,8 +42,7 @@ export function CollectionHome() {
   for (let index = 0; index < cards.length; index += 3) rows.push(cards.slice(index, index + 3));
 
   return <main className="cm-cab">
-    <header className="cm-cab-top"><h1>豆櫃</h1><Link href="/beans/new">＋ 加一包</Link></header>
-    <p className="cm-cab-sub">{cards.length ? `${cards.length} 包豆子，點一包就拿出來沖` : "把手邊的豆子放上來，沖的時候一點就好"}</p>
+    <header className="cm-cab-top"><h1>豆櫃</h1><Link className="cm-cab-add" href="/beans/new" aria-label="加一包豆子"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg></Link></header>
     {!state ? <p className="cm-cab-sub" role="status">正在讀取豆櫃…</p> : !state.ok ? <p className="cm-cab-alert" role="alert">{state.message} <button type="button" onClick={reload}>{copy.retry}</button></p> : <>
       {error && <p className="cm-cab-alert" role="alert">{error}</p>}
       {state.value.brewWarning && <p className="cm-cab-sub" role="status">{state.value.brewWarning}</p>}
@@ -61,18 +60,17 @@ export function CollectionHome() {
 
       {rows.map((row, index) => <div className={pick?.row === index ? "cm-cab-row is-picking" : "cm-cab-row"} key={index}>
         {pick?.row === index && <><Hand thumb style={{ transform: `translate(${pick.x}px, ${pick.y}px)` }} /><Hand style={{ transform: `translate(${pick.x}px, ${pick.y}px)` }} /></>}
-        <ul className="cm-cab-bags">{row.map(({ bean, count }) => {
+        <ul className="cm-cab-bags">{row.map(({ bean }) => {
           const days = roastAgeDays(bean.roastDate, today), name = beanDisplayName(bean);
           return <li key={bean.id}><Link data-no-vt className={pick?.id === bean.id ? "cm-cab-bag is-lift" : "cm-cab-bag"} onClick={event => pickBag(event, index, bean.id)} href={`/beans/${encodeURIComponent(bean.id)}`} aria-label={`${name}${bean.roaster ? `，${bean.roaster}` : ""}${days !== null ? `，烘焙後第 ${days} 天` : ""}`}>
             <span className="cm-cab-slot"><BeanBag beanId={bean.id} name={name} /></span>
             <span className="cm-cab-day" aria-hidden="true">{days !== null ? `day ${days}` : ""}</span>
-            <span className="cm-cab-nm" aria-hidden="true"><b>{name}</b>{[bean.roaster, count ? `沖過 ${count} 次` : null].filter(Boolean).join(" · ")}</span>
+            <span className="cm-cab-nm" aria-hidden="true"><b>{name}</b>{[bean.roaster, bean.roastLevel].filter(Boolean).join(" · ")}</span>
           </Link></li>;
         })}</ul>
-        <svg className="cm-cab-plank" viewBox="0 0 340 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5C40 3.6 90 6 140 4.4S240 3 300 5.2 336 4 340 5V12C300 13.4 250 11 190 12.6S80 13.6 40 11.8 6 12.6 0 12Z" /></svg>
+        <i className="cm-cab-plank" aria-hidden="true" />
       </div>)}
       {!cards.length && !state.value.candidates.length && <Link className="cm-cab-empty" href="/beans/new"><PaperBag name="＋" /><span>加第一包豆子</span></Link>}
-      <p className="cm-cab-foot">沒有豆子也可以沖，準備頁不選豆子就好。</p>
     </>}
   </main>;
 }
