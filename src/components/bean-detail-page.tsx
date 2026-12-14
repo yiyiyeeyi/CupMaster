@@ -63,21 +63,21 @@ export function BeanDetailPage({ beanId }: { beanId: string }) {
     {roastAgeNote(days) && <p className="cm-bean-note">{roastAgeNote(days)}</p>}
 
     <section className="cm-bean-mine" aria-labelledby="cm-bean-mine-h">
-      <h2 id="cm-bean-mine-h">這包你沖的</h2>
+      <h2 id="cm-bean-mine-h">沖煮紀錄</h2>
       {state.value.brewWarning ? <p className="cm-cab-sub" role="status">{state.value.brewWarning}</p>
-        : <p className="cm-cab-sub">{records.length ? `沖過 ${records.length} 次${best !== undefined ? ` · 最好的一杯 ${best} 顆星` : ""}` : "還沒沖過，第一杯就從今天開始"}</p>}
+        : <p className="cm-cab-sub">{records.length ? `沖過 ${records.length} 次${best !== undefined ? ` · 最好的一杯 ${best} 顆星` : ""}` : "還沒有紀錄"}</p>}
       {!!records.length && <ul>{(all ? records : records.slice(0, 3)).map(brew => {
         const words = cupTasteWords(brew.flavorFeedback);
         return <li key={brew.id}><Link href={`/journal/${encodeURIComponent(brew.id)}`}><i>{dayLabel(brew.completedAt ?? brew.updatedAt)}</i><span>{cupHeadline(brew.flavorFeedback?.freeformNotes, words)}</span><small>{brew.recipeSnapshot.title}</small></Link></li>;
       })}</ul>}
-      {records.length > 3 && <button type="button" className="cm-bean-all" aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? "只看最近三杯" : <>全部 {records.length} 杯<LineChevron /></>}</button>}
+      {records.length > 3 && <button type="button" className="cm-bean-all" aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? "收起" : <>全部 {records.length} 杯<LineChevron /></>}</button>}
     </section>
 
     <div className="cm-bean-acts">
-      <Link href="/collection" className="is-put">放回去</Link>
+      <Link href="/collection" className="is-put">回豆櫃</Link>
       {/* 原型 v46 cabinet.js：先按一下把袋子打開（豆子跳出來、smells good!），再按一下去準備頁 */}
-      {opened ? <Link href={`/brew/prepare?beanId=${id}&returnTo=${encodeURIComponent(`/beans/${bean.id}`)}`} className="is-go">去沖煮前 →</Link>
-        : <button type="button" className="is-go" onClick={() => setOpened(true)}>沖這包</button>}
+      {opened ? <Link href={`/brew/prepare?beanId=${id}&returnTo=${encodeURIComponent(`/beans/${bean.id}`)}`} className="is-go">用這包沖</Link>
+        : <button type="button" className="is-go" onClick={() => setOpened(true)}>用這包沖</button>}
     </div>
   </main>;
 }

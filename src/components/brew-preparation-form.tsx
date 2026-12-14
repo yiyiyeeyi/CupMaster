@@ -38,7 +38,7 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
     savedId.current = preparationId ?? null;
     const read = new LocalBrewingHabitsRepository().load(); habits.current = read.ok ? read.value : null;
     setError(null); setNotice(null); setSwitched(false); setOutdated(false);
-    const withBean=(value:PreparationSeed)=>{if(!beanId)return value;const beans=new LocalBeanRepository().read();const bean=beans.ok?beans.value.beans.find(bean=>bean.id===beanId && !bean.deletedAt):null;if(!bean){setNotice("這包豆子目前無法選取，仍可直接沖煮。");return value;}return selectPreparationBean(value,bean);};
+    const withBean=(value:PreparationSeed)=>{if(!beanId)return value;const beans=new LocalBeanRepository().read();const bean=beans.ok?beans.value.beans.find(bean=>bean.id===beanId && !bean.deletedAt):null;if(!bean){setNotice("讀不到這包豆子，可以不選豆子直接沖。");return value;}return selectPreparationBean(value,bean);};
     if (recipe) { setSeed(withBean(preparationFromRecipe(recipe, habits.current))); return; }
     if (quick) { const result = loadQuickPreparation(new LocalBrewRepository(), recipes, habits.current); if (result.ok) { setSeed(withBean(result.value)); if(result.notice)setNotice(result.notice); } else { setSeed(null); setError(result.message); } return; }
     const result = service.load({ sourceBrewId, recommendationId, preparationId });

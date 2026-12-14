@@ -285,3 +285,7 @@ html, body { background: var(--color-bg); }
 .cm-state { justify-items: center; gap: 20px; padding: 0 24px; text-align: center; font-size: 15px; color: var(--color-text); }
 .cm-state-back { display: inline-flex; align-items: center; height: 48px; padding: 0 28px; border-radius: 999px; background: var(--color-text); color: #fff; text-decoration: none; font-size: 15px; }
 .state-page .cm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 斷行（yiyi 2026-12-14）：不留下一行只有一兩個字的孤字。標題平均分行，內文避免孤字；句子太長就精簡文案。 */
+:where(h1, h2, h3, h4) { text-wrap: balance; }
+:where(p, li, small, figcaption, blockquote, label, dd) { text-wrap: pretty; }

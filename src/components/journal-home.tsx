@@ -145,7 +145,7 @@ export function JournalHome() {
 
     {latest && <section className="cm-jr-next" aria-label="下一杯">
       <small>下一杯</small><p>{nextLine(latest)}</p><span>{cupTitle(latest)}</span>
-      <Link href={`/brew/prepare?sourceBrewId=${encodeURIComponent(latest.id)}`}>沖這杯 →</Link>
+      <Link href={`/brew/prepare?sourceBrewId=${encodeURIComponent(latest.id)}`}>再沖一次</Link>
     </section>}
 
     {!!preparations.length && <section className="cm-jr-sec" aria-labelledby="cm-jr-prep-h">
@@ -162,11 +162,11 @@ export function JournalHome() {
     </section>}
 
     <section className="cm-jr-sec" aria-labelledby="cm-jr-all-h">
-      <div className="cm-jr-sec-h"><h2 id="cm-jr-all-h">每一杯</h2>{!!cups.length && <div className="cm-jr-vw" role="group" aria-label="怎麼排">
-        <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>一篇篇</button><button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")}>一格格</button></div>}</div>
+      <div className="cm-jr-sec-h"><h2 id="cm-jr-all-h">每一杯</h2>{!!cups.length && <div className="cm-jr-vw" role="group" aria-label="排序">
+        <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>清單</button><button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")}>方格</button></div>}</div>
       {!data ? <p className="cm-jr-empty" role="status">{copy.loading}</p>
         : cups.length ? (view === "list" ? cups.map(entry) : grid())
-        : <div className="cm-jr-empty"><p>還沒有沖過的杯。沖完的每一杯都會留在這裡。</p><Link href="/brew/prepare">去沖一杯 →</Link></div>}
+        : <div className="cm-jr-empty"><p>還沒有紀錄。</p><Link href="/brew/prepare">去沖一杯 →</Link></div>}
       {!!cups.length && <p className="cm-jr-end">{copy.localNotice}</p>}
     </section>
 

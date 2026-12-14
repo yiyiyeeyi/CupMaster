@@ -42,11 +42,11 @@ export function BeanEditor({initial,beanId,onSaved,onCancel,standalone=false,pas
     <button type="button" className="cm-bed-more" aria-expanded={more} onClick={()=>setMore(value=>!value)}><span>{more?"收起":"更多"}</span>{!more && <small>莊園・產季・海拔・色值・風味</small>}<LineChevron /></button>
     {more && <div className="cm-bed-pairs">{MORE.map(key=>field(key,key==="blend"||key==="flavors"?"cm-bed-f wide":"cm-bed-f"))}</div>}
     {error && <p className="cm-bed-err" role="alert">{error}</p>}
-    <div className="cm-bed-acts"><button type="button" className="cm-bed-cancel" onClick={onCancel}>{copy.cancel}</button><button className="cm-bed-save" type="button" onClick={save}>{initial?"存好了":"放進豆櫃"}</button></div>
+    <div className="cm-bed-acts"><button type="button" className="cm-bed-cancel" onClick={onCancel}>{copy.cancel}</button><button className="cm-bed-save" type="button" onClick={save}>{initial?"儲存":"加入豆櫃"}</button></div>
   </fieldset>;
 }
 
 function PasteBox({initial,onFill,onClose}:{initial:string;onFill(text:string):void;onClose():void}){
   const [draft,setDraft]=useState(initial);
-  return <div className="cm-bed-paste"><textarea aria-label="貼上豆子資料" placeholder="把店家寫的豆子資料貼在這裡" value={draft} onChange={event=>setDraft(event.target.value)} autoFocus={!initial}/><div><button type="button" className="lt" onClick={onClose}>不用了</button><button type="button" disabled={!draft.trim()} onClick={()=>onFill(draft)}>填進去</button></div></div>;
+  return <div className="cm-bed-paste"><textarea aria-label="貼上豆子資料" placeholder="貼上豆子資料" value={draft} onChange={event=>setDraft(event.target.value)} autoFocus={!initial}/><div><button type="button" className="lt" onClick={onClose}>取消</button><button type="button" disabled={!draft.trim()} onClick={()=>onFill(draft)}>填入</button></div></div>;
 }

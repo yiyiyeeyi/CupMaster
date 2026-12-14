@@ -28,12 +28,12 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), 2200); return () => clearTimeout(timer); }, [toast]);
   function toggleSave() {
     const repo = new LocalSavedRecipeRepository(), result = saved ? repo.remove(recipe.id) : repo.save({ recipeId: recipe.id, title: v.title, byline: `${v.author} · ${v.dripper}` });
-    if (result.ok) { setSaved(!saved); setToast(saved ? "已取消" : "已存起來"); } else setToast(result.message);
+    if (result.ok) { setSaved(!saved); setToast(saved ? "已取消收藏" : "已收藏"); } else setToast(result.message);
   }
 
   return <main className="cm-rc">
     <TopBar back={{ href: "/discover", label: "回探索" }} title={v.title} spacer={false}>
-      <button type="button" className={saved ? "cm-tb-btn on" : "cm-tb-btn"} aria-pressed={saved} aria-label="存起來" onClick={toggleSave}>{TopBarIcon.save}</button>
+      <button type="button" className={saved ? "cm-tb-btn on" : "cm-tb-btn"} aria-pressed={saved} aria-label="收藏" onClick={toggleSave}>{TopBarIcon.save}</button>
     </TopBar>
     {toast && <p key={toast + String(saved)} className="cm-tb-toast" role="status">{toast}</p>}
     <div className="cm-rc-hd">
@@ -61,6 +61,6 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
 
     <div className="cm-rc-fade" aria-hidden="true" />
     <Link className="cm-rc-use" href={`/recipes/${encodeURIComponent(recipe.id)}/prepare`}>用這個配方沖</Link>
-    <Link className="cm-rc-fork" href={`/me/recipes/new?from=${encodeURIComponent(recipe.id)}`}>改成我的配方<LineChevron /></Link>
+    <Link className="cm-rc-fork" href={`/me/recipes/new?from=${encodeURIComponent(recipe.id)}`}>另存成我的配方<LineChevron /></Link>
   </main>;
 }

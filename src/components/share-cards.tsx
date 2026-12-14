@@ -193,7 +193,7 @@ export function ShareCards({ data, onClose }: { data: ShareCupData; onClose: () 
       const file = new File([blob], `cupmaster-${md(data.completedAt).replace(".", "")}-${STYLES[index].key}.png`, { type: "image/png" });
       if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: data.title }); setBusy(false); return; }
       const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = file.name; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
-      setToast("存好了");
+      setToast("已儲存");
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError")) setToast("存不起來，請截圖");
     }

@@ -99,14 +99,14 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
         <div><dt>水溫</dt><dd>{temp}<i>°</i></dd></div>
         <div><dt>時間</dt><dd>{clock(seconds)}</dd></div>
       </dl>
-      <p className="cm-cup-sub">{measured.length ? `${measured.join("、")}是你量的，其他照配方。` : "都是配方的數字；量了可以按右上角補上。"}{grind ? ` 研磨 ${grind}。` : ""}{brewExtras(s) ? ` ${brewExtras(s)}。` : ""}</p>
+      <p className="cm-cup-sub">{measured.length ? `${measured.join("、")}是你量的，其他照配方。` : ""}{grind ? ` 研磨 ${grind}。` : ""}{brewExtras(s) ? ` ${brewExtras(s)}。` : ""}</p>
       {pours.length > 0 && <div className="cm-cup-pl">{pours.map(pour => <span key={pour.id}><span>{clock(pour.start)}</span><i style={{ ["--w" as string]: `${Math.min(100, pour.grams / s.totalWaterGrams.value * 100)}%` }} /><b>{pour.grams} g</b></span>)}</div>}
       {d?.notes && <p className="cm-cup-sub">{d.notes}</p>}
     </section>
-    {brew.recordStatus === "saved" && <Link className="cm-cup-say" href={`/brew/${encodeURIComponent(brew.id)}/complete?edit=1`}>{f ? "改這杯說的話" : "補一句這杯的味道"}<Arrow /></Link>}
+    {brew.recordStatus === "saved" && <Link className="cm-cup-say" href={`/brew/${encodeURIComponent(brew.id)}/complete?edit=1`}>{f ? "編輯感想" : "加一句感想"}<Arrow /></Link>}
     {(sharing.note || sharing.shared) && <p className="cm-cup-cnt" role="status">{sharing.note ?? "這杯也放到「大家在沖」了。"}</p>}
 
     {brew.recordStatus === "saved" && <><div className="cm-cup-fade" aria-hidden="true" />
-      <button type="button" className="cm-cup-use" disabled={sharing.busy || !sharing.ready} onClick={() => void sharing.toggle()}>{sharing.shared ? "不分享了" : "分享這一杯"}</button></>}
+      <button type="button" className="cm-cup-use" disabled={sharing.busy || !sharing.ready} onClick={() => void sharing.toggle()}>{sharing.shared ? "取消分享" : "分享這一杯"}</button></>}
   </main>;
 }

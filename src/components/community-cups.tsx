@@ -26,7 +26,7 @@ export function matchCommunityCups(cups: SharedCup[] | null, query: string) {
 }
 
 /** 探索頁的「大家在沖」（原型 explore.js .xfc + polish v48）：一張張白卡左右滑。
- * 上面縮圖＋配方名＋豆子 · 濾杯，中間他說的一句話，下面三個數字，最後「照著沖一杯」。沒有人公開就不佔版面。 */
+ * 上面縮圖＋配方名＋豆子 · 濾杯，中間他說的一句話，下面三個數字，最後「用這個配方沖」。沒有人公開就不佔版面。 */
 export function CommunityCups({ cups }: { cups: SharedCup[] | null }) {
   const [on, setOn] = useState(0);
   if (!cups || cups.length === 0) return null;
@@ -46,7 +46,7 @@ export function CommunityCups({ cups }: { cups: SharedCup[] | null }) {
             {temp !== null && <span><b>{temp}<i>°</i></b><small>水溫</small></span>}
           </span>}
         </Link>
-        <Link className="xus" href={`/brew/prepare?sharedCup=${encodeURIComponent(cup.id)}&returnTo=%2Fdiscover`}>照著沖一杯</Link>
+        <Link className="xus" href={`/brew/prepare?sharedCup=${encodeURIComponent(cup.id)}&returnTo=%2Fdiscover`}>用這個配方沖</Link>
       </li>;
     })}</ul>
     {cups.length > 1 && <div className="cm-dc-dots" aria-hidden="true">{cups.map((cup, index) => <i key={cup.id} className={index === on ? "on" : undefined} />)}</div>}

@@ -28,11 +28,11 @@ export function SharedCupView({ cupId }: { cupId: string }) {
   function toggleSave() {
     if (state.status !== "ready") return;
     const repo = new LocalSavedCupRepository(), result = saved ? repo.remove(cupId) : repo.save(state.detail);
-    if (result.ok) { setSaved(!saved); setNote(saved ? "已取消" : "已存起來，在「我」找得到。"); } else setNote(result.message);
+    if (result.ok) { setSaved(!saved); setNote(saved ? "已取消收藏" : "已收藏"); } else setNote(result.message);
   }
 
   return <main className="cm-cup">
-    <TopBar back={back} spacer={false}><button type="button" className={saved ? "cm-tb-btn on" : "cm-tb-btn"} aria-pressed={saved} aria-label="存起來" onClick={toggleSave}>{TopBarIcon.save}</button></TopBar>
+    <TopBar back={back} spacer={false}><button type="button" className={saved ? "cm-tb-btn on" : "cm-tb-btn"} aria-pressed={saved} aria-label="收藏" onClick={toggleSave}>{TopBarIcon.save}</button></TopBar>
     <div className="cm-cup-cov" aria-hidden="true"><BeanBag name={cup.beanName ?? ""} className="cm-cup-still" /></div>
 
     <p className="cm-cup-k">{cup.beanName ? `${cup.beanName} × ${recipe.title}` : recipe.title}</p>

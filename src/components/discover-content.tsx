@@ -101,7 +101,7 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
   return <main className="cm-dc">
     {note && <p className="cm-dc-toast" role="status">{note}</p>}
     <header className="cm-dc-top"><span className="cm-dc-brand">CupMaster</span>
-      <span className="cm-dc-rt"><button type="button" aria-label="搜尋" aria-expanded={searching} onClick={() => { setSearching(open => !open); setQuery(""); }}><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.6" /><path d="M13.2 13.2 17 17" /></svg></button><button type="button" aria-label="問 AI" onClick={() => setNote("問 AI 還沒開放，先用搜尋找配方")}>AI</button></span>
+      <span className="cm-dc-rt"><button type="button" aria-label="搜尋" aria-expanded={searching} onClick={() => { setSearching(open => !open); setQuery(""); }}><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.6" /><path d="M13.2 13.2 17 17" /></svg></button><button type="button" aria-label="問 AI" onClick={() => setNote("問 AI 尚未開放")}>AI</button></span>
     </header>
     {searching && <label className="cm-dc-srch"><span className="cm-sr">找配方或學手沖</span><input autoFocus type="search" enterKeyHint="search" placeholder="找配方、濾杯、問題" value={query} onChange={event => setQuery(event.target.value)} /></label>}
 

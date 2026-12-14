@@ -110,7 +110,7 @@ export function ProfileSummary() {
     </section>
 
     <section className="cm-me-sec" aria-labelledby="cm-me-plans">
-      <h2 id="cm-me-plans" className="cm-me-h2row">我存的配方<Link className="cm-me-more" href="/me/recipes">我的配方<LineChevron /></Link></h2>
+      <h2 id="cm-me-plans" className="cm-me-h2row">收藏的配方<Link className="cm-me-more" href="/me/recipes">我的配方<LineChevron /></Link></h2>
       {myRecipes.length > 0 && <ul className="cm-me-plans">{myRecipes.slice(0, 3).map(recipe => <li key={recipe.id}><Link href={`/me/recipes/${encodeURIComponent(recipe.id)}`}><b>{recipe.currentVersion.title}</b><small>我的配方 · {recipe.currentVersion.dripper} · 1:{(recipe.currentVersion.totalWaterGrams / recipe.currentVersion.doseGrams).toFixed(1)}</small></Link></li>)}</ul>}
       {plans.length ? <ul className="cm-me-plans">{plans.slice(0, 3).map(plan => <li key={plan.id}><Link href={`/brew/prepare?preparationId=${encodeURIComponent(plan.id)}`}><b>{plan.snapshot.title}</b><small>{[plan.snapshot.bean?.name, `1:${(plan.snapshot.totalWaterGrams.value / plan.snapshot.doseGrams.value).toFixed(1)}`].filter(Boolean).join(" · ")}</small></Link></li>)}</ul>
         : <p className="cm-me-empty">還沒有存。</p>}
