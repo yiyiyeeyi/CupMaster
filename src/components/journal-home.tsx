@@ -152,7 +152,11 @@ export function JournalHome() {
       <div className="cm-jr-sec-h"><h2 id="cm-jr-prep-h">下次想沖</h2></div>
       <ul className="cm-jr-preps">{preparations.map(entry => {
         const href = `/brew/prepare?preparationId=${encodeURIComponent(entry.id)}`;
-        return <li key={entry.id}><Link href={href}><b>{entry.snapshot.bean?.name ?? copy.noBean}</b><span>{entry.snapshot.title} · {entry.snapshot.doseGrams.value} g / {entry.snapshot.totalWaterGrams.value} g</span></Link>
+        return <li key={entry.id}><Link href={href}>
+          {/* 還沒沖：虛線豆袋（跟豆架上「加一包」同一個筆觸）＋「還沒沖」小膠囊，跟沖過的杯分開 */}
+          <svg className="cm-jr-prep-bag" viewBox="0 0 76 104" aria-hidden="true"><path d="M10 8 L66 8 L67 16 C70 40 71 70 70 100 C70 102 69 103 67 103 L9 103 C7 103 6 102 6 100 C5 70 6 40 9 16 Z" /></svg>
+          <span className="cm-jr-prep-t"><b>{entry.snapshot.title}</b><em>還沒沖</em></span>
+          <span>{[entry.snapshot.bean?.name, `${entry.snapshot.doseGrams.value} g / ${entry.snapshot.totalWaterGrams.value} g`].filter(Boolean).join(" · ")}</span></Link>
           <button type="button" onClick={event => { deleteButton.current = event.currentTarget; setDeleting(entry); setDeleteError(null); }} aria-label={`刪除 ${entry.snapshot.title}`}>{copy.remove}</button></li>;
       })}</ul>
     </section>}
