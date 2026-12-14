@@ -129,7 +129,7 @@ main.cm-bean { padding-bottom: calc(var(--bottom-nav-height, 88px) + 96px); }
 .cm-cab-row { margin-top: 28px; }
 .cm-cab-row:first-of-type { margin-top: 40px; }
 .cm-cab-slot { height: 132px; padding-bottom: 0; }
-.cm-cab-bag .cm-bag { width: 84px; }
+.cm-cab-bag .cm-bag { width: 84px; transform: none; }
 .cm-cab-bag:active .cm-bag { transform: translateY(-6px) rotate(-2deg); }
 .cm-cab-plank { top: 131px; height: 3px; background: var(--color-text); border-radius: 1px; filter: none; }
 .cm-cab-day { margin-top: 18px; }
