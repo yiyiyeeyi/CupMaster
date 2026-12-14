@@ -124,7 +124,7 @@ function Notifications() {
 function SubPage({ title, leaving, onLeave, onClose, children }: { title: string; leaving: boolean; onLeave(): void; onClose(): void; children: React.ReactNode }) {
   useEffect(() => { const key = (event: KeyboardEvent) => { if (event.key === "Escape") onLeave(); }; window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key); }, [onLeave]);
   return <div className={`cm-set-pg${leaving ? " is-out" : ""}`} role="dialog" aria-modal="true" aria-label={title} onAnimationEnd={event => { if (leaving && event.target === event.currentTarget) onClose(); }}>
-    <header className="cm-set-top"><button type="button" className="cm-tb-btn" aria-label="回去" onClick={onLeave}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.6 4.2C10.4 6.3 8.4 8.2 6.6 10c1.9 1.8 3.9 3.8 6 5.9" /></svg></button></header><h1 className="cm-pg-h">{title}</h1>
+    <header className="cm-set-top"><button type="button" className="cm-tb-btn" aria-label="返回" onClick={onLeave}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.6 4.2C10.4 6.3 8.4 8.2 6.6 10c1.9 1.8 3.9 3.8 6 5.9" /></svg></button></header><h1 className="cm-pg-h">{title}</h1>
     {children}
   </div>;
 }

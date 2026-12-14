@@ -46,10 +46,10 @@ export function BagPhotoCapture({ beanId, slot }: { beanId: string; slot?: { nam
 
   return <div className="cm-bagcap">
     <input ref={input} type="file" accept="image/*" hidden onChange={event => { void pick(event.target.files?.[0]); event.target.value = ""; }} />
-    {slot ? <button type="button" className={hasPhoto ? "cm-bagcap-slot has" : "cm-bagcap-slot"} aria-label={hasPhoto ? "重拍" : "拍豆袋"} onClick={() => input.current?.click()}>
-      {hasPhoto ? <BeanBag beanId={beanId} name={slot.name} /> : <><svg viewBox="0 0 76 104" aria-hidden="true"><path d="M10 8 L66 8 L67 16 C70 40 71 70 70 100 C70 102 69 103 67 103 L9 103 C7 103 6 102 6 100 C5 70 6 40 9 16 Z" /><path className="cam" d="M27 52h5l2-3h8l2 3h5v14H27z" /><circle className="cam" cx="38" cy="59" r="3.6" /></svg><span>拍豆袋</span></>}
+    {slot ? <button type="button" className={hasPhoto ? "cm-bagcap-slot has" : "cm-bagcap-slot"} aria-label={hasPhoto ? "更換照片" : "新增照片"} onClick={() => input.current?.click()}>
+      {hasPhoto ? <BeanBag beanId={beanId} name={slot.name} /> : <><svg viewBox="0 0 76 104" aria-hidden="true"><path d="M10 8 L66 8 L67 16 C70 40 71 70 70 100 C70 102 69 103 67 103 L9 103 C7 103 6 102 6 100 C5 70 6 40 9 16 Z" /><path className="cam" d="M27 52h5l2-3h8l2 3h5v14H27z" /><circle className="cam" cx="38" cy="59" r="3.6" /></svg><span>新增照片</span></>}
     </button> : <div className="cm-bagcap-row">
-      <button type="button" onClick={() => input.current?.click()}>{hasPhoto ? "重拍" : "拍豆袋"}</button>
+      <button type="button" onClick={() => input.current?.click()}>{hasPhoto ? "更換照片" : "新增照片"}</button>
       {hasPhoto && <button type="button" className="quiet" onClick={() => void remove()}>移除照片</button>}
     </div>}
     {note && step.kind === "idle" && <p className={slot ? "cm-tb-toast" : "cm-bagcap-note"} role="status">{note}</p>}

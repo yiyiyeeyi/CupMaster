@@ -42,7 +42,7 @@ export function BeanEditor({initial,beanId,onSaved,onCancel,standalone=false,pas
     <button type="button" className="cm-bed-more" aria-expanded={more} onClick={()=>setMore(value=>!value)}><span>{more?"收起":"更多"}</span>{!more && <small>莊園・產季・海拔・色值・風味</small>}<LineChevron /></button>
     {more && <div className="cm-bed-pairs">{MORE.map(key=>field(key,key==="blend"||key==="flavors"?"cm-bed-f wide":"cm-bed-f"))}</div>}
     {error && <p className="cm-bed-err" role="alert">{error}</p>}
-    <div className="cm-bed-acts"><button type="button" className="cm-bed-cancel" onClick={onCancel}>{copy.cancel}</button><button className="cm-bed-save" type="button" onClick={save}>{initial?"儲存":"加入豆櫃"}</button></div>
+    <div className="cm-bed-acts"><button type="button" className="cm-bed-cancel" onClick={onCancel}>{copy.cancel}</button><button className="cm-bed-save" type="button" onClick={save}>儲存</button></div>
   </fieldset>;
 }
 

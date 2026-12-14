@@ -56,7 +56,7 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
   const back = returnTo ? safePrepareReturnTo(returnTo) : quick ? "/discover" : recipe ? `/recipes/${recipe.id}` : sourceBrewId ? `/journal/${sourceBrewId}${recommendationId ? "/analysis" : ""}` : "/journal";
   // 讀取中只是一張白紙（不寫字、不出現英文標題）；讀不到才說原因
   if (!seed && !error) return <main className="state-page" aria-busy="true"><p className="cm-sr" role="status">{copy.loading}</p></main>;
-  if (!seed) return <main className="state-page cm-state"><p role="alert">{error}</p>{quick && error && beginnerRecipe(recipes) && <button type="button" className="secondary-button" onClick={() => { const fallback = beginnerRecipe(recipes); if (fallback) { setSeed(preparationFromRecipe(fallback, habits.current)); setNotice(error); setError(null); } }}>{startCopy.useBeginner}</button>}<Link className="cm-state-back" href={back}>回去</Link></main>;
+  if (!seed) return <main className="state-page cm-state"><p role="alert">{error}</p>{quick && error && beginnerRecipe(recipes) && <button type="button" className="secondary-button" onClick={() => { const fallback = beginnerRecipe(recipes); if (fallback) { setSeed(preparationFromRecipe(fallback, habits.current)); setNotice(error); setError(null); } }}>{startCopy.useBeginner}</button>}<Link className="cm-state-back" href={back}>返回</Link></main>;
   return <main className="cm-prep">
     <PrepareTopBar back={back} title={seed.snapshot.bean?.name ?? seed.snapshot.title}>
       <button type="button" className={kept ? "cm-tb-btn on" : "cm-tb-btn"} aria-label={prepareCopy.saveLater} onClick={() => start(true)}>{TopBarIcon.save}</button>
