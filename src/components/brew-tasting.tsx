@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import type { Brew } from "@/domain";
 import { BrewService } from "@/application/brew-service";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
+import { BeanBag } from "./bean-bag";
 import { CoolLater } from "./cooled-tasting";
 import { rememberFlyFrom } from "./journal-fly";
 import { QrSlip, ShareCards, shareCupLink } from "./share-cards";
@@ -14,7 +15,7 @@ import { shareCupData } from "./share-cup-data";
 import { QUICK_TASTE_TEXT_MAX, QUICK_TASTE_WORDS, cupHeadline, nextTryFromFeedback, quickTasteWordsFrom } from "@/domain/quick-tasting";
 import { WebDictationAdapter } from "@/infrastructure/voice";
 import { guidedDiary, guidedWords, type CooledTasting as CooledTastingValue, type CuppingSheet, type GuidedTasting } from "@/domain/cup-tasting";
-import { CuppingChange, TastingGuide, TastingPick, TastingSheet } from "./tasting-modes";
+import { CupAndServer, CuppingChange, pourCup, TastingGuide, TastingPick, TastingSheet } from "./tasting-modes";
 import { useAuth } from "./auth-provider";
 import { useCupSharing } from "./share-cup-toggle";
 import "./tasting-v46.css";
@@ -28,6 +29,19 @@ const service = () => new BrewService(new LocalBrewRepository());
 
 function Underline() {
   return <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5.2C20 3.6 42 6.4 60 4.4S88 3.4 98 4.6" /></svg>;
+}
+
+/** 喝一口（沒開鏡頭）：分享壺倒一杯到杯子裡；點一下再倒一次（原型 live.js .cup0.pour）。 */
+function PourOnce() {
+  const [svg, setSvg] = useState<SVGSVGElement | null>(null), [run, setRun] = useState(0);
+  useEffect(() => {
+    if (!svg) return;
+    const sfl = svg.querySelector<SVGGElement>(".sfl"), cfl = svg.querySelector<SVGGElement>(".cfl");
+    if (!run && sfl && cfl) { sfl.style.transform = "translateY(0)"; cfl.style.transform = "translateY(40px)"; }
+    const timer = setTimeout(() => pourCup(svg, { s: 0, c: 40 }, { s: 20, c: 0 }), run ? 0 : 1100);
+    return () => clearTimeout(timer);
+  }, [svg, run]);
+  return <button type="button" className="cm-taste-pour" aria-label="再倒一次" onClick={() => setRun(n => n + 1)}><CupAndServer ids="tp" svgRef={setSvg} /></button>;
 }
 
 /** 沖完：先「喝一口」說一句，再到這杯的結尾頁。原型 v46 的 rec2 ＋ end.html。 */
@@ -77,7 +91,7 @@ export function BrewTasting({ brewId, edit = false, live = false, paper: paperPr
   const { brew } = state, plan = brew.brewPlan, snapshot = brew.recipeSnapshot;
   const bean = brew.recordDetails?.bean?.name ?? snapshot.bean?.name ?? plan.beanMetadata?.name ?? null;
   const used = brew.actualTotalTimeSeconds;
-  const meta = [bean ? `${bean} × ${snapshot.title}` : snapshot.title, `${used == null ? "—" : fmtTime(used)}（目標 ${fmtTime(plan.expectedTotalTime)}）`, `${fmtGrams(plan.coffeeDose.value)} g / ${fmtGrams(plan.waterTotal.value)} g`].join(" · ");
+  const meta = [bean ? `${bean} × ${snapshot.title}` : snapshot.title, used == null ? "—" : fmtTime(used), `${fmtGrams(plan.coffeeDose.value)} g / ${fmtGrams(plan.waterTotal.value)} g`].join(" · ");
 
   const toggleWord = (word: string) => setWords(current => current.includes(word) ? current.filter(item => item !== word) : [...current, word]);
   const toggleMic = () => {
@@ -126,16 +140,17 @@ export function BrewTasting({ brewId, edit = false, live = false, paper: paperPr
         ? <img src={cupPhoto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
         : <Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" />}</div>}
       <div className="cm-taste-shade" aria-hidden="true" />
+      {paper && state.step === "end" && <div className="cm-taste-still" aria-hidden="true"><CupAndServer ids="te" /></div>}
       {state.step === "pick" ? <>
         <div className="cm-taste-top cm-taste-a1"><span /><button type="button" onClick={() => finishTasting(true)} disabled={saving}>先跳過</button></div>
         <div className="cm-taste-a1 cm-tm-wrap"><TastingPick onPick={mode => go(mode === "line" ? "taste" : mode)} /></div>
       </> : state.step === "guide" ? <div className="cm-tm-wrap is-shown"><TastingGuide initial={brew.flavorFeedback?.guided} saving={saving} paper={paper} onBack={() => go(home)} onDone={saveGuide} />{notice && <p className="cm-taste-notice cm-tm-err" role="alert">{notice}</p>}</div>
       : state.step === "sheet" ? <div className="cm-tm-wrap is-shown"><TastingSheet initial={cupping} saving={saving} onBack={() => go(home)} onDone={saveSheet} />{notice && <p className="cm-taste-notice cm-tm-err" role="alert">{notice}</p>}</div>
       : state.step === "taste" ? <>
-        {live ? <div className="cm-taste-top cm-taste-a1"><button type="button" onClick={() => finishTasting(true)} disabled={saving}>先不記</button><span /></div>
-          : <div className="cm-taste-top cm-taste-a1"><button type="button" onClick={() => go("pick")}>‹ 回開頭</button><span /><button type="button" onClick={() => finishTasting(true)} disabled={saving}>先跳過</button></div>}
+        {live ? <div className="cm-taste-top cm-taste-a1"><span /><button type="button" className="cm-taste-pl40" onClick={() => finishTasting(true)} disabled={saving}>先不記</button></div>
+          : <div className="cm-taste-top cm-taste-a1"><button type="button" className="cm-taste-icon cm-taste-round" aria-label="回開頭" onClick={() => go("pick")}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg></button><span /><button type="button" className="cm-taste-pl40" onClick={() => finishTasting(true)} disabled={saving}>先不記</button></div>}
         <div className="cm-taste-body">
-          <div className="cm-taste-sp" />
+          <div className="cm-taste-sp">{paper && <PourOnce />}</div>
           <div className="cm-taste-a1">
             <h1 id="cm-taste-h" className="cm-taste-big">喝一口。</h1>
             {live && <div className="cm-taste-modes" role="group" aria-label="怎麼記">
@@ -154,12 +169,11 @@ export function BrewTasting({ brewId, edit = false, live = false, paper: paperPr
               </button>
             </div>
             <p className="cm-taste-heard" role="status">{heard}</p>
-            <p className="cm-taste-hint" id="cm-taste-words">或選幾個感覺，都不選也可以</p>
-            <div className="cm-taste-words" role="group" aria-labelledby="cm-taste-words">
+            <div className="cm-taste-words" role="group" aria-label="這杯的感覺">
               {QUICK_TASTE_WORDS.map(({ word }) => <button type="button" key={word} aria-pressed={words.includes(word)} onClick={() => toggleWord(word)}>{word}<Underline /></button>)}
             </div>
             {live && auth.status === "authenticated" && <div className="cm-taste-shr">
-              <div><b>放到「大家在沖」</b><small>別人會看到這杯的照片、豆子、配方和你說的話</small></div>
+              <div><b>也放到「大家在沖」</b></div>
               <button type="button" className="cm-taste-sw" role="switch" aria-checked={wantShare || sharing.shared} aria-label="放到「大家在沖」" disabled={sharing.shared} onClick={() => setWantShare(!wantShare)} />
             </div>}
             {notice && <p className="cm-taste-notice" role="alert">{notice}</p>}
@@ -168,14 +182,14 @@ export function BrewTasting({ brewId, edit = false, live = false, paper: paperPr
         <button type="button" className="cm-taste-save cm-taste-a2" onClick={() => finishTasting(false)} disabled={saving}>{saving ? "存起來…" : "存起來"}</button>
       </> : <>
         <div className="cm-taste-top cm-taste-a1">
-          <Link href="/journal" aria-label="回日誌" className="cm-taste-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg></Link>
+          <Link href="/journal" aria-label="回日誌" className="cm-taste-icon cm-taste-round"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg></Link>
           <span />
-          <Link href={again} className="cm-taste-chip">再沖一杯 ›</Link>
-          <Link href="/" aria-label="回首頁" className="cm-taste-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 9.2 10 3.8l6.5 5.4V16a.8.8 0 0 1-.8.8h-3.4v-4.6H7.7v4.6H4.3a.8.8 0 0 1-.8-.8Z" /></svg></Link>
+          <Link href="/" aria-label="回首頁" className="cm-taste-icon cm-taste-round"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 9.2 10 3.8l6.5 5.4V16a.8.8 0 0 1-.8.8h-3.4v-4.6H7.7v4.6H4.3a.8.8 0 0 1-.8-.8Z" /></svg></Link>
         </div>
         <div className="cm-taste-body">
           <div className="cm-taste-sp" />
           <div>
+            {(brew.beanId || bean) && <span className="cm-taste-bagi cm-rv" style={{ ["--d" as string]: ".1s" }}><BeanBag beanId={brew.beanId} name={bean ?? ""} /></span>}
             <p className="cm-taste-meta cm-rv" style={{ ["--d" as string]: ".3s" }}>{when}{bean ? ` · ${bean}` : ""}</p>
             {savedGuide && guidedDiary(savedGuide)
               ? <h1 id="cm-taste-h" className="cm-taste-head cm-taste-diary cm-rv" style={{ ["--d" as string]: "1.2s" }}>{guidedDiary(savedGuide)}</h1>
@@ -188,10 +202,10 @@ export function BrewTasting({ brewId, edit = false, live = false, paper: paperPr
           </div>
           <div>
             <svg className="cm-pdl" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path style={{ ["--d" as string]: "3s" }} d="M2 6 C 60 3, 120 8, 180 5 S 270 4, 298 6" /></svg>
-            <div className="cm-rv" style={{ ["--d" as string]: "3.4s" }}><p className="cm-taste-k">下一杯</p>
+            <Link href={again} className="cm-taste-nextlk cm-rv" style={{ ["--d" as string]: "3.4s" }}><p className="cm-taste-k">下一杯</p>
             <h2 className="cm-taste-next">{next.title}</h2>
             <p className="cm-taste-sub">{next.detail}</p>
-            <p className="cm-taste-sub">{meta}</p></div>
+</Link>
             <div className="cm-rv" style={{ ["--d" as string]: "4.6s" }}>
             {!(cupping && cupping.rounds.length) && !savedGuide && <CoolLater cooled={brew.flavorFeedback?.cooled} hot={brew.feedbackStatus === "completed" ? cupHeadline(saidText, savedWords) : ""} bean={bean} saving={saving} onSave={saveCooled} />}
             {brew.feedbackStatus === "skipped" && <button type="button" className="cm-taste-link" onClick={() => go("pick")}>補記這杯的味道</button>}
@@ -205,7 +219,7 @@ export function BrewTasting({ brewId, edit = false, live = false, paper: paperPr
         </div>
         {notice && <p className="cm-taste-notice cm-shr-note" role="status">{notice}</p>}
         </div>
-        <Link data-no-vt href={`/journal?new=${encodeURIComponent(brew.id)}`} onClick={() => rememberFlyFrom(brew.id)} className="cm-taste-save cm-taste-ghost cm-rv" style={{ ["--d" as string]: "7s" }}>收進日誌</Link>
+        <Link data-no-vt href={`/journal?new=${encodeURIComponent(brew.id)}`} onClick={() => rememberFlyFrom(brew.id)} className="cm-taste-save cm-rv" style={{ ["--d" as string]: "7s" }}>收進日誌</Link>
         {share === "cards" && <ShareCards data={shareData()} onClose={() => setShare(null)} />}
         {share === "qr" && <QrSlip url={shareData().url} onClose={() => setShare(null)} />}
       </>}

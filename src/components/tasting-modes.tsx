@@ -38,30 +38,38 @@ export function CupAndServer({ className, ids = "cs", svgRef }: { className?: st
   </svg>;
 }
 
+/** 倒咖啡／喝一口的動畫：from → to（s＝壺液面、c＝杯子液面往下幾格）。回傳動畫，讓呼叫的人可以取消。 */
+export function pourCup(svg: SVGSVGElement, from: { s: number; c: number }, to: { s: number; c: number }): Animation[] {
+  const tilt = svg.querySelector<SVGGElement>(".tilt"), sfl = svg.querySelector<SVGGElement>(".sfl"), cfl = svg.querySelector<SVGGElement>(".cfl"), drops = [...svg.querySelectorAll<SVGPathElement>(".dr path")];
+  if (!tilt || !sfl || !cfl) return [];
+  const E = "cubic-bezier(.45,0,.3,1)", anims: Animation[] = [];
+  if (to.s > from.s) {
+    sfl.style.transform = ""; cfl.style.transform = "";
+    anims.push(tilt.animate([{ transform: "rotate(0)", offset: 0 }, { transform: "rotate(0)", offset: .06 }, { transform: "rotate(-30deg)", offset: .28 }, { transform: "rotate(-30deg)", offset: .72 }, { transform: "rotate(0)", offset: .94 }, { transform: "rotate(0)", offset: 1 }], { duration: 3100, easing: E }));
+    anims.push(sfl.animate([{ transform: `rotate(0) translateY(${from.s}px)`, offset: 0 }, { transform: `rotate(0) translateY(${from.s}px)`, offset: .06 }, { transform: `rotate(30deg) translateY(${from.s + 2}px)`, offset: .28 }, { transform: `rotate(30deg) translateY(${to.s - 2}px)`, offset: .72 }, { transform: `rotate(0) translateY(${to.s}px)`, offset: .94 }, { transform: `rotate(0) translateY(${to.s}px)`, offset: 1 }], { duration: 3100, easing: E, fill: "forwards" }));
+    anims.push(cfl.animate([{ transform: `translateY(${from.c}px)` }, { transform: `translateY(${to.c}px)` }], { duration: 1700, delay: 950, easing: "cubic-bezier(.3,0,.4,1)", fill: "both" }));
+    drops.forEach((drop, at) => anims.push(drop.animate([{ opacity: 0, transform: "translate(74px,31px)" }, { opacity: 1, offset: .15 }, { opacity: 1, transform: "translate(58px,86px)" }], { duration: 300, delay: 850 + at * 75, iterations: 4, easing: "cubic-bezier(.5,0,.9,.6)" })));
+  } else {
+    sfl.style.transform = `translateY(${to.s}px)`;
+    anims.push(cfl.animate([{ transform: `translateY(${from.c}px)` }, { transform: `translateY(${to.c}px)` }], { duration: 1600, delay: 300, easing: "cubic-bezier(.4,0,.2,1)", fill: "both" }));
+  }
+  return anims;
+}
+
 /** 壺和杯子跟著慢慢品走（原型 end.html lvSet）：進來先倒第一杯，喝兩口杯子變淺，涼了再倒第二杯，壺越來越少。s＝壺液面往下幾格、c＝杯子液面往下幾格。 */
 const LEVELS: Record<string, { s: number; c: number }> = { smell: { s: 18, c: 0 }, sip: { s: 18, c: 9 }, after: { s: 18, c: 15 }, wait: { s: 18, c: 15 }, cool: { s: 34, c: 0 }, like: { s: 34, c: 0 } };
 function useCupLevels(svg: SVGSVGElement | null, key: string) {
   const now = useRef<{ s: number; c: number } | null>(null);
   useEffect(() => {
     if (!svg) return;
-    const tilt = svg.querySelector<SVGGElement>(".tilt"), sfl = svg.querySelector<SVGGElement>(".sfl"), cfl = svg.querySelector<SVGGElement>(".cfl"), drops = [...svg.querySelectorAll<SVGPathElement>(".dr path")];
+    const tilt = svg.querySelector<SVGGElement>(".tilt"), sfl = svg.querySelector<SVGGElement>(".sfl"), cfl = svg.querySelector<SVGGElement>(".cfl");
     if (!tilt || !sfl || !cfl) return;
     const from = now.current ?? { s: 0, c: 40 }, to = LEVELS[key];
     now.current = to;
     const set = () => { sfl.style.transform = `translateY(${to.s}px)`; cfl.style.transform = `translateY(${to.c}px)`; };
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || (to.s === from.s && to.c === from.c)) { set(); return; }
-    const E = "cubic-bezier(.45,0,.3,1)", anims: Animation[] = [];
-    if (to.s > from.s) {
-      sfl.style.transform = ""; cfl.style.transform = "";
-      anims.push(tilt.animate([{ transform: "rotate(0)", offset: 0 }, { transform: "rotate(0)", offset: .06 }, { transform: "rotate(-30deg)", offset: .28 }, { transform: "rotate(-30deg)", offset: .72 }, { transform: "rotate(0)", offset: .94 }, { transform: "rotate(0)", offset: 1 }], { duration: 3100, easing: E }));
-      anims.push(sfl.animate([{ transform: `rotate(0) translateY(${from.s}px)`, offset: 0 }, { transform: `rotate(0) translateY(${from.s}px)`, offset: .06 }, { transform: `rotate(30deg) translateY(${from.s + 2}px)`, offset: .28 }, { transform: `rotate(30deg) translateY(${to.s - 2}px)`, offset: .72 }, { transform: `rotate(0) translateY(${to.s}px)`, offset: .94 }, { transform: `rotate(0) translateY(${to.s}px)`, offset: 1 }], { duration: 3100, easing: E, fill: "forwards" }));
-      anims.push(cfl.animate([{ transform: `translateY(${from.c}px)` }, { transform: `translateY(${to.c}px)` }], { duration: 1700, delay: 950, easing: "cubic-bezier(.3,0,.4,1)", fill: "both" }));
-      drops.forEach((drop, at) => anims.push(drop.animate([{ opacity: 0, transform: "translate(74px,31px)" }, { opacity: 1, offset: .15 }, { opacity: 1, transform: "translate(58px,86px)" }], { duration: 300, delay: 850 + at * 75, iterations: 4, easing: "cubic-bezier(.5,0,.9,.6)" })));
-    } else {
-      sfl.style.transform = `translateY(${to.s}px)`;
-      anims.push(cfl.animate([{ transform: `translateY(${from.c}px)` }, { transform: `translateY(${to.c}px)` }], { duration: 1600, delay: 300, easing: "cubic-bezier(.4,0,.2,1)", fill: "both" }));
-    }
+    const anims = pourCup(svg, from, to);
     const done = setTimeout(set, 3200);
     return () => { clearTimeout(done); anims.forEach(anim => anim.cancel()); set(); };
   }, [svg, key]);

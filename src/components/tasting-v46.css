@@ -271,3 +271,40 @@ main.cm-taste-page { padding: 0; min-height: 100svh; background: var(--color-pho
 .cm-taste.is-paper .cm-tm-back svg { stroke: #1E1F22; }
 .cm-taste.is-paper .cm-tm-next { background: #1E1F22; color: #fff; }
 .cm-taste.is-paper .cm-tm-note input::placeholder { color: rgba(30, 31, 34, .4); }
+
+/* ===== 喝一口／這一杯 2026-12-14（原型 live.js rec2 + end.html） ===== */
+/* 上方：圓形 40px 返回／回首頁（玻璃），右邊「先不記」pill */
+.cm-taste .cm-taste-round { width: 40px; height: 40px; border-radius: 20px; background: rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.cm-taste-round svg { width: 20px; height: 20px; stroke-width: 1.5; }
+.cm-taste .cm-taste-pl40 { height: 40px; min-height: 40px; padding: 0 16px; border-radius: 20px; font-size: 14px; color: var(--color-on-photo); background: rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+/* 下一杯整塊就是連結，標題後一個線條箭頭；「再沖一杯」小 pill 拿掉 */
+.cm-taste-nextlk { display: block; }
+.cm-taste-nextlk .cm-taste-next::after { content: ""; display: inline-block; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-left: 12px; vertical-align: .15em; opacity: .7; }
+/* 收進日誌：實心 pill */
+.cm-taste-end .cm-taste-save { background: #F5F3EF; color: #16120E; border: 0; }
+/* 結尾頁豆袋（站在日期上面，微微傾斜） */
+.cm-taste-bagi { display: block; width: 74px; margin: 0 0 18px 2px; transform: rotate(-7deg); filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .45)); }
+.cm-taste-bagi > * { width: 100%; height: auto; }
+/* 喝一口：沒開鏡頭時上方空白放杯子和分享壺，置中 */
+.cm-taste-sp:has(.cm-taste-pour) { display: flex; align-items: center; justify-content: center; min-height: 200px; padding-top: 72px; }
+.cm-taste .cm-taste-pour { display: block; width: min(62%, 240px); }
+.cm-taste-pour .cm-cs { display: block; width: 100%; height: auto; margin: 24px 0 8px; }
+/* 白紙：結尾頁上方是靜止的杯子和壺 */
+.cm-taste-still { position: absolute; left: 50%; top: max(96px, 13%); width: min(64%, 260px); transform: translateX(-50%); pointer-events: none; }
+.cm-taste-still .cm-cs { width: 100%; height: auto; }
+.cm-taste.is-paper .cm-pdl path { stroke: rgba(30, 31, 34, .3); }
+.cm-taste.is-paper .cm-shr button { color: #1E1F22; }
+.cm-taste.is-paper .cm-shr path, .cm-taste.is-paper .cm-taste-icon svg { stroke: #1E1F22; }
+.cm-taste.is-paper .cm-taste-round, .cm-taste.is-paper .cm-taste-pl40 { background: #fff; box-shadow: 0 0 0 1px rgba(30, 31, 34, .1); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.cm-taste.is-paper .cm-taste-save, .cm-taste.is-paper.cm-taste-end .cm-taste-save { background: #1E1F22; color: #fff; }
+.cm-taste.is-paper .cm-taste-bagi { filter: drop-shadow(0 6px 10px rgba(30, 31, 34, .18)); }
+.cm-taste.is-paper .cm-cool-later { color: rgba(30, 31, 34, .55); }
+.cm-taste.is-paper .cm-cool-later button { color: #1E1F22; }
+.cm-taste.is-paper .cm-cool-later button::after { background: rgba(30, 31, 34, .6); }
+.cm-taste.is-paper .cm-cool-n { color: #1E1F22; }
+.cm-taste.is-paper .cm-taste-sw::after { box-shadow: 0 0 0 1px rgba(30, 31, 34, .12), 0 1px 3px rgba(0, 0, 0, .15); }
+.cm-taste.is-paper .cm-taste-sw[aria-checked="true"] { background: #1E1F22; }
+.cm-taste.is-paper .cm-taste-say textarea::placeholder { color: rgba(30, 31, 34, .4); }
+.cm-taste.is-paper .cm-taste-mic { background: #fff; box-shadow: 0 0 0 1px rgba(30, 31, 34, .12); }
+.cm-taste.is-paper .cm-taste-mic[aria-pressed="true"] { background: #1E1F22; }
+.cm-taste.is-paper .cm-taste-mic[aria-pressed="true"] svg { stroke: #fff; }
