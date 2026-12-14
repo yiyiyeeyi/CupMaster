@@ -56,7 +56,7 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
         <b>{words.length ? `喝起來${words.join("、")}` : brew.flavorFeedback?.freeformNotes || "安安靜靜地喝完了"}</b>
         <small>{bean ?? "沒有記錄豆子"}</small>
       </Link>; })}</div>
-    </> : <p className="cm-rc-none">還沒有人用這個配方沖過。你沖完選一個感覺，就會出現在這裡。</p>}
+    </> : null}
 
     <div className="cm-rc-fade" aria-hidden="true" />
     <Link className="cm-rc-use" href={`/recipes/${encodeURIComponent(recipe.id)}/prepare`}>用這個配方沖</Link>

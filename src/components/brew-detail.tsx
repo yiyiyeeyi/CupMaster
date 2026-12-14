@@ -104,7 +104,7 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
       {d?.notes && <p className="cm-cup-sub">{d.notes}</p>}
     </section>
     {brew.recordStatus === "saved" && <Link className="cm-cup-say" href={`/brew/${encodeURIComponent(brew.id)}/complete?edit=1`}>{f ? "改這杯說的話" : "補一句這杯的味道"}<Arrow /></Link>}
-    <p className="cm-cup-cnt" role="status">{sharing.note ?? (sharing.shared ? "這杯也放到「大家在沖」了。" : "這杯只有你看得到。分享出去，大家會在「大家在沖」看到豆子、配方和你說的話。")}</p>
+    {(sharing.note || sharing.shared) && <p className="cm-cup-cnt" role="status">{sharing.note ?? "這杯也放到「大家在沖」了。"}</p>}
 
     {brew.recordStatus === "saved" && <><div className="cm-cup-fade" aria-hidden="true" />
       <button type="button" className="cm-cup-use" disabled={sharing.busy || !sharing.ready} onClick={() => void sharing.toggle()}>{sharing.shared ? "不分享了" : "分享這一杯"}</button></>}

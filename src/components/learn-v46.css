@@ -72,3 +72,7 @@ main.cm-ls-first { display: flex; flex-direction: column; height: 100svh; paddin
 .cm-ls-dots i { width: 5px; height: 5px; border-radius: 3px; background: var(--color-border-strong); transition: width .35s var(--ease-out, ease), background .3s; }
 .cm-ls-dots i.on { width: 18px; background: var(--color-text); }
 .cm-ls-kick { font-size: 12px; letter-spacing: .14em; color: var(--color-text-muted); padding-right: 12px; }
+
+/* 原型 polish v48（2026-12-14 網頁對齊）：學手沖不要灰色面板，白底細線 */
+.cm-ls-try { background: #fff; border-top: 1px solid rgba(30, 31, 34, .1); border-bottom: 1px solid rgba(30, 31, 34, .1); }
+.cm-ls-ph { background: #fff !important; box-shadow: inset 0 -1px 0 rgba(30, 31, 34, .1); }
