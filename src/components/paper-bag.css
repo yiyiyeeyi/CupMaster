@@ -6,11 +6,3 @@
 .cm-bag[data-tone="bean"] { --bag-fill: var(--color-paper-bean); --bag-lip: color-mix(in srgb, var(--color-paper-bean) 75%, #000); }
 .cm-bag .valve { fill: none; stroke: rgba(0, 0, 0, .22); stroke-width: 1; }
 .cm-bag:not([data-tone="white"]) .cm-bag-name { color: var(--color-text); }
-.cm-bag .seam { fill: none; stroke: var(--bag-lip); stroke-width: 1.4; }
-.cm-bag .label { fill: #fff; }
-.cm-bag .rule { fill: none; stroke: #1E1F22; stroke-width: .9; }
-.cm-bag[data-tone="white"] { --bag-fill: #F3F0EB; --bag-lip: #D9D3CA; }
-.cm-bag .valve { stroke: rgba(0, 0, 0, .2); stroke-width: 1.2; }
-/* 標籤上的豆名是印刷字（襯線），不是手寫 */
-.cm-bag .cm-bag-name { font-family: var(--font-serif) !important; color: #1E1F22 !important; letter-spacing: .02em; padding-bottom: 6%; }
-.cm-bag .cm-bag-name.is-long > * , .cm-bag .cm-bag-name.is-long { letter-spacing: -.02em; transform: scale(.8); }
