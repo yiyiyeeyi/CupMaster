@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { compressOriginal, cutOutBag } from "@/infrastructure/media/bag-cutout";
+import { compressOriginal, cutOutBag, keepTransparent } from "@/infrastructure/media/bag-cutout";
 import { BEAN_PHOTO_EVENT, deleteBeanPhoto, getBeanPhoto, saveBeanPhoto } from "@/infrastructure/media/bean-photo-store";
 import { BeanBag } from "./bean-bag";
 import "./bag-photo-capture.css";
@@ -23,7 +23,8 @@ export function BagPhotoCapture({ beanId, slot }: { beanId: string; slot?: { nam
     setStep({ kind: "cutting", preview });
     try {
       const image = await createImageBitmap(file, { imageOrientation: "from-image" });
-      const [cutout, original] = await Promise.all([cutOutBag(image), compressOriginal(image)]);
+      const ready = await keepTransparent(image);
+      const [cutout, original] = await Promise.all([ready ? Promise.resolve(ready) : cutOutBag(image), compressOriginal(image)]);
       image.close();
       if (!original) throw Error("compress");
       if (cutout) localStorage.setItem(PREPARED_KEY, "1");
@@ -44,7 +45,7 @@ export function BagPhotoCapture({ beanId, slot }: { beanId: string; slot?: { nam
   async function remove() { if (await deleteBeanPhoto(beanId)) setHasPhoto(false); }
 
   return <div className="cm-bagcap">
-    <input ref={input} type="file" accept="image/*" capture="environment" hidden onChange={event => { void pick(event.target.files?.[0]); event.target.value = ""; }} />
+    <input ref={input} type="file" accept="image/*" hidden onChange={event => { void pick(event.target.files?.[0]); event.target.value = ""; }} />
     {slot ? <button type="button" className={hasPhoto ? "cm-bagcap-slot has" : "cm-bagcap-slot"} aria-label={hasPhoto ? "重拍豆袋" : "拍豆袋"} onClick={() => input.current?.click()}>
       {hasPhoto ? <BeanBag beanId={beanId} name={slot.name} /> : <><svg viewBox="0 0 76 104" aria-hidden="true"><path d="M10 8 L66 8 L67 16 C70 40 71 70 70 100 C70 102 69 103 67 103 L9 103 C7 103 6 102 6 100 C5 70 6 40 9 16 Z" /><path className="cam" d="M27 52h5l2-3h8l2 3h5v14H27z" /><circle className="cam" cx="38" cy="59" r="3.6" /></svg><span>拍豆袋</span></>}
     </button> : <div className="cm-bagcap-row">

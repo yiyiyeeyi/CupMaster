@@ -69,8 +69,7 @@ export async function cutOutBag(image: HTMLImageElement | ImageBitmap): Promise<
     if (!context) return null;
     const pixels = context.getImageData(0, 0, source.width, source.height);
     for (let y = 0; y < source.height; y++) for (let x = 0; x < source.width; x++) {
-      const maskIndex = Math.min(confidence.height - 1, Math.floor(y / scaleY)) * confidence.width + Math.min(confidence.width - 1, Math.floor(x / scaleX));
-      pixels.data[(y * source.width + x) * 4 + 3] = alpha[maskIndex];
+      pixels.data[(y * source.width + x) * 4 + 3] = sampleAlpha(alpha, confidence.width, confidence.height, (x + 0.5) / scaleX - 0.5, (y + 0.5) / scaleY - 0.5);
     }
     context.putImageData(pixels, 0, 0);
     const pad = 8, x = Math.max(0, Math.floor(box.x * scaleX) - pad), y = Math.max(0, Math.floor(box.y * scaleY) - pad);
@@ -83,7 +82,45 @@ export async function cutOutBag(image: HTMLImageElement | ImageBitmap): Promise<
   }
 }
 
+/** 遮罩放大時用雙線性內插取值，邊緣不會變成一格一格的鋸齒。純函式。 */
+export function sampleAlpha(alpha: Uint8ClampedArray, width: number, height: number, fx: number, fy: number): number {
+  const x0 = Math.max(0, Math.min(width - 1, Math.floor(fx))), y0 = Math.max(0, Math.min(height - 1, Math.floor(fy)));
+  const x1 = Math.min(width - 1, x0 + 1), y1 = Math.min(height - 1, y0 + 1);
+  const tx = Math.max(0, Math.min(1, fx - x0)), ty = Math.max(0, Math.min(1, fy - y0));
+  const top = alpha[y0 * width + x0] * (1 - tx) + alpha[y0 * width + x1] * tx;
+  const bottom = alpha[y1 * width + x0] * (1 - tx) + alpha[y1 * width + x1] * tx;
+  return Math.round(top * (1 - ty) + bottom * ty);
+}
+
+/**
+ * 已經去好背的圖（例如 iPhone 相簿長按「拷貝主體」存成的透明圖）：四周大多是透明的就直接用，
+ * 只裁到有內容的範圍，不再丟給模型重做一次。不是透明圖就回 null。
+ */
+export async function keepTransparent(image: HTMLImageElement | ImageBitmap): Promise<Blob | null> {
+  const canvas = drawScaled(image, CUTOUT_LONG_EDGE), context = canvas.getContext("2d");
+  if (!context) return null;
+  const { width, height } = canvas, data = context.getImageData(0, 0, width, height).data;
+  let edge = 0, clear = 0;
+  const at = (x: number, y: number) => data[(y * width + x) * 4 + 3];
+  for (let x = 0; x < width; x += 4) { edge += 2; if (at(x, 0) < 16) clear++; if (at(x, height - 1) < 16) clear++; }
+  for (let y = 0; y < height; y += 4) { edge += 2; if (at(0, y) < 16) clear++; if (at(width - 1, y) < 16) clear++; }
+  if (clear / edge < 0.6) return null;
+  let minX = width, minY = height, maxX = -1, maxY = -1;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (at(x, y) > 16) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+  if (maxX < 0) return null;
+  const pad = 8, x = Math.max(0, minX - pad), y = Math.max(0, minY - pad), w = Math.min(width - x, maxX - minX + 1 + pad * 2), h = Math.min(height - y, maxY - minY + 1 + pad * 2);
+  const cropped = document.createElement("canvas"); cropped.width = w; cropped.height = h;
+  cropped.getContext("2d")?.drawImage(canvas, x, y, w, h, 0, 0, w, h);
+  return toBlob(cropped, "image/png");
+}
+
 /** 原圖另存一份 JPEG（長邊 1600）。 */
 export async function compressOriginal(image: HTMLImageElement | ImageBitmap): Promise<Blob | null> {
-  return toBlob(drawScaled(image, ORIGINAL_LONG_EDGE), "image/jpeg", 0.82);
+  const canvas = drawScaled(image, ORIGINAL_LONG_EDGE), flat = document.createElement("canvas");
+  flat.width = canvas.width; flat.height = canvas.height;
+  const context = flat.getContext("2d");
+  if (!context) return toBlob(canvas, "image/jpeg", 0.82);
+  // 透明的地方鋪白，不然存成 JPEG 會變黑
+  context.fillStyle = "#fff"; context.fillRect(0, 0, flat.width, flat.height); context.drawImage(canvas, 0, 0);
+  return toBlob(flat, "image/jpeg", 0.82);
 }
