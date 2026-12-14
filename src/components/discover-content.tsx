@@ -18,6 +18,7 @@ import { CommunityCups, matchCommunityCups, useCommunityCups } from "./community
 import { useBrewPhoto } from "./cup-picture";
 import { cupTasteWords } from "@/domain/cup-tasting";
 import "./discover-v46.css";
+import { LineChevron } from "./line-chevron";
 
 const LEVEL: Record<RecipeDifficulty, string> = { beginner: "入門", easy: "好上手", intermediate: "中等", advanced: "進階" };
 const WEEK = "日一二三四五六";
@@ -116,7 +117,7 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
       <DiscoverShelf shelf={shelf} shelfRef={shelfRef} pick={pick} onPick={pickBag} />
 
       <CommunityCups cups={community} />
-      <section className="cm-dc-sec" aria-labelledby="cm-dc-classic"><div className="cm-dc-sh"><h2 id="cm-dc-classic">經典配方</h2>{sorted.length > 4 && <button type="button" aria-expanded={allRecipes} onClick={() => setAllRecipes(open => !open)}>{allRecipes ? "收起" : "全部 ›"}</button>}</div>
+      <section className="cm-dc-sec" aria-labelledby="cm-dc-classic"><div className="cm-dc-sh"><h2 id="cm-dc-classic">經典配方</h2>{sorted.length > 4 && <button type="button" aria-expanded={allRecipes} onClick={() => setAllRecipes(open => !open)}>{allRecipes ? "收起" : <>全部<LineChevron /></>}</button>}</div>
         <ul className="cm-dc-rl">{(allRecipes ? sorted : sorted.slice(0, 4)).map(row)}</ul></section>
 
       <Link className="cm-dc-first" href="/learn/first"><LearnIcon name="first" /><span><b>第一次手沖？</b><small>從這裡開始，五分鐘看懂</small></span><em aria-hidden="true">start here</em></Link>

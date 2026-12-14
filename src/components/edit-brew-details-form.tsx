@@ -7,6 +7,7 @@ import { brewRecordDetailsInputSchema } from "@/domain";
 import { BrewService, type BrewDomainErrorCode } from "@/application/brew-service";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import "./bean-editor.css";
+import { LineChevron } from "./line-chevron";
 
 type State = { status: "loading" } | { status: "missing"; message: string } | { status: "blocked" } | { status: "ready"; brew: Brew };
 type Key = "beanName" | "roaster" | "origin" | "variety" | "process" | "roastLevel" | "roastDate" | "dripper" | "grinder" | "grinderSetting" | "kettle" | "filter" | "actualDose" | "actualWater" | "actualTemperature" | "notes";
@@ -64,7 +65,7 @@ export function EditBrewDetailsForm({ brewId }: { brewId: string }) {
       {field("notes")}
       {field("beanName")}
       <div className="cm-bed-pairs">{field("grinder")}{field("grinderSetting")}</div>
-      <button type="button" className="cm-bed-more" aria-expanded={more} onClick={() => setMore(value => !value)}>{more ? "收起" : "豆子和器材的其他欄 ›"}</button>
+      <button type="button" className="cm-bed-more" aria-expanded={more} onClick={() => setMore(value => !value)}>{more ? "收起" : <>豆子和器材的其他欄<LineChevron /></>}</button>
       {more && <div className="cm-bed-pairs">{(["roaster", "origin", "process", "roastLevel", "variety", "roastDate", "dripper", "filter", "kettle"] as Key[]).map(key => field(key))}</div>}
       {error && <p className="cm-bed-err" role="alert">{error}</p>}
       <div className="cm-bed-acts"><button type="button" className="cm-bed-cancel" onClick={() => router.push(back)}>取消</button><button type="button" className="cm-bed-save" disabled={saving} onClick={submit}>{saving ? "存檔中…" : "存好了"}</button></div>

@@ -4,6 +4,7 @@ import {LocalBeanRepository} from "@/repositories/local-bean-repository";
 import type {BeanRecord,BeanInput} from "@/domain/beans";
 import {beanCopy as copy} from "./bean-copy";
 import "./bean-editor.css";
+import { LineChevron } from "./line-chevron";
 
 type Key=keyof typeof copy.fields;
 const MAIN:Key[]=["roaster","roastDate"],PAIRS:Key[]=["origin","process","roastLevel","variety"],MORE:Key[]=["farm","cropYear","altitude","agtron","blend","flavors"];
@@ -28,7 +29,7 @@ export function BeanEditor({initial,onSaved,onCancel,standalone=false}:{initial?
     <p className="cm-bed-hint">每一欄都可以先空著，之後再補。</p>
     {MAIN.map(key=>field(key))}
     <div className="cm-bed-pairs">{PAIRS.map(key=>field(key))}</div>
-    <button type="button" className="cm-bed-more" aria-expanded={more} onClick={()=>setMore(value=>!value)}>{more?"收起":"更多 ›"}</button>
+    <button type="button" className="cm-bed-more" aria-expanded={more} onClick={()=>setMore(value=>!value)}>{more?"收起":<>更多<LineChevron /></>}</button>
     {more && <div className="cm-bed-pairs">{MORE.map(key=>field(key,key==="blend"||key==="flavors"?"cm-bed-f wide":"cm-bed-f"))}</div>}
     {error && <p className="cm-bed-err" role="alert">{error}</p>}
     <div className="cm-bed-acts"><button type="button" className="cm-bed-cancel" onClick={onCancel}>{copy.cancel}</button><button className="cm-bed-save" type="button" onClick={save}>{initial?"存好了":"放進豆櫃"}</button></div>

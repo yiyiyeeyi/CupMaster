@@ -14,6 +14,7 @@ import "./cabinet-v46.css";
 /** 打開袋子時跳出來的豆子：x、y 位移與旋轉（原型 POPS）。 */
 const POPS: Array<[number, number, number]> = [[-70, -90, 200], [-30, -130, -140], [10, -115, 260], [48, -140, -90], [80, -95, 160]];
 import { cupTasteWords } from "@/domain/cup-tasting";
+import { LineChevron } from "./line-chevron";
 
 const dayLabel = (at: string) => { const date = new Date(at); return `${date.getMonth() + 1}.${String(date.getDate()).padStart(2, "0")}`; };
 
@@ -56,7 +57,7 @@ export function BeanDetailPage({ beanId }: { beanId: string }) {
       <dl>{profile.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
       {extra.length > 0 && <>
         <dl id="cm-bean-extra" hidden={!more}>{extra.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-        <button type="button" aria-expanded={more} aria-controls="cm-bean-extra" onClick={() => setMore(value => !value)}>{more ? "收起" : "更多 ›"}</button>
+        <button type="button" aria-expanded={more} aria-controls="cm-bean-extra" onClick={() => setMore(value => !value)}>{more ? "收起" : <>更多<LineChevron /></>}</button>
       </>}
     </section>}
     {roastAgeNote(days) && <p className="cm-bean-note">{roastAgeNote(days)}</p>}
@@ -69,7 +70,7 @@ export function BeanDetailPage({ beanId }: { beanId: string }) {
         const words = cupTasteWords(brew.flavorFeedback);
         return <li key={brew.id}><Link href={`/journal/${encodeURIComponent(brew.id)}`}><i>{dayLabel(brew.completedAt ?? brew.updatedAt)}</i><span>{cupHeadline(brew.flavorFeedback?.freeformNotes, words)}</span><small>{brew.recipeSnapshot.title}</small></Link></li>;
       })}</ul>}
-      {records.length > 3 && <button type="button" className="cm-bean-all" aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? "只看最近三杯" : `全部 ${records.length} 杯 ›`}</button>}
+      {records.length > 3 && <button type="button" className="cm-bean-all" aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? "只看最近三杯" : <>全部 {records.length} 杯<LineChevron /></>}</button>}
     </section>
 
     <div className="cm-bean-acts">

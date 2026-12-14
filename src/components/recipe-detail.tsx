@@ -8,6 +8,7 @@ import { CupPicture } from "./cup-picture";
 import { TopBar, TopBarIcon } from "./top-bar";
 import "./recipe-v46.css";
 import { cupTasteWords } from "@/domain/cup-tasting";
+import { LineChevron } from "./line-chevron";
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
 
@@ -60,6 +61,6 @@ export function RecipeDetail({ recipe }: { recipe: Recipe }) {
 
     <div className="cm-rc-fade" aria-hidden="true" />
     <Link className="cm-rc-use" href={`/recipes/${encodeURIComponent(recipe.id)}/prepare`}>用這個配方沖</Link>
-    <Link className="cm-rc-fork" href={`/me/recipes/new?from=${encodeURIComponent(recipe.id)}`}>改成我的配方 ›</Link>
+    <Link className="cm-rc-fork" href={`/me/recipes/new?from=${encodeURIComponent(recipe.id)}`}>改成我的配方<LineChevron /></Link>
   </main>;
 }
