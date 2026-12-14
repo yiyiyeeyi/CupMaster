@@ -20,10 +20,9 @@ import { LocalLiveBrewRepository } from "@/repositories/local-live-brew-reposito
 import { BrewBackButton } from "./brew-back-button";
 import { LiveBrewWakeLock } from "./live-brew-wake-lock";
 import { LiveBrewHud, LivePauseSheet } from "./live-brew-hud";
-import Image from "next/image";
 import { PourPathGuide } from "./pour-path-guide";
-import { useLiveLayout } from "./live-layout";
 import { BrewTasting } from "./brew-tasting";
+import { BrewDrawing, brewDrawingState } from "./brew-drawing";
 import { brewSheetCopy as sheetCopy } from "./brew-sheet-copy";
 import { guidedBrewCopy as copy } from "./guided-brew-copy";
 import "./guided-brew-camera.css";
@@ -91,7 +90,6 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
   const dripperRegionRef = useRef<NormalizedRect>({ ...DRIPPER_REGION });
   const regionDragRef = useRef<DripperRegionDrag | null>(null);
   const [haze, setHaze] = useState(false);
-  const [layout, setLayout] = useLiveLayout();
   const [dripperRegion, setDripperRegion] = useState<NormalizedRect>(() => ({ ...DRIPPER_REGION }));
   const samplerRef = useRef<FrameSampler | null>(null);
   const samplerUnsubscribeRef = useRef<(() => void) | null>(null);
@@ -466,7 +464,7 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
   const pathPlayback = isSetup ? undefined : createPourPathPlaybackProps(step, snapshot.stageElapsedMs / 1000, pourIndexOf(brew.recipeSnapshot.steps, stageIndex));
   const pathOnDripper = cameraLive ? pathPlayback : undefined;
   const backdrop = <div ref={cameraPreviewRef} className="guided-camera-preview" data-off={cameraLive ? undefined : ""} onPointerMove={moveRegionDrag} onPointerUp={endRegionDrag} onPointerCancel={endRegionDrag}>
-    {!cameraLive && <Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" />}
+    {!cameraLive && <div className="cm-live-paperbg"><BrewDrawing {...brewDrawingState({ t: snapshot.elapsedMs / 1000, stageIndex, stageElapsed: snapshot.stageElapsedMs / 1000, stageCount: runtime.stages.length, running: snapshot.phase === "BREWING" && runtime.state !== "paused", total: brew.recipeSnapshot.expectedTimeSeconds.value })} /></div>}
     <video ref={videoRef} aria-label="鏡頭預覽" muted playsInline />
     {cameraLive && isSetup ? <div
       className={`guided-dripper-region guided-dripper-region-${snapshot.phase.toLowerCase()}`}
@@ -511,7 +509,7 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
         : <button type="button" className="cm-live-pill main" disabled={snapshot.phase !== "READY"} onClick={() => { voiceStartRef.current?.stop(); setVoiceListening(false); startGuidedBrew("TOUCH"); }}>{snapshot.phase === "READY" ? "開始" : "正在確認…"}</button>}
       {snapshot.phase === "READY" && voiceStartSupported && <button type="button" className="cm-live-link" disabled={voiceListening} onClick={enableVoiceStart}>{voiceListening ? "在聽，說「開始」就開始" : "想用說的：按這裡，然後說「開始」"}</button>}
     </> : <>
-      <button type="button" className="cm-live-pill" onClick={() => session.pause(executionNow())}>{sheetCopy.pause}</button>
+      <button type="button" className="cm-live-pill ic" aria-label={sheetCopy.pause} onClick={() => session.pause(executionNow())}><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 4v10M11.5 4v10" /></svg></button>
       <button type="button" className="cm-live-pill main" disabled={paused || interruptionFailed} onClick={() => session.advanceStage(executionNow())}>{step?.pourMethod === "drain" ? sheetCopy.drainAction : sheetCopy.nextStage}</button>
       {interruptionFailed && <button type="button" className="cm-live-link" onClick={foreground}>{copy.retryProgress}</button>}
     </>;
@@ -519,8 +517,8 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
   return (
     <main className="cm-live-page">
       <LiveBrewHud
-        layout={layout}
-        onLayoutChange={setLayout}
+        layout="full"
+        paper={!cameraLive}
         haze={haze}
         title={title}
         stage={currentStage?.name ?? sheetCopy.complete}
@@ -529,7 +527,7 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
         instruction={isSetup ? (withoutCamera ? "準備好就按開始" : guidance) : guidance}
         elapsed={formatDuration(Math.floor(snapshot.elapsedMs / 1000))}
         expected={formatDuration(brew.recipeSnapshot.expectedTimeSeconds.value)}
-        pourPathPlayback={cameraLive ? undefined : pathPlayback}
+        pourPathPlayback={undefined}
         renderPourPath={(props) => <PourPathGuide {...props} paused={runtime.state === "paused"} />}
         progress={runtime.stages.map((stage, index) => ({ id: stage.stageId, name: stage.name, current: index === stageIndex, completed: stage.completed, duration: runtime.recipe.stages[index]?.targetPourDurationMs, fraction: index === stageIndex ? snapshot.stageProgress : 0 }))}
         next={isSetup ? undefined : runtime.stages[stageIndex + 1]?.name}

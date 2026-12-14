@@ -11,7 +11,7 @@ export type LiveBrewProgressStep = { id: string; name: string; current: boolean;
 /** 撕紙的上緣（原型 v46 live.js TORN）。 */
 const TORN = "M0 14V7l9-3 7 4 11-5 8 3 10-4 9 5 12-3 7 2 10-5 9 4 8-2 12 4 9-5 11 3 7-2 10 4 12-5 8 4 10-3 9 2 11-4 7 3 10-2 12 5 8-4 9 2 11-4 10 5 8-3 12 2 9-4 10 4 7-2 11 3 9-4 10 3 8-2 11 4 9-3 10 2 7-3 V14Z";
 
-export function LiveBrewHud({ title, stage, target, instruction, elapsed, expected, drain = false, progress, next, actions, back, settings, pourPathPlayback, renderPourPath, backdrop, message, overlay, layout = "full", onLayoutChange, haze = false }: {
+export function LiveBrewHud({ title, stage, target, instruction, elapsed, expected, drain = false, progress, next, actions, back, settings, pourPathPlayback, renderPourPath, backdrop, message, overlay, layout = "full", haze = false, paper = false }: {
   title: string; stage: string; target?: number; instruction: string; elapsed: ReactNode; expected: string; drain?: boolean;
   progress: LiveBrewProgressStep[]; next?: string; actions: ReactNode; back: ReactNode; settings?: ReactNode;
   pourPathPlayback?: PourPathPlaybackProps; renderPourPath?: (props: PourPathPlaybackProps) => ReactNode;
@@ -20,6 +20,7 @@ export function LiveBrewHud({ title, stage, target, instruction, elapsed, expect
   /** 蓋在整個畫面上的一層（暫停）。 */ overlay?: ReactNode;
   /** 原型 v46：全螢幕，或上面 3:4 畫面、下面撕紙。 */ layout?: LiveLayout; onLayoutChange?: (layout: LiveLayout) => void;
   /** 沖完了：畫面原地起霧。 */ haze?: boolean;
+  /** 不開鏡頭：白紙、墨線（原型 offA）。 */ paper?: boolean;
 }) {
   const index = progress.findIndex(step => step.current);
   const timed = progress.every(step => step.duration !== undefined && step.duration > 0);
@@ -34,12 +35,12 @@ export function LiveBrewHud({ title, stage, target, instruction, elapsed, expect
     cursor += weight(step);
   }
   const filled = Math.min(1, done / total);
-  return <section className="cm-live" aria-label="沖煮中" data-layout={layout} data-haze={haze ? "" : undefined}>
+  return <section className="cm-live" aria-label="沖煮中" data-layout={layout} data-haze={haze ? "" : undefined} data-paper={paper ? "" : undefined}>
     <div className="cm-live-bg">{backdrop ?? <Image src="/images/prepare-cover.jpg" alt="" fill priority unoptimized sizes="440px" />}</div>
     <div className="cm-live-shade" aria-hidden="true" />
     <div className="cm-live-grain" aria-hidden="true" />
     <div className="cm-live-ppr" aria-hidden="true"><svg viewBox="0 0 390 14" preserveAspectRatio="none"><path d={TORN} /></svg></div>
-    {onLayoutChange && <button type="button" className="cm-live-lay" onClick={() => onLayoutChange(layout === "full" ? "paper" : "full")} aria-label={layout === "full" ? "換成 3:4 畫面加撕紙" : "換成全螢幕"}>換版面</button>}
+    {/* 2026-12-13：只留全螢幕，3:4 撕紙版拿掉了（onLayoutChange 不再顯示切換） */}
     <header className="cm-live-top">{back}<span className="cm-live-ti">{title}</span>{settings}</header>
     {message && <div className="cm-live-msg" role="status">{message}</div>}
     {pourPathPlayback && renderPourPath && <div className="cm-live-path">{renderPourPath(pourPathPlayback)}</div>}
