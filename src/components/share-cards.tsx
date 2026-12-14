@@ -203,8 +203,8 @@ export function ShareCards({ data, onClose }: { data: ShareCupData; onClose: () 
   return createPortal(<div className="cm-sc" role="dialog" aria-modal="true" aria-labelledby="cm-sc-name">
     <div className="cm-sc-bg" style={{ backgroundImage: `url(${data.photo})` }} aria-hidden="true" /><div className="cm-sc-fd" aria-hidden="true" />
     <div className="cm-sc-in">
-      <button type="button" className="cm-sc-back" onClick={onClose}>‹ 返回</button>
-      <div className="cm-sc-hd"><p className="cm-sc-meta">分享這一杯，選一種樣子</p><p className="cm-sc-nm" id="cm-sc-name" key={index}><span>{STYLES[index].name}</span><Pen delay={0.3} /></p></div>
+      <button type="button" className="cm-sc-back" aria-label="返回" onClick={onClose}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.5 6.5 10l5.5 5.5" /></svg></button>
+      <h2 className="cm-taste-sr" id="cm-sc-name">分享這一杯</h2>
       <div className="cm-sc-car" ref={carousel} onScroll={onScroll}>
         {STYLES.map((style, i) => <div key={style.key} className={`cm-sc-sl${i === index ? " is-on" : ""}`} ref={element => { faces.current[i] = element; }} aria-hidden={i !== index}>
           <Fit width={box.w} height={box.h}><CardFace style={style} data={data} live={i === index} bag={bag} /></Fit>

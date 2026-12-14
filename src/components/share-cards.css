@@ -198,3 +198,6 @@
 @media (prefers-reduced-motion: reduce) {
   .cm-sc, .cm-sc *, .cm-sc-qr, .cm-sc-qr * { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; }
 }
+/* 2026-12-14 原型：沒有標題，返回是 40px 圓形玻璃鈕 */
+.cm-sc-back { left: 12px; width: 40px; height: 40px; min-height: 40px; border-radius: 20px; display: grid; place-items: center; padding: 0; background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.cm-sc-back svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }

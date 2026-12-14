@@ -153,17 +153,16 @@ export function TastingSheet({ initial, saving, onBack, onDone }: { initial?: Cu
     <div className="cm-tm-sbody">
       <div className="cm-tm-rounds" role="tablist" aria-label="哪一輪">{CUPPING_PHASES.map(({ key, label }) => <button type="button" role="tab" key={key} aria-selected={phase === key} onClick={() => setPhase(key)}>{label}<small>{hhmm(rounds[key].at) || "—"}{key !== phase && roundFilled(rounds[key]) ? " · 已記" : ""}</small></button>)}</div>
       <h1 id="cm-taste-h" className="cm-taste-sr">分次記</h1>
-      <p className="cm-tm-hint">想填哪個就點哪個，不用全填。</p>
-      <p className="cm-tm-meta">強度　點一下刻度</p>
+      <p className="cm-tm-meta">強度</p>
       <Nums min={0} max={15} major={[0, 5, 10, 15]} />
       {CUPPING_ATTRIBUTES.map(attr => <div className="cm-tm-attr" key={attr.key}><span className="n">{attr.label}<small>{attr.en}</small></span><Scale min={0} max={15} major={[0, 5, 10, 15]} value={r.intensity[attr.key]} label={attr.label} onPick={value => setScore(attr.key, value)} /><span className="vv">{r.intensity[attr.key] ?? ""}</span></div>)}
-      <p className="cm-tm-meta">喜歡程度　1 不喜歡 · 9 非常喜歡</p>
+      <p className="cm-tm-meta">喜歡程度</p>
       <Nums min={1} max={9} major={[1, 5, 9]} />
       <div className="cm-tm-attr"><span className="n">整體<small>Liking</small></span><Scale min={1} max={9} major={[1, 5, 9]} value={r.liking} label="整體喜歡程度" onPick={liking => edit({ liking })} /><span className="vv">{r.liking ?? ""}</span></div>
       <label className="cm-tm-note"><span className="cm-taste-sr">這一輪的筆記</span><input placeholder={PLACE[phase]} maxLength={200} value={r.note ?? ""} onChange={event => edit({ note: event.target.value })} /></label>
       {filled.length > 1 && <CuppingChange rounds={rounds} phases={filled.map(item => item.key)} />}
     </div>
-    <div className="cm-tm-ctl"><button type="button" onClick={onBack}>‹ 回開頭</button><button type="button" disabled={saving} onClick={done}><b>{saving ? "存起來…" : "收起來 →"}</b></button></div>
+    <div className="cm-tm-ctl"><button type="button" className="cm-tm-back" aria-label="回開頭" onClick={onBack}><BackIcon /></button><button type="button" className="cm-tm-next" disabled={saving} onClick={done}>{saving ? "存起來…" : "收起來"}</button></div>
   </div>;
 }
 
