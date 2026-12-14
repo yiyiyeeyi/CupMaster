@@ -27,7 +27,8 @@ import { brewSheetCopy as sheetCopy } from "./brew-sheet-copy";
 import { guidedBrewCopy as copy } from "./guided-brew-copy";
 import "./guided-brew-camera.css";
 
-const DRIPPER_REGION: Readonly<NormalizedRect> = { x: 0.22, y: 0.27, width: 0.56, height: 0.26 };
+// 原型 live.js place()：鏡頭畫面滿版寬、從上方開始（框 1:1.1），濾杯口圈在框的正中偏上，約 62% 寬（FOV 規則：手機在濾杯上方約 28 cm）。
+const DRIPPER_REGION: Readonly<NormalizedRect> = { x: 0.1125, y: 0.15, width: 0.775, height: 0.645 };
 /** 濾杯是圓的：框在畫面上永遠是正圓（高度依預覽長寬比由寬度推出），中心保持不動。 */
 function circleRegion(next: NormalizedRect, aspect: number): NormalizedRect {
   const width = Math.min(Math.min(1, 1 / aspect), Math.max(0.2, next.width));
