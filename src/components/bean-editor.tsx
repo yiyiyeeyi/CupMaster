@@ -14,8 +14,8 @@ const LABEL:Partial<Record<Key,string>>={agtron:"色值",flavors:"烘豆師寫�
 
 /** 新增／編輯豆子（原型 v46 語彙：小標＋襯線大字＋一條底線；不常用的收在「更多」）。每一欄都可以空著。 */
 /** paste：頁面右上「貼上」按下後帶進來的剪貼簿文字（讀不到就是空字串），null 表示沒打開。 */
-export function BeanEditor({initial,onSaved,onCancel,standalone=false,paste=null,onPasteClose}:{initial?:BeanRecord;onSaved(bean:BeanRecord):void;onCancel():void;standalone?:boolean;paste?:string|null;onPasteClose?():void}){
-  const [id]=useState(()=>initial?.id??crypto.randomUUID()),[repository]=useState(()=>new LocalBeanRepository());
+export function BeanEditor({initial,beanId,onSaved,onCancel,standalone=false,paste=null,onPasteClose}:{initial?:BeanRecord;beanId?:string;onSaved(bean:BeanRecord):void;onCancel():void;standalone?:boolean;paste?:string|null;onPasteClose?():void}){
+  const [id]=useState(()=>initial?.id??beanId??crypto.randomUUID()),[repository]=useState(()=>new LocalBeanRepository());
   const [fields,setFields]=useState<Record<Key,string>>(()=>Object.fromEntries(Object.keys(copy.fields).map(key=>{const value=initial?.[key as Key];return[key,Array.isArray(value)?value.join(", "):value===undefined?"":String(value)];})) as Record<Key,string>);
   const [more,setMore]=useState(()=>MORE.some(key=>fields[key].trim()!==""));
   const [error,setError]=useState<string|null>(null);

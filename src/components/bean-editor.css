@@ -65,3 +65,16 @@ main.cm-bed-page { min-height: 100svh; max-width: var(--page-max, 440px); margin
 .cm-bed .lit { border-bottom-color: var(--color-text); }
 .cm-bed .lit input { animation: cm-bed-lit 1.2s var(--ease-out, ease); }
 @keyframes cm-bed-lit { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; transform: none; } }
+
+/* 標題旁的豆袋位置：跟豆櫃最後一格「＋」同一個虛線空豆袋；拍了就換成這包的照片 */
+.cm-bed-page .cm-bed-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.cm-bed-page .cm-bed-head .cm-pg-h { margin-bottom: 6px; }
+.cm-bed-head .cm-bagcap { flex: none; display: block; margin: 0; }
+.cm-bagcap .cm-bagcap-slot { position: relative; display: grid; place-items: center; width: 76px; height: 104px; min-height: 0; margin-top: 4px; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; transition: transform .4s var(--ease-out, ease); }
+.cm-bagcap .cm-bagcap-slot:active { transform: scale(.95); transition-duration: .1s; }
+.cm-bagcap .cm-bagcap-slot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cm-bagcap .cm-bagcap-slot svg path:first-child { fill: none; stroke: #9a968f; stroke-width: 1.1; stroke-dasharray: 4 3.5; vector-effect: non-scaling-stroke; }
+.cm-bagcap .cm-bagcap-slot svg .cam { fill: none; stroke: var(--color-text); stroke-width: 1.3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.cm-bagcap .cm-bagcap-slot > span { position: absolute; left: 0; right: 0; bottom: 18px; font-size: 11.5px; color: var(--color-text-muted); text-align: center; }
+.cm-bagcap .cm-bagcap-slot.has .cm-bag { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(4deg); filter: drop-shadow(0 1px 1px rgba(0,0,0,.12)) drop-shadow(0 8px 12px rgba(30,31,34,.14)); }
+.cm-bagcap .cm-bagcap-slot.has .cm-bag img { width: 100%; height: 100%; object-fit: contain; }
