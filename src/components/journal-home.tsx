@@ -85,10 +85,10 @@ export function JournalHome() {
 
   function nextLine(brew: Brew) {
     const next = nextTryFromFeedback(brew.flavorFeedback);
-    if (next.title !== "照這樣再沖一次") return `${next.title.replace(/^下次/, "")}，其他照舊。`;
+    if (next.title !== "照這樣再沖一次") return `${next.title.replace(/^下次/, "")}，其餘不變。`;
     const done = new Date(at(brew)), yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
     const when = brew.id === fresh ? "剛剛" : done.toDateString() === now.toDateString() ? `今天${journalTimeOfDay(done).split(" ")[0]}` : done.toDateString() === yesterday.toDateString() ? `昨天${journalTimeOfDay(done).split(" ")[0]}` : dayLabel(done);
-    return `照${when}那樣沖就好。`;
+    return `沿用${when}的沖法。`;
   }
 
   function entry(brew: Brew) {

@@ -9,7 +9,7 @@ import { LineChevron } from "./line-chevron";
 
 type Key=keyof typeof copy.fields;
 const MAIN:Key[]=["roaster","roastDate"],PAIRS:Key[]=["origin","process","roastLevel","variety"],MORE:Key[]=["farm","cropYear","altitude","agtron","blend","flavors"];
-const HINT:Partial<Record<Key,string>>={roaster:"哪家烘的",roastDate:"哪一天烘的",origin:"國家或產區",process:"水洗、日曬…",roastLevel:"淺、中、深",variety:"例如：Gesha",farm:"莊園或處理廠",cropYear:"例如：2026",altitude:"例如：1900–2100m",agtron:"數字",blend:"拼了哪些豆子",flavors:"用逗號分開"};
+const HINT:Partial<Record<Key,string>>={roaster:"品牌或店名",roastDate:"選擇日期",origin:"國家或產區",process:"水洗、日曬…",roastLevel:"淺、中、深",variety:"例如：Gesha",farm:"莊園或處理廠",cropYear:"例如：2026",altitude:"例如：1900–2100m",agtron:"數字",blend:"拼了哪些豆子",flavors:"用逗號分開"};
 const LABEL:Partial<Record<Key,string>>={agtron:"色值",flavors:"烘豆師寫的風味"};
 
 /** 新增／編輯豆子（原型 v46 語彙：小標＋襯線大字＋一條底線；不常用的收在「更多」）。每一欄都可以空著。 */

@@ -20,7 +20,7 @@ export function PaperBag({ name, className, tone = "white" }: { name: string; cl
     <svg viewBox="0 0 100 130" aria-hidden="true">
       {/* 濾鏡範圍限在袋子本身：iPhone Safari 會把範圍外的淡顆粒連陰影一起畫成灰方框 */}
       <defs>
-        <filter id={`${shade}e`} x="-2%" y="-2%" width="104%" height="104%" colorInterpolationFilters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves={2} seed={7} /><feDisplacementMap in="SourceGraphic" scale={1.6} /></filter>
+        <filter id={`${shade}e`} x="-2%" y="-2%" width="104%" height="104%" colorInterpolationFilters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves={1} seed={7} /><feDisplacementMap in="SourceGraphic" scale={1.4} /></filter>
       </defs>
       <g filter={`url(#${shade}e)`}>
         <path d="M3 8.5C3 5.5 5 3.5 8 3.5H92C95 3.5 97 5.5 97 8.5V123C97 125.8 95 128 92.2 128H7.8C5 128 3 125.8 3 123Z" className="bag" />
