@@ -12,10 +12,8 @@ import { LEARN_TOPICS, LearnIcon } from "./learn-topics";
 import { rememberLearnIconClicks } from "./learn-icon-fly";
 
 rememberLearnIconClicks();
-import { PaperBag } from "./paper-bag";
-import { BeanBag } from "./bean-bag";
 import { useDiscoveryPreferences } from "./discovery-preferences-provider";
-import { Hand } from "./pick-hand";
+import { DiscoverShelf } from "./discover-shelf";
 import { CommunityCups, matchCommunityCups, useCommunityCups } from "./community-cups";
 import { useBrewPhoto } from "./cup-picture";
 import { cupTasteWords } from "@/domain/cup-tasting";
@@ -33,6 +31,12 @@ function RecipeThumb({ brewId, text }: { brewId?: string; text: string }) {
   // eslint-disable-next-line @next/next/no-img-element -- 手機本機的 blob 圖，不經 next/image。
   return <span className="cm-dc-tn">{photo ? <img src={photo} alt="" /> : text}</span>;
 }
+/** 評價是人說的話：用手寫（原型 polish.js HW），英文對得上就寫英文，否則寫中文手寫。 */
+const HW: Record<string, string> = { 甜: "sweet", 乾淨: "clean", 穩定: "steady", 花香: "floral", 明亮: "bright", 順口: "smooth", 可可: "cocoa", 水蜜桃: "peachy", 酸甜: "juicy", 平衡: "balanced", 厚實: "rich", 超甜: "so sweet", 清爽: "fresh", 堅果: "nutty", 厚: "rich", 果汁感: "juicy", 巧克力: "chocolate" };
+function ReviewWord({ word }: { word: string }) {
+  const en = HW[word];
+  return <em className={en ? "hw" : "hw zh"} aria-label={`多數說${word}`}>{en ?? word}</em>;
+}
 const minutes = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 type Shelf = { id: string; name: string }[];
@@ -47,7 +51,8 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
   const [today, setToday] = useState<{ meta: string; greet: [string, string] } | null>(null);
   const [shelf, setShelf] = useState<Shelf | null>(null);
   const [recipeStats, setRecipeStats] = useState<Record<string, RecipeStat>>({}), [allRecipes, setAllRecipes] = useState(false);
-  const [query, setQuery] = useState(""), [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState(""), [searching, setSearching] = useState(false), [note, setNote] = useState("");
+  useEffect(() => { if (!note) return; const timer = setTimeout(() => setNote(""), 2400); return () => clearTimeout(timer); }, [note]);
   const router = useRouter(), shelfRef = useRef<HTMLElement>(null);
   const [pick, setPick] = useState<{ id: string; x: number; y: number } | null>(null);
   /** 線條手伸下來碰一下豆袋，一起往上帶走，再進準備頁。減少動態時直接過去。 */
@@ -77,7 +82,7 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
         for (const word of cupTasteWords(brew.flavorFeedback)) stat.words[word] = (stat.words[word] ?? 0) + 1;
       }
       setRecipeStats(stats);
-      setShelf(beans.ok ? beans.value.beans.filter(bean => !bean.deletedAt).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 4).map(bean => ({ id: bean.id, name: beanDisplayName(bean) })) : []);
+      setShelf(beans.ok ? beans.value.beans.filter(bean => !bean.deletedAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(bean => ({ id: bean.id, name: beanDisplayName(bean) })) : []);
     }, 0);
     return () => clearTimeout(timer);
   }, []);
@@ -89,12 +94,13 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
   const foundTopics = q ? LEARN_TOPICS.filter(topic => `${topic.title}${topic.hint}`.includes(query.trim())) : [];
   const row = (recipe: Recipe) => { const v = recipe.currentVersion; return <li key={recipe.id}><Link href={`/recipes/${recipe.id}`}>
     <RecipeThumb brewId={recipeStats[recipe.id]?.latest} text={ratio(recipe)} /><b>{v.title}</b><small>{v.author} · {v.dripper} · {ratio(recipe)}</small>
-    {mostSaid(recipeStats[recipe.id]) ? <em>多數說<i>「{mostSaid(recipeStats[recipe.id])}」</i></em> : <em>{LEVEL[v.difficulty]}<i>{minutes(v.expectedTimeSeconds)}</i></em>}
+    {mostSaid(recipeStats[recipe.id]) ? <ReviewWord word={mostSaid(recipeStats[recipe.id]) ?? ""} /> : <em>{LEVEL[v.difficulty]}<i>{minutes(v.expectedTimeSeconds)}</i></em>}
   </Link></li>; };
 
   return <main className="cm-dc">
+    {note && <p className="cm-dc-toast" role="status">{note}</p>}
     <header className="cm-dc-top"><span className="cm-dc-brand">CupMaster</span>
-      <button type="button" aria-label="搜尋" aria-expanded={searching} onClick={() => { setSearching(open => !open); setQuery(""); }}><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.6" /><path d="M13.2 13.2 17 17" /></svg></button>
+      <span className="cm-dc-rt"><button type="button" aria-label="搜尋" aria-expanded={searching} onClick={() => { setSearching(open => !open); setQuery(""); }}><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.6" /><path d="M13.2 13.2 17 17" /></svg></button><button type="button" aria-label="問 AI" onClick={() => setNote("問 AI 還沒開放，先用搜尋找配方")}>AI</button></span>
     </header>
     {searching && <label className="cm-dc-srch"><span className="cm-sr">找配方或學手沖</span><input autoFocus type="search" enterKeyHint="search" placeholder="找配方、濾杯、問題" value={query} onChange={event => setQuery(event.target.value)} /></label>}
 
@@ -107,15 +113,7 @@ export function DiscoverContent({ recipes }: { recipes: Recipe[] }) {
       <p className="cm-dc-meta">{today?.meta ?? " "}</p>
       <h1 className="cm-dc-h">{today ? <>{today.greet[0]}<br />{today.greet[1]}</> : " "}</h1>
 
-      <section className={shelf && shelf.length === 0 ? "cm-dc-shelf is-empty" : "cm-dc-shelf"} aria-label="從豆櫃挑一包" ref={shelfRef}>
-        {pick && <><Hand thumb style={{ transform: `translate(${pick.x}px, ${pick.y}px)` }} /><Hand style={{ transform: `translate(${pick.x}px, ${pick.y}px)` }} /></>}
-        {shelf && shelf.length > 0 && <><span className="cm-dc-pk" aria-hidden="true">pick one</span><svg className="cm-dc-ar" viewBox="0 0 54 40" aria-hidden="true"><path d="M50 4C40 14 28 22 8 32M8 32l9-1.6M8 32l3.6-8.4" /></svg></>}
-        <ul className="cm-dc-bags">{shelf?.map(bean => <li key={bean.id}><Link data-no-vt className={pick?.id === bean.id ? "is-lift" : undefined} onClick={event => pickBag(event, bean.id, `/brew/prepare?beanId=${encodeURIComponent(bean.id)}&returnTo=%2Fdiscover`)} href={`/brew/prepare?beanId=${encodeURIComponent(bean.id)}&returnTo=%2Fdiscover`} aria-label={`沖「${bean.name}」`}><BeanBag beanId={bean.id} name={bean.name} /></Link></li>)}
-          {shelf && shelf.length === 0 && <li className="cm-dc-nobag"><Link href="/beans/new"><PaperBag name="＋" /></Link><span>豆櫃還是空的。<Link href="/beans/new">放一包進來</Link>，或<Link href="/brew/prepare">直接沖</Link>。</span></li>}
-        </ul>
-        <svg className="cm-dc-plank" viewBox="0 0 340 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5C40 3.6 90 6 140 4.4S240 3 300 5.2 336 4 340 5V12C300 13.4 250 11 190 12.6S80 13.6 40 11.8 6 12.6 0 12Z" /></svg>
-        <Link className="cm-dc-all" href="/collection">豆櫃 ›</Link>
-      </section>
+      <DiscoverShelf shelf={shelf} shelfRef={shelfRef} pick={pick} onPick={pickBag} />
 
       <CommunityCups cups={community} />
       <section className="cm-dc-sec" aria-labelledby="cm-dc-classic"><div className="cm-dc-sh"><h2 id="cm-dc-classic">經典配方</h2>{sorted.length > 4 && <button type="button" aria-expanded={allRecipes} onClick={() => setAllRecipes(open => !open)}>{allRecipes ? "收起" : "全部 ›"}</button>}</div>
