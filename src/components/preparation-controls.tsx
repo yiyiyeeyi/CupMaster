@@ -184,10 +184,10 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
       {meta && <p className="cm-prep-meta">{meta}</p>}
 
       <section className="cm-prep-want" aria-label="這杯想要">
-        <div className="cm-prep-gh"><h2>這杯想要</h2><span className="r">記在這杯，沖完回頭對照</span></div>
+        <div className="cm-prep-gh"><h2>這杯想要</h2></div>
         <div className="cm-prep-tags">{BREW_GOAL_CHIPS.map(chip => <Chip key={chip} className="cm-prep-chip" pressed={goal.chips.includes(chip)} onPressedChange={() => { const next = toggleBrewGoalChip({ chips: goal.chips, text: goalText }, chip); setGoal(next.chips, goalText); }}>{chip}</Chip>)}</div>
         <label className={listening ? "cm-prep-say listen" : "cm-prep-say"}>
-          <input value={goalText} maxLength={BREW_GOAL_MAX} enterKeyHint="done" aria-label="這杯想要，用一句話說" placeholder={listening ? "在聽…" : "打字或按麥克風說，例如：想喝冰的"}
+          <input value={goalText} maxLength={BREW_GOAL_MAX} enterKeyHint="done" aria-label="這杯想要，用一句話說" placeholder={listening ? "在聽…" : "說一句，例如：想喝冰的"}
             onChange={event => { setGoalText(event.target.value); setGoal(goal.chips, event.target.value); }}
             onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); } }} />
           <button type="button" className="cm-prep-mic" aria-label={listening ? "停止聆聽" : "用說的"} aria-pressed={listening} onClick={listen}>
@@ -208,7 +208,6 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
             <div className="cm-prep-row"><span className="lab">{copy.dose}</span><Step label={copy.dose} unit="g" value={s.doseGrams.value} onStep={d => amount("dose", clamp(Math.round(s.doseGrams.value + d), 1, 100))} /></div>
           </div>
         </div>
-        <p className="cm-prep-hint cm-prep-lockhint">{locked ? "比例鎖住：改一個，另一個跟著變" : "比例沒鎖：只改你動的那一個"}</p>
       </section>
 
       <section className="cm-prep-grp" aria-label={copy.temperature}>

@@ -34,3 +34,8 @@
 .cm-pg-k { margin: 12px 0 0; font-size: 12.5px; letter-spacing: .04em; color: var(--color-text-muted); }
 .cm-pg-h { margin: 12px 0 0; font: 400 34px/1.2 var(--font-serif); color: var(--color-text); }
 .cm-pg-k + .cm-pg-h { margin-top: 6px; }
+/* 2026-12-13 原型細節層（polish）：頂部圓鈕一律 40px；照片頁首上是白色圓鈕（.86）、墨線圖示 */
+.cm-tb-btn { width: 40px; height: 40px; border-radius: 20px; }
+.cm-tb-btn svg { stroke-width: 1.5; }
+.cm-topbar[data-tone="photo"]:not([data-sc]) .cm-tb-btn { color: var(--color-text, #1E1F22); background: rgba(255, 255, 255, .86); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.cm-topbar[data-sc] .cm-tb-btn { background: #fff; box-shadow: inset 0 0 0 1px rgba(30, 31, 34, .1); -webkit-backdrop-filter: none; backdrop-filter: none; }

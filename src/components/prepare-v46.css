@@ -260,3 +260,8 @@ button.cm-prep-chip-add { min-width: 38px; height: 38px; padding: 0 12px; border
 .cm-prep:has(:is(input, textarea):focus) .cm-prep-cta { opacity: 0; transform: translateX(-50%) translateY(24px); pointer-events: none; }
 body:has(.cm-prep :is(input, textarea):focus) .cm-navbar { opacity: 0; pointer-events: none; transition: opacity var(--dur-base); }
 .cm-prep-val[data-coast] { color: var(--color-text); }
+/* 2026-12-13 原型細節層：輸入框白底細框、不要灰色面板；標籤列滑出畫面的地方淡掉；開始沖的陰影 */
+.cm-prep-say { background: #fff; box-shadow: inset 0 0 0 1px rgba(30, 31, 34, .1); }
+.cm-prep-tags { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
+.cm-prep-cta { box-shadow: 0 6px 18px rgba(30, 31, 34, .16); }
+.cm-prep-want { border-bottom: 0; padding-bottom: 8px; }
