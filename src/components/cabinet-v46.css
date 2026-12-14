@@ -113,7 +113,7 @@ main.cm-bean { padding-bottom: calc(var(--bottom-nav-height, 88px) + 96px); }
 .cm-cab-slot { height: 132px; padding-bottom: 0; }
 .cm-cab-bag .cm-bag { width: 84px; transform: none; }
 .cm-cab-bag:active .cm-bag { transform: translateY(-6px) rotate(-2deg); }
-.cm-cab-plank { top: 131px; height: 3px; background: var(--color-text); border-radius: 1px; filter: none; }
+.cm-cab-plank { top: 131px; height: 12px; background: #B88A5A; border-radius: 1px; filter: none; box-shadow: 0 8px 10px -6px rgba(30, 31, 34, .22); }
 .cm-cab-day { margin-top: 18px; }
 /* 最後一格「加一包」：虛線豆袋＋（跟探索豆架同一個） */
 .cm-cab-add-slot .cm-cab-slot svg { width: 84px; height: 110px; overflow: visible; }

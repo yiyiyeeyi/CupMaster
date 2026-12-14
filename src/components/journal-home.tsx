@@ -133,8 +133,8 @@ export function JournalHome() {
       {weeks.map((week, index) => <ol className="cm-jr-week" key={week[0].key} aria-label={index === weeks.length - 1 ? "這週" : `${week[0].date.getMonth() + 1}/${week[0].day} 那週`}>
         {week.map(day => { const brews = byDay.get(day.key) ?? [];
           return <li key={day.key}><button type="button" disabled={day.future} onClick={() => pickDay(day.key, brews.length)} className={`cm-jr-day${day.future ? " is-future" : ""}${day.today ? " is-today" : ""}${picked === day.key ? " is-sel" : ""}`} aria-label={`${day.date.getMonth() + 1} 月 ${day.day} 日，${brews.length ? `沖了 ${brews.length} 杯` : "沒有沖"}`}>
-            <small aria-hidden="true">{day.weekday}</small><b aria-hidden="true">{day.day}{day.today && <svg className="cm-jr-ring" viewBox="0 0 38 36"><path d="M21 4.5C10 3 3 9.5 4 19s9.5 13.5 18 12.5S35.5 24 34 15 25 2.5 13.5 6.2" /></svg>}</b>
-            {brews.length ? <DayBags brews={brews} /> : <span className="cm-jr-dot" aria-hidden="true" />}
+            <small aria-hidden="true">{day.weekday}</small><b aria-hidden="true">{day.day}</b>
+            {brews.length ? <DayBags brews={brews} /> : day.today ? <span className="cm-jr-empty" aria-hidden="true"><svg viewBox="0 0 100 130"><path d="M4 6H96V128H4Z" /></svg></span> : <span className="cm-jr-dot" aria-hidden="true" />}
           </button></li>; })}
       </ol>)}
     </div>
