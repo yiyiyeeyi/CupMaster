@@ -1,0 +1,6 @@
+/* 開場 C：白紙上的 logo（品牌定稿 2026-12-14） */
+html.cm-opening .app-shell { opacity: 0; }
+.cm-opening-splash { position: fixed; inset: 0; z-index: 1000; background: #fff; }
+.cm-os-logo { position: absolute; left: 50%; top: 44%; width: 150px; transform: translate(-50%, -50%); opacity: 0; }
+.cm-os-logo svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cm-os-word { position: absolute; left: 50%; top: calc(44% + 96px); height: 10.5px; transform: translateX(-50%); opacity: 0; }
