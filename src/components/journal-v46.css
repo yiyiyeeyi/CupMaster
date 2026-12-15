@@ -135,6 +135,6 @@ main.cm-jr ul.cm-jr-preps { margin: 8px 24px 0; }
 
 /* 今天：不畫圈，數字用咖啡豆的深咖啡色；今天還沒沖，下面是一個虛線空豆袋（跟豆櫃的「＋」同一個樣子） */
 .cm-jr .cm-jr-day.is-today b { color: #5a3a26; font-weight: 500; }
-.cm-jr-empty { position: relative; width: 44px; height: 46px; margin-top: 8px; display: block; }
-.cm-jr-empty svg { position: absolute; left: 10px; bottom: 0; width: 24px; height: 32px; overflow: visible; }
-.cm-jr-empty path { fill: none; stroke: #9a968f; stroke-width: 1; stroke-dasharray: 3 2.6; vector-effect: non-scaling-stroke; }
+.cm-jr-todaybag { position: relative; width: 44px; height: 46px; margin-top: 8px; display: block; }
+.cm-jr-todaybag svg { position: absolute; left: 10px; bottom: 0; width: 24px; height: 32px; overflow: visible; }
+.cm-jr-todaybag path { fill: none; stroke: #9a968f; stroke-width: 1; stroke-dasharray: 3 2.6; vector-effect: non-scaling-stroke; }

@@ -134,7 +134,7 @@ export function JournalHome() {
         {week.map(day => { const brews = byDay.get(day.key) ?? [];
           return <li key={day.key}><button type="button" disabled={day.future} onClick={() => pickDay(day.key, brews.length)} className={`cm-jr-day${day.future ? " is-future" : ""}${day.today ? " is-today" : ""}${picked === day.key ? " is-sel" : ""}`} aria-label={`${day.date.getMonth() + 1} 月 ${day.day} 日，${brews.length ? `沖了 ${brews.length} 杯` : "沒有沖"}`}>
             <small aria-hidden="true">{day.weekday}</small><b aria-hidden="true">{day.day}</b>
-            {brews.length ? <DayBags brews={brews} /> : day.today ? <span className="cm-jr-empty" aria-hidden="true"><svg viewBox="0 0 100 130"><path d="M4 6H96V128H4Z" /></svg></span> : <span className="cm-jr-dot" aria-hidden="true" />}
+            {brews.length ? <DayBags brews={brews} /> : day.today ? <span className="cm-jr-todaybag" aria-hidden="true"><svg viewBox="0 0 100 130"><path d="M4 6H96V128H4Z" /></svg></span> : <span className="cm-jr-dot" aria-hidden="true" />}
           </button></li>; })}
       </ol>)}
     </div>
