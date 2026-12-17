@@ -4,19 +4,15 @@ import { TopBar, TopBarIcon } from "./top-bar";
 import { useEffect, useState } from "react";
 import { CollectionService } from "@/application/collection-service";
 import { beanBrews, beanDisplayName, roastAgeDays, roastAgeNote } from "@/domain/beans";
-import { cupHeadline } from "@/domain/quick-tasting";
 import { beanCopy as copy } from "./bean-copy";
-import { bestStars } from "@/domain/brew-ratings";
+import { cupTrail } from "@/domain/bean-starter";
 import { BeanBag } from "./bean-bag";
 import { BagPhotoCapture } from "./bag-photo-capture";
 import "./cabinet-v46.css";
 
 /** 打開袋子時跳出來的豆子：x、y 位移與旋轉（原型 POPS）。 */
 const POPS: Array<[number, number, number]> = [[-70, -90, 200], [-30, -130, -140], [10, -115, 260], [48, -140, -90], [80, -95, 160]];
-import { cupTasteWords } from "@/domain/cup-tasting";
 import { LineChevron } from "./line-chevron";
-
-const dayLabel = (at: string) => { const date = new Date(at); return `${date.getMonth() + 1}.${String(date.getDate()).padStart(2, "0")}`; };
 
 /** 拿出來的這包豆子（原型 v46）。 */
 export function BeanDetailPage({ beanId }: { beanId: string }) {
@@ -34,7 +30,7 @@ export function BeanDetailPage({ beanId }: { beanId: string }) {
   if (!state.ok) return <main className="cm-bean"><p className="cm-cab-alert" role="alert">{state.message} <button type="button" onClick={reload}>{copy.retry}</button></p></main>;
   if (!bean) return <main className="cm-bean"><TopBar back={{ href: "/collection", label: "回豆櫃" }} /><p className="cm-cab-sub" role="status">{copy.missing}</p></main>;
 
-  const records = beanBrews(bean, state.value.allBeans, state.value.brews), best = bestStars(records);
+  const trail = cupTrail(beanBrews(bean, state.value.allBeans, state.value.brews)), favourite = trail.find(cup => cup.favourite);
   const name = beanDisplayName(bean), days = roastAgeDays(bean.roastDate, today);
   const profile = [[copy.fields.origin, bean.origin], [copy.fields.farm, bean.farm], [copy.fields.variety, bean.variety], [copy.fields.roastDate, bean.roastDate]].filter((entry): entry is [string, string] => !!entry[1]);
   const extra = [[copy.fields.process, bean.process], [copy.fields.cropYear, bean.cropYear], [copy.fields.altitude, bean.altitude], ["色值", bean.agtron?.toString()], [copy.fields.blend, bean.blend]].filter((entry): entry is [string, string] => !!entry[1]);
@@ -65,12 +61,14 @@ export function BeanDetailPage({ beanId }: { beanId: string }) {
     <section className="cm-bean-mine" aria-labelledby="cm-bean-mine-h">
       <h2 id="cm-bean-mine-h">沖煮紀錄</h2>
       {state.value.brewWarning ? <p className="cm-cab-sub" role="status">{state.value.brewWarning}</p>
-        : <p className="cm-cab-sub">{records.length ? `沖過 ${records.length} 次${best !== undefined ? ` · 最好的一杯 ${best} 顆星` : ""}` : "還沒有紀錄"}</p>}
-      {!!records.length && <ul>{(all ? records : records.slice(0, 3)).map(brew => {
-        const words = cupTasteWords(brew.flavorFeedback);
-        return <li key={brew.id}><Link href={`/journal/${encodeURIComponent(brew.id)}`}><i>{dayLabel(brew.completedAt ?? brew.updatedAt)}</i><span>{cupHeadline(brew.flavorFeedback?.freeformNotes, words)}</span><small>{brew.recipeSnapshot.title}</small></Link></li>;
-      })}</ul>}
-      {records.length > 3 && <button type="button" className="cm-bean-all" aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? "收起" : <>全部 {records.length} 杯<LineChevron /></>}</button>}
+        : <p className="cm-cab-sub">{trail.length ? `沖過 ${trail.length} 次${favourite ? ` · 最喜歡 ${favourite.day} 那杯` : ""}` : "還沒有紀錄"}</p>}
+      {!!trail.length && <ol className="cm-bean-trail">{(all ? trail : trail.slice(-4)).map((cup, index) =>
+        <li key={cup.brew.id} className={cup.favourite ? "is-best" : undefined} style={{ animationDelay: `${.15 + index * .08}s` }}><Link href={`/journal/${encodeURIComponent(cup.brew.id)}`}>
+          <i className="dt">{cup.day}</i>
+          <span className="bd"><b>{cup.change}{cup.favourite && <em>最喜歡</em>}</b><span>{cup.feeling}</span><small>{cup.params}</small></span>
+        </Link></li>)}</ol>}
+      {trail.length > 4 && <button type="button" className="cm-bean-all" aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? "收起" : <>全部 {trail.length} 杯<LineChevron /></>}</button>}
+      {favourite && <Link className="cm-bean-again" href={`/brew/prepare?beanId=${id}&sourceBrewId=${encodeURIComponent(favourite.brew.id)}&returnTo=${encodeURIComponent(`/beans/${bean.id}`)}`}>用 {favourite.day} 那杯再沖</Link>}
     </section>
 
     <div className="cm-bean-acts">

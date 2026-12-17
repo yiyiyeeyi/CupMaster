@@ -265,3 +265,15 @@ body:has(.cm-prep :is(input, textarea):focus) .cm-navbar { opacity: 0; pointer-e
 .cm-prep-tags { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
 .cm-prep-cta { box-shadow: 0 6px 18px rgba(30, 31, 34, .16); }
 .cm-prep-want { border-bottom: 0; padding-bottom: 8px; }
+
+/* 依這包豆子的起手配方：沿用原型「這杯想要」回覆那一行（手繪箭頭＋一句話，原因收起來） */
+.cm-prep .cm-prep-reply { display: flex; gap: 8px; margin-top: 12px; animation: cmPrepReplyIn .8s cubic-bezier(.2,.7,.2,1) both; }
+.cm-prep .cm-prep-reply svg { flex: none; width: 26px; height: 22px; margin-top: 2px; fill: none; stroke: var(--color-text); stroke-width: 1.2; stroke-linecap: round; opacity: .6; }
+.cm-prep .cm-prep-reply svg path { stroke-dasharray: 60; animation: cmPrepDraw 1s ease both; }
+.cm-prep .cm-prep-reply p { margin: 0; font: 400 15px/1.7 var(--font-serif); color: var(--color-text-secondary); }
+.cm-prep .cm-prep-why { display: inline; margin-left: 8px; padding: 6px 0; border: 0; background: none; font: 400 12.5px var(--font-ui); color: var(--color-text-muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cm-prep .cm-prep-whyt { display: block; max-height: 0; overflow: hidden; opacity: 0; font: 400 13px/1.7 var(--font-ui); color: var(--color-text-muted); transition: max-height .45s ease, opacity .35s ease, margin .35s ease; }
+.cm-prep .cm-prep-whyt.on { max-height: 120px; opacity: 1; margin-top: 4px; }
+@keyframes cmPrepReplyIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes cmPrepDraw { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .cm-prep .cm-prep-reply, .cm-prep .cm-prep-reply svg path { animation: none; } }

@@ -15,6 +15,8 @@ import { formatGrindSetting, grinders, grinderDefinition, switchGrinderSetting, 
 import { roastAgeDays } from "@/domain/beans";
 import { BREW_GOAL_CHIPS, BREW_GOAL_MAX, composeBrewGoal, parseBrewGoal, toggleBrewGoalChip } from "@/domain/brew-goal";
 import { BeanBag } from "./bean-bag";
+import type { BeanStarter } from "@/domain/bean-starter";
+import type { BeanRecord } from "@/domain/beans";
 import { WebDictationAdapter } from "@/infrastructure/voice";
 import { GrinderSettingPicker } from "./grinder-setting-picker";
 import { GrindRulerDial } from "./grind-ruler-dial";
@@ -97,7 +99,8 @@ export function Step({ label, unit, value, onStep, big }: { label: string; unit:
   </span>;
 }
 
-export function PreparationControls({ seed, onChange, recipes, onRecipe }: { seed: PreparationSeed; onChange(seed: PreparationSeed): void; recipes: Recipe[]; onRecipe(recipe: Recipe): void }) {
+export function PreparationControls({ seed, onChange, recipes, onRecipe, starter = null, onBean, onClearBean }: { seed: PreparationSeed; onChange(seed: PreparationSeed): void; recipes: Recipe[]; onRecipe(recipe: Recipe): void; starter?: BeanStarter | null; onBean?(bean: BeanRecord): void; onClearBean?(): void }) {
+  const [why, setWhy] = useState(false);
   const [locked, setLocked] = useState(true);
   const [settingNotice, setSettingNotice] = useState<string | null>(null), [preview, setPreview] = useState<GrindSetting | null>(null);
   const [more, setMore] = useState(false), [customGrinders, setCustomGrinders] = useState<string[]>([]), [customDrippers, setCustomDrippers] = useState<string[]>([]), [customAccessories, setCustomAccessories] = useState<string[]>([]);
@@ -154,8 +157,8 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
   /* 豆子 */
   const bean = s.bean, roastDays = roastAgeDays(bean?.roastDate, new Date());
   const meta = [bean?.roaster, bean?.roastLevel, bean?.process].filter(Boolean).join(" · ");
-  const clearBean = () => { const next = structuredClone(seed); delete next.beanId; delete next.snapshot.bean; onChange({ ...next, ...synchronizePreparation(next) }); };
-  const pickBean = (trigger: ReactNode) => <BeanPicker name={bean?.name} beanId={seed.beanId} onSelect={selected => onChange(selectPreparationBean(seed, selected))} onClear={clearBean}>{trigger}</BeanPicker>;
+  const clearBean = () => { onClearBean?.(); const next = structuredClone(seed); delete next.beanId; delete next.snapshot.bean; onChange({ ...next, ...synchronizePreparation(next) }); };
+  const pickBean = (trigger: ReactNode) => <BeanPicker name={bean?.name} beanId={seed.beanId} onSelect={selected => { setWhy(false); if (onBean) onBean(selected); else onChange(selectPreparationBean(seed, selected)); }} onClear={clearBean}>{trigger}</BeanPicker>;
 
   const totalWater = s.totalWaterGrams.value, expected = s.expectedTimeSeconds.value;
   const iced = (s.brewTemperatureMode ?? "hot") === "iced";
@@ -195,6 +198,11 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
           </button>
         </label>
         {voiceNote && <p className="cm-prep-hint" role="status">{voiceNote}</p>}
+        {starter && <div key={starter.message} className="cm-prep-reply" role="status">
+          <svg viewBox="0 0 26 22" aria-hidden="true"><path d="M3 2c1 7 5 12 14 14M12 12c1.8 1.4 3.3 2.7 4.6 4-1.6 1-3.2 2-4.8 3.2" /></svg>
+          <p>{starter.message}<button type="button" className="cm-prep-why" aria-expanded={why} onClick={() => setWhy(value => !value)}>{why ? "收起" : "原因"}</button>
+            <span className={why ? "cm-prep-whyt on" : "cm-prep-whyt"}>{starter.reason}</span></p>
+        </div>}
       </section>
 
       <section className="cm-prep-grp" aria-label={copy.ratio}>
