@@ -22,6 +22,7 @@ import { RatioCup } from "./ratio-cup";
 import { brewSheetCopy } from "./brew-sheet-copy";
 import { prepareCopy as copy } from "./prepare-copy";
 import { PreparePicker } from "./prepare-picker";
+import { RecipeChoiceList } from "./recipe-choice-list";
 import { Chip } from "../../design/base-ui/components/Chip";
 import "./quick-prepare-v17.css";
 import "./prepare-v46.css";
@@ -176,7 +177,7 @@ export function PreparationControls({ seed, onChange, recipes, onRecipe }: { see
     <div className="cm-prep-pad">
       <p className="cm-prep-kick">{bean?.name ?? "今天沖"}</p>
       {(() => {
-        const recipePicker = <PreparePicker label="換沖法" more={{ label: "發現更多配方", hint: "看大家怎麼沖", href: "/discover#cm-dc-classic" }} value={seed.plan.sourceRecipeId} options={recipes.map(recipe => ({ value: recipe.id, label: recipe.currentVersion.title }))} onChange={value => { const selected = recipes.find(recipe => recipe.id === value); if (selected) onRecipe(selected); }} onClose={noop}><span>{s.title}</span><Chevron /></PreparePicker>;
+        const recipePicker = <PreparePicker label="換沖法" more={{ label: "發現更多配方", hint: "看大家怎麼沖", href: "/discover#cm-dc-classic" }} value={seed.plan.sourceRecipeId} options={recipes.map(recipe => ({ value: recipe.id, label: recipe.currentVersion.title }))} extraContent={<RecipeChoiceList recipes={recipes} value={seed.plan.sourceRecipeId} onPick={onRecipe} />} onChange={value => { const selected = recipes.find(recipe => recipe.id === value); if (selected) onRecipe(selected); }} onClose={noop}><span>{s.title}</span><Chevron /></PreparePicker>;
         const dripperPicker = <PreparePicker label="換濾杯" value={s.dripper.value} options={dripperOptions} searchable addLabel={copy.addDripper} onAdd={value => { setCustomDrippers(previous => [...previous, value]); setDripper(value); }} more={{ label: "發現更多濾杯", hint: "新的、少見的", items: MORE_DRIPPERS, has: name => dripperOptions.some(option => option.value === name), onPick: name => setCustomDrippers(previous => [...previous, name]) }} onChange={setDripper} onClose={noop}><span>{s.dripper.value}</span><Chevron /></PreparePicker>;
         // 原型 v46：上面一行小字是豆名（沒豆子就是「今天沖」），沖法當大標題，濾杯跟在旁邊。
         return <><h1 className="cm-prep-sr">{[bean?.name, s.title].filter(Boolean).join(" · ")}</h1><div className="cm-prep-mline cm-prep-head"><div className="cm-prep-title">{recipePicker}</div>{dripperPicker}</div></>;
