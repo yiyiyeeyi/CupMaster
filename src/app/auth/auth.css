@@ -60,3 +60,12 @@
 .cm-lgn-ph { touch-action: none; cursor: grab; }
 .cm-lgn-bd { transition: transform .3s ease; }
 @media (prefers-reduced-motion: reduce) { .auth-page.cm-lgn { animation: none; } }
+
+/* 忘記密碼：密碼欄右下一行小字；寄出後換成「去收信」 */
+.cm-lgn .cm-lgn-fg { display: block; margin: 8px 0 0 auto; padding: 6px 0; font-size: 13px; color: var(--color-text-muted); }
+.cm-lgn .cm-lgn-fg + .cm-lgn-err { margin-top: 0; }
+.cm-lgn-sent strong { font-weight: 500; color: var(--color-text); word-break: break-all; }
+.cm-lgn-sent .cm-lgn-bt.e { margin-top: 14px; }
+.cm-lgn .cm-lgn-later:disabled { opacity: .6; cursor: default; }
+.cm-lgn .cm-lgn-done { display: block; text-align: center; text-decoration: none; line-height: 54px; }
+.cm-lgn .cm-lgn-who { font-weight: 400; color: var(--color-text); word-break: break-all; }

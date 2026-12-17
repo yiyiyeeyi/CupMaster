@@ -1,6 +1,20 @@
-/* 開場 C：白紙上的 logo（品牌定稿 2026-12-14） */
+/* 開場：注水影片＋噪點，標誌慢慢浮現，轉白底黑字（2026-12-17） */
+html.cm-opening, html.cm-opening body { background: #0b0a09; }
 html.cm-opening .app-shell { opacity: 0; }
-.cm-opening-splash { position: fixed; inset: 0; z-index: 1000; background: #fff; }
-.cm-os-logo { position: absolute; left: 50%; top: 44%; width: 150px; transform: translate(-50%, -50%); opacity: 0; }
-.cm-os-logo svg { display: block; width: 100%; height: auto; overflow: visible; }
-.cm-os-word { position: absolute; left: 50%; top: calc(44% + 96px); height: 10.5px; transform: translateX(-50%); opacity: 0; }
+.cm-opening-splash { position: fixed; inset: 0; z-index: 1000; overflow: hidden; }
+.cm-opening-splash > * { position: absolute; inset: 0; }
+.cm-os-dark { background: #0b0a09; }
+.cm-os-film { opacity: 0; isolation: isolate; }
+.cm-os-film > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cm-os-film video { object-fit: cover; opacity: 0; filter: brightness(.72) saturate(.85) contrast(1.05); transition: opacity .6s; }
+.cm-os-film video.on { opacity: 1; }
+.cm-os-film::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 50%, rgba(8, 7, 6, .25), rgba(8, 7, 6, .72)); }
+.cm-os-film canvas { z-index: 1; opacity: .2; mix-blend-mode: overlay; }
+.cm-os-veil { background: var(--color-bg); opacity: 0; }
+.cm-os-brand { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; opacity: 0; }
+.cm-os-brand .lg { width: 108px; height: auto; overflow: visible; }
+.cm-os-brand img { width: 160px; height: auto; }
+.cm-os-brand.light { color: #F6F2EC; }
+.cm-os-brand.ink { color: #1E1F22; }
+.cm-os-brand.light img, html.cm-dark .cm-os-brand.ink img { filter: brightness(0) invert(1); opacity: .95; }
+html.cm-dark .cm-os-brand.ink { color: #F6F2EC; }

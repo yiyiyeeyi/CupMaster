@@ -3,6 +3,7 @@
 import { createAuthClient } from "better-auth/client";
 import { authError, mapBetterAuthError } from "./auth-errors";
 import type { AuthRepository, AuthStateListener } from "./auth-repository";
+import { firebaseEnabled, firebaseSignIn, firebaseSignUp } from "./firebase-identity";
 import type { AppSession, AuthCredentials, AuthResult, SignUpOutcome } from "./auth-types";
 
 const client = createAuthClient();
@@ -25,7 +26,18 @@ export class BetterAuthRepository implements AuthRepository {
     return result.ok ? { ok: true as const, value: result.value?.user ?? null } : result;
   }
 
+  /** Firebase 確認完密碼、伺服器發好 cookie 之後，讀回 CupMaster 的登入。 */
+  private async afterFirebase(result: AuthResult<null>): Promise<AuthResult<AppSession>> {
+    if (!result.ok) return result;
+    const current = await this.getSession();
+    if (!current.ok) return current;
+    if (!current.value) return { ok: false, error: authError("session_unavailable") };
+    this.publish(current.value);
+    return { ok: true, value: current.value };
+  }
+
   async signInWithEmail(credentials: AuthCredentials): Promise<AuthResult<AppSession>> {
+    if (firebaseEnabled()) return this.afterFirebase(await firebaseSignIn(credentials.email, credentials.password));
     const { data, error } = await client.signIn.email(credentials);
     if (error) return { ok: false, error: mapBetterAuthError(error) };
     const session = { user: data.user };
@@ -41,6 +53,10 @@ export class BetterAuthRepository implements AuthRepository {
   }
 
   async signUpWithEmail({ email, password, displayName }: AuthCredentials & { displayName?: string }): Promise<AuthResult<SignUpOutcome>> {
+    if (firebaseEnabled()) {
+      const signedIn = await this.afterFirebase(await firebaseSignUp(email, password, displayName));
+      return signedIn.ok ? { ok: true, value: { user: signedIn.value.user, session: signedIn.value, needsEmailConfirmation: false } } : signedIn;
+    }
     const { data, error } = await client.signUp.email({ email, password, name: displayName ?? "" });
     if (error) return { ok: false, error: mapBetterAuthError(error) };
     if (!data.token) return { ok: false, error: authError("session_unavailable") };
