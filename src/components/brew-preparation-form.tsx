@@ -5,6 +5,9 @@ import { TopBar, TopBarIcon } from "./top-bar";
 import { useRouter } from "next/navigation";
 import { LocalBeanRepository } from "@/repositories/local-bean-repository";
 import { selectPreparationBean } from "@/application/bean-service";
+import { startWithBean } from "@/application/bean-starter";
+import type { BeanStarter } from "@/domain/bean-starter";
+import type { BeanRecord } from "@/domain/beans";
 import { PreparationControls } from "./preparation-controls";
 import { prepareCopy } from "./prepare-copy";
 import { cancelBrewAdjustment } from "@/domain/brew-preparation";
@@ -27,6 +30,8 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
   const router = useRouter(), lock = useRef(false);
   const [seed, setSeed] = useState<PreparationSeed | null>(null), [error, setError] = useState<string | null>(null), [outdated, setOutdated] = useState(false);
   const [notice, setNotice] = useState<string | null>(null), [switched, setSwitched] = useState(false), [kept, setKept] = useState(0);
+  // 依這包豆子給的起手配方（規則，不用 AI）：只在全新的一杯時套用，照某一杯或存好的準備進來就不動
+  const [starter, setStarter] = useState<BeanStarter | null>(null), fresh = !sourceBrewId && !preparationId && !recommendationId;
   const [service] = useState(() => new BrewPreparationService(new LocalBrewRepository(), new LocalBrewPreparationRepository()));
   const savedId = useRef<string | null>(preparationId ?? null);
   // 我的配方存在這支手機上：載入後放進「換沖法」裡一起選
@@ -38,12 +43,19 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
     savedId.current = preparationId ?? null;
     const read = new LocalBrewingHabitsRepository().load(); habits.current = read.ok ? read.value : null;
     setError(null); setNotice(null); setSwitched(false); setOutdated(false);
-    const withBean=(value:PreparationSeed)=>{if(!beanId)return value;const beans=new LocalBeanRepository().read();const bean=beans.ok?beans.value.beans.find(bean=>bean.id===beanId && !bean.deletedAt):null;if(!bean){setNotice("讀不到這包豆子，可以不選豆子直接沖。");return value;}return selectPreparationBean(value,bean);};
+    setStarter(null);
+    const withBean=(value:PreparationSeed)=>{if(!beanId)return value;const beans=new LocalBeanRepository().read();const bean=beans.ok?beans.value.beans.find(bean=>bean.id===beanId && !bean.deletedAt):null;if(!bean){setNotice("讀不到這包豆子，可以不選豆子直接沖。");return value;}const picked=selectPreparationBean(value,bean);if(!fresh||!beans.ok)return picked;const started=startWithBean(picked,bean,beans.value.beans,readBrews());setStarter(started.starter);return started.seed;};
     if (recipe) { setSeed(withBean(preparationFromRecipe(recipe, habits.current))); return; }
     if (quick) { const result = loadQuickPreparation(new LocalBrewRepository(), recipes, habits.current); if (result.ok) { setSeed(withBean(result.value)); if(result.notice)setNotice(result.notice); } else { setSeed(null); setError(result.message); } return; }
     const result = service.load({ sourceBrewId, recommendationId, preparationId });
     if (result.ok) { setSeed(withBean({ ...result.value, ...(preparationId && { sourcePreparationId: preparationId }) })); setOutdated(result.outdated); } else { setSeed(null); setError(result.message); }
-  }, 0); return () => window.clearTimeout(timer); }, [beanId, sourceBrewId, recommendationId, preparationId, service, recipe, recipes, quick]);
+  }, 0); return () => window.clearTimeout(timer); }, [beanId, sourceBrewId, recommendationId, preparationId, service, recipe, recipes, quick, fresh]);
+  function pickBean(bean: BeanRecord) {
+    if (!seed) return; const picked = selectPreparationBean(seed, bean);
+    if (!fresh) { setSeed(picked); return; }
+    const beans = new LocalBeanRepository().read(), started = startWithBean(picked, bean, beans.ok ? beans.value.beans : [bean], readBrews());
+    setSeed(started.seed); setStarter(started.starter);
+  }
   function start(saveOnly = false) {
     if (!seed || lock.current) return; lock.current = true;
     if (saveOnly) {
@@ -63,7 +75,7 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
     </PrepareTopBar>
     {kept > 0 && <p key={kept} className="cm-tb-toast" role="status">存起來了</p>}
     <form onSubmit={event=>{event.preventDefault();start();}}>
-      <PreparationControls key={seed.plan.sourceRecipeId+":"+seed.snapshot.sourceRecipeVersion} seed={seed} onChange={setSeed} recipes={[...(recipes.length?recipes:[]), ...(recipe?[recipe]:[]), ...mine].filter((item, index, list) => list.findIndex(other => other.id === item.id) === index)} onRecipe={selected=>{setSeed(switchPreparationRecipe(seed,selected,habits.current));setSwitched(true);setOutdated(false);setError(null);}} />
+      <PreparationControls key={seed.plan.sourceRecipeId+":"+seed.snapshot.sourceRecipeVersion} seed={seed} onChange={setSeed} starter={starter} onBean={pickBean} onClearBean={() => setStarter(null)} recipes={[...(recipes.length?recipes:[]), ...(recipe?[recipe]:[]), ...mine].filter((item, index, list) => list.findIndex(other => other.id === item.id) === index)} onRecipe={selected=>{setSeed(switchPreparationRecipe(seed,selected,habits.current));setSwitched(true);setOutdated(false);setError(null);}} />
       <div className="cm-prep-pad cm-prep-notes-area">
         {switched && <p className="cm-prep-hint" role="status">{startCopy.switched}</p>}
         {notice && <p className="cm-prep-hint" role="status">{notice}</p>}
@@ -77,6 +89,9 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
     </form>
   </main>;
 }
+
+/** 這支手機上沖過的每一杯；讀不到就當作沒沖過。 */
+function readBrews() { const read = new LocalBrewRepository().listAll(); return read.ok ? read.value : []; }
 
 /** 準備頁的頂部列：照片頁首上的圓返回鍵；捲下去後豆名／沖法縮成中間的小標題。右邊可以放「存起來」。 */
 export function PrepareTopBar({ back, title, children }: { back: string; title: string; children?: ReactNode }) {
