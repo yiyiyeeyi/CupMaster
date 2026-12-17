@@ -5,7 +5,7 @@ import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { getBrewVideo, pickVideoMimeType, pruneExpiredBrewVideos, saveBrewVideo } from "@/infrastructure/media/brew-video-store";
 
 const MAX_MS = 15 * 60_000;
-const BITRATE = 1_500_000;
+const BITRATE = 2_500_000; // 之後要拿錄影來畫注水路徑，畫質留高一點
 const keepable = (brew: Brew | null) => !!brew?.startedAt && (brew.executionStatus === "in_progress" || brew.executionStatus === "paused" || brew.executionStatus === "completed");
 
 /** 沖煮中：開著鏡頭時，從按「開始」錄到沖完，存在這支手機上（brew-video-store）。
