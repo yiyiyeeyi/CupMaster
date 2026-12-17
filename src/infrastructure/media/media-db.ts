@@ -1,9 +1,9 @@
 "use client";
-/** 這支手機上的圖片資料庫（IndexedDB cupmaster-media）：豆袋照片、這杯的照片。
+/** 這支手機上的圖片資料庫（IndexedDB cupmaster-media）：豆袋照片、這杯的照片、這杯的錄影。
  *  兩個 store 共用同一個版本號，加新 store 時一起升版。 */
 export const MEDIA_DB = "cupmaster-media";
-const VERSION = 2;
-const STORES: Record<string, string> = { "bean-photos": "beanId", "brew-photos": "brewId" };
+const VERSION = 3;
+const STORES: Record<string, string> = { "bean-photos": "beanId", "brew-photos": "brewId", "brew-videos": "brewId" };
 
 export function openMediaDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {

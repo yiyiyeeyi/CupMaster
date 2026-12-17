@@ -5,6 +5,7 @@ import { TopBar, TopBarIcon } from "./top-bar";
 import { useEffect, useState } from "react";
 import type { Brew, BrewRecipeSnapshot } from "@/domain";
 import { CupPicture } from "./cup-picture";
+import { BrewVideoPlayer } from "./brew-video-player";
 import { formatGrindSetting, grindSettingGrinderName } from "@/domain/grinders";
 import { journalTimeOfDay } from "@/domain/journal-week";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
@@ -65,6 +66,7 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
     {state.notice && <p className="cm-cup-notice" role="status">{state.notice}</p>}
 
     <div className="cm-cup-cov" aria-hidden="true"><CupPicture brewId={brew.id} beanId={brew.beanId} bean={bean ?? ""} stillClass="cm-cup-still" /></div>
+    <BrewVideoPlayer brewId={brew.id} />
 
     <p className="cm-cup-k">{bean ? `${bean} × ${s.title}` : s.title}</p>
     <h1 className="cm-cup-qt">

@@ -1,0 +1,22 @@
+/* 這杯的錄影（brew-video-player.tsx）：封面左下的播放鈕＋全螢幕播放 */
+.cm-cup .cm-vid-play { position: relative; z-index: 4; display: inline-flex; align-items: center; gap: 6px; height: 44px; margin: -78px 0 34px; padding: 0 16px 0 12px; border: 0; border-radius: 22px;
+  color: var(--color-text); background: rgba(255, 255, 255, .9); box-shadow: 0 1px 4px rgba(0, 0, 0, .1); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  font: 500 14px var(--font-ui); font-variant-numeric: tabular-nums; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .2s var(--ease-out, cubic-bezier(.2, .9, .25, 1)); }
+.cm-vid-play svg { width: 18px; height: 18px; fill: currentColor; }
+.cm-vid-play:active { transform: scale(.94); }
+.cm-vid-play:focus-visible, .cm-vid button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.cm-vid { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: #000; color: #fff; overscroll-behavior: contain; }
+.cm-vid[open] { display: grid; grid-template-rows: 1fr auto; }
+.cm-vid::backdrop { background: #000; }
+.cm-vid video { width: 100%; height: 100%; min-height: 0; object-fit: contain; background: #000; }
+.cm-vid-x { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 16px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; display: grid; place-items: center;
+  color: #fff; background: rgba(255, 255, 255, .2); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cm-vid-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.cm-vid-x:active { transform: scale(.9); }
+.cm-vid-bar { padding: 14px 20px calc(env(safe-area-inset-bottom, 0px) + 16px); text-align: center; }
+.cm-vid-save { width: min(100%, 400px); height: 56px; border: 0; border-radius: 28px; background: #fff; color: #1E1F22; font: 500 16px var(--font-ui); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cm-vid-save:active { transform: scale(.97); }
+.cm-vid-save:disabled { opacity: .6; }
+.cm-vid-bar p { min-height: 18px; margin: 10px 0 0; font: 400 13px var(--font-ui); color: rgba(255, 255, 255, .6); }
+@media (prefers-reduced-motion: reduce) { .cm-vid-play, .cm-vid-save, .cm-vid-x { transition: none; } .cm-vid-play:active, .cm-vid-save:active, .cm-vid-x:active { transform: none; } }
