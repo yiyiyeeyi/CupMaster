@@ -9,14 +9,19 @@ import { getResendErrorMessage, initialAuthFormState, toConfirmationSent, toRese
 import { NicknameForm } from "./nickname-form";
 import { nicknameSchema } from "@/auth/profile-nickname";
 import { useAuth } from "./auth-provider";
+import { requestPasswordReset } from "@/auth/password-reset";
+import { configureFirebase } from "@/auth/firebase-identity";
+import type { FirebaseWebConfig } from "@/lib/firebase-config";
 
-export function AuthForm({ googleEnabled = false }: { googleEnabled?: boolean }) {
+export function AuthForm({ googleEnabled = false, resetEnabled = false, firebase }: { googleEnabled?: boolean; resetEnabled?: boolean; firebase?: FirebaseWebConfig }) {
+  useState(() => configureFirebase(firebase));
   const auth = useAuth(); const router = useRouter(); const params = useSearchParams();
   const [nickname, setNickname] = useState("");
   const [state, setState] = useState<AuthFormState>(initialAuthFormState); const [submitting, setSubmitting] = useState(false);
   const confirmationHeading = useRef<HTMLHeadingElement>(null); const emailInput = useRef<HTMLInputElement>(null); const resendInFlight = useRef(false);
   const [googlePending, setGooglePending] = useState(false);
-  const [view, setView] = useState<"home" | "email">("home");
+  const [view, setView] = useState<"home" | "email" | "forgot" | "sent">(() => params.get("view") === "email" ? "email" : "home");
+  const [resetSending, setResetSending] = useState(false); const [resetError, setResetError] = useState<string | null>(null); const [resent, setResent] = useState(false);
   const sheet = useRef<HTMLElement>(null), body = useRef<HTMLDivElement>(null), drag = useRef<{ y: number; t: number; dy: number } | null>(null);
   /* 鍵盤跳出來：表單跟著往上，不被蓋住 */
   useEffect(() => {
@@ -47,6 +52,15 @@ export function AuthForm({ googleEnabled = false }: { googleEnabled?: boolean })
     if (state.type !== "confirmation_sent" || resendInFlight.current) return; resendInFlight.current = true; const pending = toResendSubmitting(state); setState(pending);
     const result = await auth.resendSignupConfirmation(state.email); resendInFlight.current = false;
     setState(result.ok ? toResendSent(pending) : toResendError(pending, result.error.code, getResendErrorMessage(result.error)));
+  }
+  function openForgot() { setResetError(null); setView("forgot"); window.setTimeout(() => emailInput.current?.focus(), 60); }
+  async function sendReset(event?: React.FormEvent<HTMLFormElement>) {
+    event?.preventDefault(); if (resetSending || state.type === "confirmation_sent") return;
+    setResetSending(true); setResetError(null);
+    const result = await requestPasswordReset(state.email);
+    setResetSending(false);
+    if (!result.ok) { setResetError(result.error.message); return; }
+    if (view === "sent") setResent(true); else { setResent(false); setView("sent"); }
   }
   function switchToSignIn() { setState((current) => toSignIn(current)); window.setTimeout(() => emailInput.current?.focus(), 0); }
   function switchToSignUp() { setState((current) => toSignUp(current)); window.setTimeout(() => emailInput.current?.focus(), 0); }
@@ -90,12 +104,25 @@ export function AuthForm({ googleEnabled = false }: { googleEnabled?: boolean })
         {googleError && <p className="cm-lgn-err" role="alert">{googleError}</p>}
         <button className={`cm-lgn-bt e${googleEnabled ? "" : " first"}`} type="button" onClick={openEmail}>用 Email 繼續</button>
         <button className="cm-lgn-later" type="button" onClick={leaveLocally}>先不登入，紀錄只存在這支手機</button>
-      </> : <form onSubmit={submit} noValidate={false}>
+      </> : view === "forgot" ? <form onSubmit={sendReset}>
+        <h1>重設密碼</h1>
+        <label className="cm-lgn-fld"><span className="cm-sr">Email</span><input autoComplete="email" inputMode="email" enterKeyHint="send" placeholder="you@example.com" onChange={(event) => updateEmail(event.target.value)} ref={emailInput} required type="email" value={state.email} /></label>
+        <p className="cm-lgn-err" role="alert">{resetError ?? ""}</p>
+        <button className="cm-lgn-bt e" disabled={resetSending} type="submit">{resetSending ? "寄送中…" : "寄重設連結"}</button>
+        <button className="cm-lgn-back" type="button" onClick={() => setView("email")}>‹ 回到登入</button>
+      </form> : view === "sent" ? <div className="cm-lgn-sent" role="status" aria-live="polite">
+        <h1>去收信</h1>
+        <p className="cm-lgn-sub">重設連結寄到 <strong>{state.email.trim()}</strong></p>
+        <p className="cm-lgn-err" role="alert">{resetError ?? ""}</p>
+        <button className="cm-lgn-bt e" type="button" onClick={() => setView("email")}>回到登入</button>
+        <button className="cm-lgn-later" type="button" disabled={resetSending || resent} onClick={() => void sendReset()}>{resetSending ? "寄送中…" : resent ? "已經再寄一封了" : "沒收到？再寄一次"}</button>
+      </div> : <form onSubmit={submit} noValidate={false}>
         <h1>{isSignIn ? "用 Email" : "建立帳號"}</h1>
         <p className="cm-lgn-sub">{isSignIn ? "還沒有帳號？" : "已經有帳號了？"}<button type="button" className="cm-lgn-sw" onClick={isSignIn ? switchToSignUp : switchToSignIn}>{isSignIn ? "註冊一個" : "改成登入"}</button></p>
         {!isSignIn && <label className="cm-lgn-fld"><span className="cm-sr">暱稱</span><input autoComplete="nickname" required minLength={2} maxLength={40} placeholder="暱稱" value={nickname} onChange={event => setNickname(event.target.value)} /></label>}
         <label className="cm-lgn-fld"><span className="cm-sr">Email</span><input autoComplete="email" inputMode="email" enterKeyHint="next" placeholder="you@example.com" onChange={(event) => updateEmail(event.target.value)} ref={emailInput} required type="email" value={state.email} /></label>
         <label className="cm-lgn-fld"><span className="cm-sr">密碼</span><input autoComplete={isSignIn ? "current-password" : "new-password"} minLength={8} placeholder={isSignIn ? "密碼" : "密碼（至少 8 個字）"} enterKeyHint={isSignIn ? "go" : "next"} onChange={(event) => updatePassword(event.target.value)} required type="password" value={state.password} /></label>
+        {isSignIn && resetEnabled && <button type="button" className="cm-lgn-fg" onClick={openForgot}>忘記密碼？</button>}
         {state.type === "sign_up" && <label className="cm-lgn-fld"><span className="cm-sr">確認密碼</span><input autoComplete="new-password" minLength={8} placeholder="再輸入一次密碼" enterKeyHint="go" onChange={(event) => setState((current) => current.type === "sign_up" ? { ...current, confirmPassword: event.target.value } : current)} required type="password" value={state.confirmPassword} /></label>}
         <p className="cm-lgn-err" role="alert">{state.error ?? ""}</p>
         <button className="cm-lgn-bt e" disabled={submitting || busy} type="submit">{submitting ? "處理中…" : isSignIn ? "登入" : "註冊"}</button>
