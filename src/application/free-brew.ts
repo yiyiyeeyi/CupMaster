@@ -1,5 +1,7 @@
 import type { Brew, BrewPlan, BrewRecipeSnapshot } from "@/domain";
+import { normalizeBrewRecordDetailsInput } from "@/domain/brew-record-details";
 import { FREE_BREW_RECIPE_ID, FREE_BREW_TITLE } from "@/domain/free-brew";
+import { freeBrewDetails, type FreeBrewNotes } from "@/domain/free-brew-notes";
 import type { BrewRepository } from "@/repositories/brew-repository";
 import { createUniqueId, type FactoryDependencies } from "./brew-factory";
 import { BrewService, type BrewOperationResult } from "./brew-service";
@@ -28,8 +30,10 @@ export function createFreeBrewDraft(dependencies: FactoryDependencies = {}): Bre
 }
 
 /** 按「開始」才建立這一杯，所以打開畫面又離開不會留下東西。 */
-export function startFreeBrew(repository: BrewRepository, dependencies: FactoryDependencies = {}): BrewOperationResult {
-  const created = repository.createDraft(createFreeBrewDraft(dependencies));
+export function startFreeBrew(repository: BrewRepository, dependencies: FactoryDependencies = {}, notes?: FreeBrewNotes): BrewOperationResult {
+  const draft = createFreeBrewDraft(dependencies), details = notes && freeBrewDetails(notes), written = details ? normalizeBrewRecordDetailsInput(details) : null;
+  // 開始前寫的先跟著這一杯存起來，重新整理也還在
+  const created = repository.createDraft({ ...draft, ...(notes?.bean?.id && { beanId: notes.bean.id }), ...(written && { recordDetails: { ...written, createdAt: draft.createdAt, updatedAt: draft.createdAt } }) });
   if (!created.ok) return { ok: false, code: "persistence_failed", message: created.message };
   return new BrewService(repository, { now: dependencies.now }).startBrewSession(created.value.id);
 }
@@ -39,4 +43,16 @@ export function finishFreeBrew(repository: BrewRepository, brewId: string, depen
   const service = new BrewService(repository, { now: dependencies.now }), read = repository.getById(brewId);
   if (read.ok && read.value?.executionStatus === "paused") { const resumed = service.resumeBrewSession(brewId); if (!resumed.ok) return resumed; }
   return service.completeCurrentStage(brewId, 0, true);
+}
+
+/** 沖完那張表按下去：豆子連到豆櫃那一包，其他寫進這杯的紀錄；清掉的格子就真的清掉。 */
+export function saveFreeBrewNotes(repository: BrewRepository, brewId: string, notes: FreeBrewNotes, dependencies: FactoryDependencies = {}): BrewOperationResult {
+  const read = repository.getById(brewId), beanId = notes.bean?.id ?? undefined;
+  if (read.ok && read.value && read.value.beanId !== beanId) {
+    const next: Brew = { ...read.value, beanId };
+    if (!beanId) delete next.beanId;
+    const linked = repository.updateDraft(next);
+    if (!linked.ok) return { ok: false, code: "persistence_failed", message: linked.message };
+  }
+  return new BrewService(repository, { now: dependencies.now }).upsertBrewRecordDetails(brewId, freeBrewDetails(notes) ?? {});
 }

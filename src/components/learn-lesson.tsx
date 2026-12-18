@@ -44,22 +44,22 @@ function DripArt({ v }: { v: number }) {
 }
 
 const LESSONS: Record<Exclude<LearnKey, "first">, Lesson> = {
-  grind: { title: "磨多細", lede: "同一包豆子，磨粗磨細，喝起來像兩杯不一樣的咖啡。左右撥撥看。", act: "下一杯照這個改", href: "/brew/prepare",
+  grind: { title: "磨多細", lede: "同一包豆子，磨粗磨細，喝起來像兩杯不一樣的咖啡。左右撥撥看。", act: "下一杯照這個改", href: "/brew",
     try: { kind: "slider", min: 1, max: 5, step: 1, start: 3, unit: "", labels: ["很細", "", "中等", "", "很粗"], show: v => ["像糖粉", "像細砂糖", "像海鹽", "像粗鹽", "像小碎石"][v - 1],
       feel: v => ([["很濃，有點苦", "水流得很慢，容易卡住"], ["濃一點，比較厚", "手沖最常用的偏細"], ["剛好，平衡", "大多數配方從這裡開始"], ["清爽，偏酸", "水一下就流完"], ["淡淡的，水水的", "比較適合法壓或冷泡"]] as [string, string][])[v - 1], art: v => <GrindArt v={v} /> },
     keep: ["太苦、太濃，下次磨粗一格。", "太酸、太淡，下次磨細一格。", "一次只改一格，才知道是哪裡變了。"] },
-  temp: { title: "水溫", lede: "水越熱，萃取越快。熱一點香氣跑得出來，冷一點比較溫柔。", act: "沖一杯試試", href: "/brew/prepare",
+  temp: { title: "水溫", lede: "水越熱，萃取越快。熱一點香氣跑得出來，冷一點比較溫柔。", act: "沖一杯試試", href: "/brew",
     try: { kind: "slider", min: 80, max: 96, step: 1, start: 92, unit: "°C", labels: ["80", "", "", "", "88", "", "", "", "96"], show: v => `${v}`,
       feel: v => v >= 93 ? ["亮、香氣多、酸甜明顯", "淺焙的豆子適合這裡"] : v >= 88 ? ["圓潤、平衡", "中焙的豆子用這段最穩"] : v >= 84 ? ["柔和、苦味少", "深焙的豆子用低一點的水"] : ["很溫柔，但有點平", "太低可能萃不出味道"], art: v => <TempArt v={v} /> },
     keep: ["淺焙用熱一點，92–96°C。", "深焙用低一點，83–88°C。", "沒有溫度計？水滾後放 30 秒大約 93°C。"] },
-  ratio: { title: "粉水比", lede: "1:15 的意思是 1 克咖啡粉配 15 克水。數字越小越濃。", act: "沖一杯試試", href: "/brew/prepare",
+  ratio: { title: "粉水比", lede: "1:15 的意思是 1 克咖啡粉配 15 克水。數字越小越濃。", act: "沖一杯試試", href: "/brew",
     try: { kind: "slider", min: 12, max: 18, step: .5, start: 15, unit: "", labels: ["1:12", "", "", "", "", "", "1:15", "", "", "", "", "", "1:18"], show: v => `1:${v % 1 ? v.toFixed(1) : v}`,
       feel: v => v <= 13 ? ["很濃，像小小一杯 espresso 的厚", "適合加牛奶"] : v <= 14.5 ? ["濃郁、厚實", "喜歡重口味從這裡開始"] : v <= 16 ? ["剛好，大部分人的甜蜜點", "先從 1:15 開始就不會錯"] : ["清淡、好入口", "像茶一樣，適合花香的豆子"], art: v => <RatioArt v={v} /> },
     keep: ["20 g 粉配 300 g 水，就是 1:15。", "覺得太淡，水少一點；太濃，水多一點。", "改粉水比之前，先確定磨粗細沒問題。"] },
   drip: { title: "濾杯差在哪", lede: "形狀不一樣，水流出去的速度就不一樣。速度決定了味道的輪廓。", act: "看看經典配方", href: "/discover",
     try: { kind: "choice", options: ["錐形", "平底", "浸泡式"], feel: v => ([["乾淨、明亮，層次清楚", "V60、Origami。水流快，手法影響大"], ["穩定、甜感厚", "Kalita、蛋糕杯。水流慢一點，不太挑手法"], ["飽滿、好上手", "聰明濾杯。泡好再放，幾乎不會失敗"]] as [string, string][])[v], art: v => <DripArt v={v} /> },
     keep: ["剛開始，浸泡式最不容易失敗。", "想玩手法、喝出層次，用錐形。", "換濾杯時，配方也要跟著換。"] },
-  taste: { title: "喝不出來？", lede: "不用會形容風味。先問自己三個問題，答案就夠了。", act: "沖一杯，用這三題記下來", href: "/brew/prepare",
+  taste: { title: "喝不出來？", lede: "不用會形容風味。先問自己三個問題，答案就夠了。", act: "沖一杯，用這三題記下來", href: "/brew",
     try: { kind: "quiz", questions: [["酸不酸？", ["不太酸", "有一點", "很酸"]], ["甜不甜？", ["不甜", "微甜", "很甜"]], ["喜歡嗎？", ["普通", "不錯", "還想再喝"]]] },
     keep: ["喝之前先聞，喝的時候在嘴裡停一下。", "涼一點再喝一口，味道會不一樣。", "不知道怎麼說，就說喜不喜歡。"] },
 };
@@ -109,7 +109,7 @@ function FirstBrew() {
       {STEPS.map((step, k) => <section key={step.title} className="cm-ls-pg" aria-label={`第 ${k + 1} 步`}>
         <button type="button" className="cm-ls-ph" onClick={() => k < STEPS.length - 1 && go(k + 1)} aria-label={k < STEPS.length - 1 ? "下一步" : step.title}><svg viewBox="0 0 120 100" aria-hidden="true"><path d={step.art} /></svg><span>{step.note}</span></button>
         <p className="cm-ls-no">0{k + 1}</p><h2>{step.title}</h2><p className="cm-ls-p">{step.text}</p>
-        {k === STEPS.length - 1 && <Link className="cm-ls-act" href="/brew/prepare">用最簡單的配方，沖第一杯</Link>}
+        {k === STEPS.length - 1 && <Link className="cm-ls-act" href="/brew">用最簡單的配方，沖第一杯</Link>}
       </section>)}
     </div>
     <div className="cm-ls-dots" aria-hidden="true">{STEPS.map((step, k) => <i key={step.title} className={k === page ? "on" : ""} />)}</div>

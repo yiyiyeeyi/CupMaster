@@ -168,7 +168,7 @@ export function JournalHome() {
         <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>清單</button><button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")}>方格</button></div>}</div>
       {!data ? <p className="cm-jr-empty" role="status">{copy.loading}</p>
         : cups.length ? (view === "list" ? cups.map(entry) : grid())
-        : <div className="cm-jr-empty"><p>還沒有紀錄。</p><Link href="/brew/prepare">去沖一杯 →</Link></div>}
+        : <div className="cm-jr-empty"><p>還沒有紀錄。</p><Link href="/brew">去沖一杯 →</Link></div>}
       {!!cups.length && <p className="cm-jr-end">{copy.localNotice}</p>}
     </section>
 

@@ -23,7 +23,9 @@ export function normalizeBrewRecordDetailsInput(input: BrewRecordDetailsInput) {
   const parsed = brewRecordDetailsInputSchema.parse(input);
   const bean = parsed.bean && Object.keys(parsed.bean).length ? parsed.bean : null;
   const equipment = normalizeEquipment(parsed.equipment && Object.keys(parsed.equipment).length ? parsed.equipment as BrewEquipmentDetails : null);
-  const normalized = { bean, equipment, actualDoseGrams: parsed.actualDoseGrams ?? null, actualWaterGrams: parsed.actualWaterGrams ?? null, actualTemperatureCelsius: parsed.actualTemperatureCelsius ?? null, notes: parsed.notes ?? null };
+  const pours = parsed.pouring?.pours?.filter(pour => pour.startSeconds !== null || pour.toGrams !== null) ?? [];
+  const pouring = parsed.pouring?.method || pours.length ? { ...(parsed.pouring?.method && { method: parsed.pouring.method }), ...(pours.length && { pours }) } : null;
+  const normalized = { bean, equipment, actualDoseGrams: parsed.actualDoseGrams ?? null, actualWaterGrams: parsed.actualWaterGrams ?? null, actualTemperatureCelsius: parsed.actualTemperatureCelsius ?? null, notes: parsed.notes ?? null, ...(pouring && { pouring }) };
   return Object.values(normalized).every((value) => value === null) ? null : normalized;
 }
 

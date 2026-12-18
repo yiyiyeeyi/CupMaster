@@ -1,5 +1,5 @@
 /** 換頁的方向：往裡走（push）、往外退（pop）、切底部分頁（tab）。決定轉場從哪邊進來。 */
-const TAB_ROOTS = new Set(["/discover", "/collection", "/journal", "/me", "/brew/prepare"]);
+const TAB_ROOTS = new Set(["/discover", "/collection", "/journal", "/me", "/brew"]);
 export type PageDirection = "push" | "pop" | "tab";
 
 const depth = (path: string) => path.split("/").filter(Boolean).length;

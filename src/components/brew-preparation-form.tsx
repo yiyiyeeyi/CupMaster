@@ -65,7 +65,7 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
     } else { const result = service.create(seed, seed.sourcePreparationId); if (result.ok) { const to = `/brew/${result.value.id}`; const button = document.querySelector<HTMLElement>(".cm-prep-cta"); if (button) expandIntoBrew(button, () => router.push(to)); else router.push(to); return; } else setError(result.message); }
     lock.current = false;
   }
-  const back = returnTo ? safePrepareReturnTo(returnTo) : quick ? "/discover" : recipe ? `/recipes/${recipe.id}` : sourceBrewId ? `/journal/${sourceBrewId}${recommendationId ? "/analysis" : ""}` : "/journal";
+  const back = returnTo ? safePrepareReturnTo(returnTo) : quick ? "/brew" : recipe ? `/recipes/${recipe.id}` : sourceBrewId ? `/journal/${sourceBrewId}${recommendationId ? "/analysis" : ""}` : "/journal";
   // 讀取中只是一張白紙（不寫字、不出現英文標題）；讀不到才說原因
   if (!seed && !error) return <main className="state-page" aria-busy="true"><p className="cm-sr" role="status">{copy.loading}</p></main>;
   if (!seed) return <main className="state-page cm-state"><p role="alert">{error}</p>{quick && error && beginnerRecipe(recipes) && <button type="button" className="secondary-button" onClick={() => { const fallback = beginnerRecipe(recipes); if (fallback) { setSeed(preparationFromRecipe(fallback, habits.current)); setNotice(error); setError(null); } }}>{startCopy.useBeginner}</button>}<Link className="cm-state-back" href={back}>返回</Link></main>;
@@ -85,7 +85,6 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
         {switched && preparationId && <p className="cm-prep-hint" role="status">{startCopy.updatePreparation}</p>}
       </div>
       <div className="cm-prep-fade" aria-hidden="true" />
-      {fresh && <Link className="cm-prep-free" href="/brew/free">先沖，之後再補</Link>}
       <Button type="submit" size="lg" block className="cm-prep-cta">開始沖<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12M10.5 4.5 15 9l-4.5 4.5" /></svg></Button>
     </form>
   </main>;

@@ -1,6 +1,6 @@
 import type { Brew } from "./types";
 
-/** 「先沖，之後再補」：沒有配方的一杯。快照裡的粉、水、水溫都是 0，意思是「沒有」，任何地方都不能當成數字顯示或拿去算。 */
+/** 自己沖：沒有配方的一杯。快照裡的粉、水、水溫都是 0，意思是「沒有」，任何地方都不能當成數字顯示或拿去算。 */
 export const FREE_BREW_RECIPE_ID = "free-brew";
 export const FREE_BREW_TITLE = "自己沖";
 

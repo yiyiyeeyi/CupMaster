@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { getActiveNavigationHref, isBottomNavigationVisible, safePrepareReturnTo } from "@/domain/start-navigation";
+import { usePathname } from "next/navigation";
+import { getActiveNavigationHref, isBottomNavigationVisible } from "@/domain/start-navigation";
 import "./app-tab-bar.css";
 export { getActiveNavigationHref } from "@/domain/start-navigation";
 
@@ -15,17 +15,17 @@ const icons = {
 };
 
 export function BottomNavigation() {
-  const pathname = usePathname(), params = useSearchParams();
+  const pathname = usePathname();
   if (!isBottomNavigationVisible(pathname)) return null;
-  const active = getActiveNavigationHref(pathname), returnTo = safePrepareReturnTo(`${pathname}${params.size ? `?${params}` : ""}`);
+  const active = getActiveNavigationHref(pathname);
   const items = [
     { href: "/discover", label: "探索", icon: "discover" },
     { href: "/collection", label: "豆櫃", icon: "collection" },
-    { href: `/brew/prepare?entry=quick&returnTo=${encodeURIComponent(returnTo)}`, label: "沖", icon: "brew" },
+    { href: "/brew", label: "沖", icon: "brew" },
     { href: "/journal", label: "日誌", icon: "journal" },
     { href: "/me", label: "我", icon: "me" },
   ] as const;
-  const isActive = (item: (typeof items)[number]) => item.icon === "brew" ? active === "/brew/prepare" : item.href === active;
+  const isActive = (item: (typeof items)[number]) => item.href === active;
   const activeIndex = items.findIndex(isActive);
   return (
     <nav aria-label="主選單" className="cm-navbar">

@@ -31,7 +31,7 @@ export function DraftPrepareForm({ brewId, recipes = [] }: { brewId: string; rec
   }, [brewId, router, service]);
 
   if (state.status === "loading") return <main className="cm-draft"><p role="status" className="cm-draft-sub">正在讀取這杯…</p></main>;
-  if (state.status === "missing") return <main className="cm-draft"><h1 className="cm-draft-title">找不到這杯</h1><Link className="cm-draft-link" href="/brew/prepare">回到準備 →</Link></main>;
+  if (state.status === "missing") return <main className="cm-draft"><h1 className="cm-draft-title">找不到這杯</h1><Link className="cm-draft-link" href="/brew">回到準備 →</Link></main>;
   const { brew, seed } = state;
   if (brew.executionStatus !== "not_started") return <main className="cm-draft"><h1 className="cm-draft-title">{brew.executionStatus === "completed" ? "這杯已經沖完了" : "這杯已經開始了"}</h1>
     <Link className="cm-draft-link" href={brew.executionStatus === "completed" ? `/journal/${encodeURIComponent(brew.id)}` : `/brew/${encodeURIComponent(brew.id)}`}>{brew.executionStatus === "completed" ? "看這一杯 →" : "回去繼續沖 →"}</Link></main>;
@@ -45,7 +45,7 @@ export function DraftPrepareForm({ brewId, recipes = [] }: { brewId: string; rec
     setState(current => current.status === "ready" ? { ...current, error: result.message } : current); lock.current = false;
   }
   return <main className="cm-prep">
-    <PrepareTopBar back="/brew/prepare" title={seed.snapshot.bean?.name ?? seed.snapshot.title} />
+    <PrepareTopBar back="/brew" title={seed.snapshot.bean?.name ?? seed.snapshot.title} />
     <form onSubmit={event => { event.preventDefault(); restart(); }}>
       <PreparationControls key={seed.plan.sourceRecipeId + ":" + seed.snapshot.sourceRecipeVersion} seed={seed} onChange={setSeed} recipes={available} onRecipe={selected => setSeed(switchPreparationRecipe(seed, selected))} />
       <div className="cm-prep-pad cm-prep-notes-area">

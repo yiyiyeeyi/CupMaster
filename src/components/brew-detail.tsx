@@ -60,6 +60,8 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
   const steps = free ? [] : [...s.steps].sort((a, b) => a.order - b.order);
   const pours = steps.map((step, index) => ({ id: step.id, grams: step.targetWaterGrams, start: steps.slice(0, index).reduce((sum, prev) => sum + (prev.durationSeconds ?? 0), 0) }));
   const clock = (value: number) => `${Math.floor(value / 60)}:${String(Math.round(value % 60)).padStart(2, "0")}`;
+  const written = free ? d?.pouring?.pours?.filter(pour => pour.toGrams !== null || pour.startSeconds !== null) ?? [] : [], most = Math.max(1, ...written.map(pour => pour.toGrams ?? 0));
+  const own = free ? [d?.pouring?.method, d?.equipment?.grindSize && `磨${d.equipment.grindSize}`, d?.equipment?.dripper].filter(Boolean).join(" · ") : "";
   const measured = [d?.actualDoseGrams != null && "粉", d?.actualWaterGrams != null && "水", d?.actualTemperatureCelsius != null && "水溫", brew.actualTotalTimeSeconds != null && "時間"].filter(Boolean);
 
   return <main className={`cm-cup${justCompleted ? " is-fresh" : ""}`}>
@@ -102,8 +104,10 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
         <div><dt>水溫</dt><dd>{temp ?? "—"}{temp !== null && <i>°</i>}</dd></div>
         <div><dt>時間</dt><dd>{seconds === null ? "—" : clock(seconds)}</dd></div>
       </dl>
+      {own && <p className="cm-cup-sub">{own}</p>}
       <p className="cm-cup-sub">{!free && measured.length ? `${measured.join("、")}是你量的，其他照配方。` : ""}{grind ? ` 研磨 ${grind}。` : ""}{brewExtras(s) ? ` ${brewExtras(s)}。` : ""}</p>
       {pours.length > 0 && <div className="cm-cup-pl">{pours.map(pour => <span key={pour.id}><span>{clock(pour.start)}</span><i style={{ ["--w" as string]: `${Math.min(100, pour.grams / s.totalWaterGrams.value * 100)}%` }} /><b>{pour.grams} g</b></span>)}</div>}
+      {written.length > 0 && <div className="cm-cup-pl">{written.map((pour, index) => <span key={index}><span>{pour.startSeconds === null ? "—" : clock(pour.startSeconds)}</span><i style={{ ["--w" as string]: `${(pour.toGrams ?? 0) / most * 100}%` }} /><b>{pour.toGrams === null ? "—" : `${pour.toGrams} g`}</b></span>)}</div>}
       {free && (dose === null || water === null || temp === null) && brew.recordStatus === "saved" && <Link className="cm-cup-say" href={`/journal/${encodeURIComponent(brew.id)}/edit`}>補這杯的數字<Arrow /></Link>}
       {d?.notes && <p className="cm-cup-sub">{d.notes}</p>}
     </section>

@@ -11,10 +11,10 @@ import "./bean-editor.css";
 import { LineChevron } from "./line-chevron";
 
 type State = { status: "loading" } | { status: "missing"; message: string } | { status: "blocked" } | { status: "ready"; brew: Brew };
-type Key = "beanName" | "roaster" | "origin" | "variety" | "process" | "roastLevel" | "roastDate" | "dripper" | "grinder" | "grinderSetting" | "kettle" | "filter" | "actualDose" | "actualWater" | "actualTemperature" | "notes";
+type Key = "beanName" | "roaster" | "origin" | "variety" | "process" | "roastLevel" | "roastDate" | "dripper" | "grinder" | "grinderSetting" | "kettle" | "filter" | "grindSize" | "method" | "actualDose" | "actualWater" | "actualTemperature" | "notes";
 type Fields = Record<Key, string>;
-const empty: Fields = { beanName: "", roaster: "", origin: "", variety: "", process: "", roastLevel: "", roastDate: "", dripper: "", grinder: "", grinderSetting: "", kettle: "", filter: "", actualDose: "", actualWater: "", actualTemperature: "", notes: "" };
-const LABEL: Record<Key, string> = { beanName: "豆子", roaster: "烘豆商", origin: "產地", variety: "品種", process: "處理法", roastLevel: "烘焙度", roastDate: "烘焙日", dripper: "濾杯", grinder: "磨豆機", grinderSetting: "刻度", kettle: "手沖壺", filter: "濾紙", actualDose: "粉（g）", actualWater: "水（g）", actualTemperature: "水溫（°C）", notes: "筆記" };
+const empty: Fields = { beanName: "", roaster: "", origin: "", variety: "", process: "", roastLevel: "", roastDate: "", dripper: "", grinder: "", grinderSetting: "", kettle: "", filter: "", grindSize: "", method: "", actualDose: "", actualWater: "", actualTemperature: "", notes: "" };
+const LABEL: Record<Key, string> = { beanName: "豆子", roaster: "烘豆商", origin: "產地", variety: "品種", process: "處理法", roastLevel: "烘焙度", roastDate: "烘焙日", dripper: "濾杯", grinder: "磨豆機", grinderSetting: "刻度", kettle: "手沖壺", filter: "濾紙", grindSize: "粗細", method: "怎麼沖", actualDose: "粉（g）", actualWater: "水（g）", actualTemperature: "水溫（°C）", notes: "筆記" };
 const NUMERIC = new Set<Key>(["actualDose", "actualWater", "actualTemperature"]);
 const ERRORS: Partial<Record<BrewDomainErrorCode, string>> = { brew_not_found: "找不到這一杯。", invalid_execution_status: "沖完之後才能補這杯的紀錄。", invalid_record_details: "有幾欄要再看一下。", persistence_failed: "沒有存成功，請確認瀏覽器允許儲存後再試一次。" };
 const numberOrNull = (value: string) => value.trim() === "" ? null : Number(value);
@@ -31,7 +31,7 @@ export function EditBrewDetailsForm({ brewId }: { brewId: string }) {
       if (!result.ok) { setState({ status: "missing", message: ERRORS[result.code] ?? result.message }); return; }
       if (result.brew.executionStatus !== "completed") { setState({ status: "blocked" }); return; }
       const d = result.value, s = result.brew.recipeSnapshot;
-      setFields({ ...empty, beanName: d?.bean?.name ?? s.bean?.name ?? "", roaster: d?.bean?.roaster ?? "", origin: d?.bean?.origin ?? "", variety: d?.bean?.variety ?? "", process: d?.bean?.process ?? "", roastLevel: d?.bean?.roastLevel ?? "", roastDate: d?.bean?.roastDate ?? "", dripper: d?.equipment?.dripper ?? s.dripper.value, grinder: d?.equipment?.grinder ?? s.equipment?.grinder ?? "", grinderSetting: d?.equipment?.grinderSetting ?? s.equipment?.grinderSetting ?? "", kettle: d?.equipment?.kettle ?? "", filter: d?.equipment?.filter ?? "", actualDose: d?.actualDoseGrams?.toString() ?? "", actualWater: d?.actualWaterGrams?.toString() ?? "", actualTemperature: d?.actualTemperatureCelsius?.toString() ?? "", notes: d?.notes ?? "" });
+      setFields({ ...empty, beanName: d?.bean?.name ?? s.bean?.name ?? "", roaster: d?.bean?.roaster ?? "", origin: d?.bean?.origin ?? "", variety: d?.bean?.variety ?? "", process: d?.bean?.process ?? "", roastLevel: d?.bean?.roastLevel ?? "", roastDate: d?.bean?.roastDate ?? "", grindSize: d?.equipment?.grindSize ?? "", method: d?.pouring?.method ?? "", dripper: d?.equipment?.dripper ?? s.dripper.value, grinder: d?.equipment?.grinder ?? s.equipment?.grinder ?? "", grinderSetting: d?.equipment?.grinderSetting ?? s.equipment?.grinderSetting ?? "", kettle: d?.equipment?.kettle ?? "", filter: d?.equipment?.filter ?? "", actualDose: d?.actualDoseGrams?.toString() ?? "", actualWater: d?.actualWaterGrams?.toString() ?? "", actualTemperature: d?.actualTemperatureCelsius?.toString() ?? "", notes: d?.notes ?? "" });
       setTargets(isFreeBrew(result.brew) ? { actualDose: "—", actualWater: "—", actualTemperature: "—" } : { actualDose: `配方 ${s.doseGrams.value}`, actualWater: `配方 ${s.totalWaterGrams.value}`, actualTemperature: `配方 ${s.temperatureCelsius.value}` });
       setState({ status: "ready", brew: result.brew });
     }, 0);
@@ -41,7 +41,7 @@ export function EditBrewDetailsForm({ brewId }: { brewId: string }) {
   function change(key: Key, value: string) { setFields(current => ({ ...current, [key]: value })); setFieldErrors(current => { const next = { ...current }; delete next[key]; return next; }); }
   function submit() {
     if (lock.current || state.status !== "ready") return;
-    const input: BrewRecordDetailsInput = { bean: { name: fields.beanName, roaster: fields.roaster, origin: fields.origin, variety: fields.variety, process: fields.process, roastLevel: fields.roastLevel, roastDate: fields.roastDate }, equipment: { dripper: fields.dripper, grinder: fields.grinder, grinderSetting: fields.grinderSetting, kettle: fields.kettle, filter: fields.filter }, actualDoseGrams: numberOrNull(fields.actualDose), actualWaterGrams: numberOrNull(fields.actualWater), actualTemperatureCelsius: numberOrNull(fields.actualTemperature), notes: fields.notes };
+    const input: BrewRecordDetailsInput = { bean: { name: fields.beanName, roaster: fields.roaster, origin: fields.origin, variety: fields.variety, process: fields.process, roastLevel: fields.roastLevel, roastDate: fields.roastDate }, equipment: { dripper: fields.dripper, grinder: fields.grinder, grinderSetting: fields.grinderSetting, kettle: fields.kettle, filter: fields.filter, grindSize: fields.grindSize }, actualDoseGrams: numberOrNull(fields.actualDose), actualWaterGrams: numberOrNull(fields.actualWater), actualTemperatureCelsius: numberOrNull(fields.actualTemperature), notes: fields.notes, pouring: { ...(fields.method.trim() && { method: fields.method.trim() }), ...(state.brew.recordDetails?.pouring?.pours && { pours: state.brew.recordDetails.pouring.pours }) } };
     const parsed = brewRecordDetailsInputSchema.safeParse(input);
     if (!parsed.success) { const next: Partial<Record<Key, string>> = {}; for (const issue of parsed.error.issues) { const path = issue.path.join("."); const key = PATH[path] ?? (path as Key); next[key] = issue.message; } setFieldErrors(next); setError("有幾欄要再看一下。"); return; }
     lock.current = true; setSaving(true);
@@ -66,6 +66,7 @@ export function EditBrewDetailsForm({ brewId }: { brewId: string }) {
       {field("notes")}
       {field("beanName")}
       <div className="cm-bed-pairs">{field("grinder")}{field("grinderSetting")}</div>
+      {isFreeBrew(state.brew) && <div className="cm-bed-pairs">{field("grindSize")}{field("method")}</div>}
       <button type="button" className="cm-bed-more" aria-expanded={more} onClick={() => setMore(value => !value)}>{more ? "收起" : <>豆子和器材的其他欄<LineChevron /></>}</button>
       {more && <div className="cm-bed-pairs">{(["roaster", "origin", "process", "roastLevel", "variety", "roastDate", "dripper", "filter", "kettle"] as Key[]).map(key => field(key))}</div>}
       {error && <p className="cm-bed-err" role="alert">{error}</p>}

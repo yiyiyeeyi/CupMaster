@@ -1,0 +1,48 @@
+/* 沖煮（brew-home.tsx）：照片高度跟著螢幕走，矮手機也放得下豆架和按鈕。 */
+main.cm-bh { --bh-nav: calc(80px + env(safe-area-inset-bottom)); --bh-card: clamp(180px, calc(100svh - var(--sat) - env(safe-area-inset-bottom) - 456px), 420px); min-height: 100svh; max-width: var(--page-max, 440px); margin: 0 auto; padding: var(--sat) 0 calc(var(--bh-nav) + 96px); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); overflow-x: clip; }
+/* 沒有豆架時，照片多拿那一段高度 */
+main.cm-bh:not(:has(.cm-bh-sh)) { --bh-card: clamp(180px, calc(100svh - var(--sat) - env(safe-area-inset-bottom) - 356px), 480px); }
+.cm-bh :is(h1, p, ul) { margin: 0; padding: 0; list-style: none; }
+.cm-bh a { color: inherit; text-decoration: none; }
+.cm-bh :is(a, button):focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 8px; }
+
+.cm-bh-top { display: flex; justify-content: space-between; align-items: center; height: 56px; padding: 0 24px; }
+.cm-bh-top h1 { font: 400 30px var(--font-serif); }
+.cm-bh-top a { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; background: #fff; box-shadow: 0 0 0 1px rgba(30, 31, 34, .1); }
+.cm-bh-top a:focus-visible { border-radius: 22px; box-shadow: var(--focus-ring); }
+.cm-bh-top svg { width: 18px; height: 18px; fill: none; stroke: var(--color-text); stroke-width: 1.5; stroke-linecap: round; }
+
+.cm-bh .cm-bh-rail { display: flex; gap: 14px; margin-top: 18px; padding: 0 24px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-left: 24px; scrollbar-width: none; }
+.cm-bh-rail::-webkit-scrollbar { display: none; }
+.cm-bh-rail > li { flex: none; width: 77%; scroll-snap-align: start; }
+/* 最後一張也要停得到左邊 */
+.cm-bh-rail > li:last-child { margin-right: calc(23% - 48px); }
+.cm-bh-card { position: relative; height: var(--bh-card); border-radius: 22px; overflow: hidden; background: #F1EFEB; display: grid; place-items: center; }
+.cm-bh-card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+.cm-bh-card .cm-bag { position: relative; display: block; width: calc(var(--bh-card) * .5); }
+.cm-bh-card .cm-bag svg { display: block; width: 100%; height: auto; }
+.cm-bh-card .cm-bag-photo img { display: block; width: 100%; max-height: calc(var(--bh-card) * .72); object-fit: contain; }
+.cm-bh .cm-bag .bag { fill: var(--bag-fill, #F3F2EF); } .cm-bh .cm-bag .lip { fill: var(--bag-lip, #E2E0DB); }
+.cm-bh-card .cm-bag-name { position: absolute; left: 20%; right: 19%; top: 38%; height: 31%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 24px; line-height: 1.15; overflow: hidden; }
+.cm-bh-ratio { font: 300 64px/1 var(--font-serif); font-variant-numeric: tabular-nums; }
+.cm-bh-word { position: absolute; right: 22px; top: 20px; font: 400 54px/1 var(--font-hand-zh); transform: rotate(-7deg); color: var(--color-text); }
+.cm-bh-card[data-photo] .cm-bh-word { color: #fff; text-shadow: 0 1px 10px rgba(0, 0, 0, .35); }
+
+.cm-bh-tx { display: block; padding: 20px 24px 0; }
+.cm-bh-tx b { display: block; font: 400 28px/1.3 var(--font-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-bh-tx small { display: block; margin-top: 4px; min-height: 21px; font-size: 14px; line-height: 1.5; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.cm-bh-sh { margin: 22px 24px 0; border-bottom: 8px solid #B98852; }
+.cm-bh-sh ul { position: relative; display: flex; align-items: flex-end; gap: 14px; height: 84px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.cm-bh-sh ul::-webkit-scrollbar { display: none; }
+.cm-bh-sh li { flex: none; width: 60px; height: 80px; }
+.cm-bh-sh :is(a, button) { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; border: 0; padding: 0; background: none; cursor: pointer; opacity: .42; transform: scale(.87); transform-origin: 50% 100%; transition: opacity .3s, transform .35s var(--ease-out); }
+.cm-bh-sh [data-on] button { opacity: 1; transform: none; }
+.cm-bh-sh .cm-bag { position: relative; display: block; width: 60px; }
+.cm-bh-sh .cm-bag svg { display: block; width: 100%; height: auto; }
+.cm-bh-sh .cm-bag-photo { height: 80px; display: flex; align-items: flex-end; justify-content: center; } .cm-bh-sh .cm-bag-photo img { display: block; max-width: 100%; max-height: 100%; }
+.cm-bh-sh .cm-bag-name { display: none; }
+.cm-bh-err { padding: 14px 24px 0 !important; font-size: 13px; color: var(--color-danger); }
+
+.cm-bh .cm-bh-go { position: fixed; z-index: 5; left: 50%; translate: -50% 0; bottom: calc(var(--bh-nav) + 18px); width: min(calc(100% - 40px), 400px); height: 56px; font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .cm-bh-sh :is(a, button) { transition: none; } }
