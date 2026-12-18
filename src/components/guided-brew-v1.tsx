@@ -36,6 +36,26 @@ function circleRegion(next: NormalizedRect, aspect: number): NormalizedRect {
   const centerX = next.x + next.width / 2, centerY = next.y + next.height / 2;
   return { x: Math.min(1 - width, Math.max(0, centerX - width / 2)), y: Math.min(1 - height, Math.max(0, centerY - height / 2)), width, height };
 }
+/** 鏡頭滿版時，對準圈放在頂列和下面文字之間的空位正中間；圈下面留三行提示字的位置（說明、小字、「找不到？」）。 */
+function defaultDripperRegion(preview: HTMLElement): NormalizedRect | null {
+  const box = preview.getBoundingClientRect();
+  if (!box.width || !box.height) return null;
+  const page = preview.closest(".cm-live");
+  const topBar = page?.querySelector(".cm-live-top")?.getBoundingClientRect();
+  const low = page?.querySelector(".cm-live-low")?.getBoundingClientRect();
+  const top = (topBar && topBar.height ? topBar.bottom - box.top : box.height * .1) + 12;
+  const bottom = (low && low.height ? low.top - box.top : box.height * .6) - 104;
+  const room = bottom - top;
+  const size = Math.max(box.width * .5, Math.min(box.width * .84, room));
+  const centerY = top + Math.max(size, room) / 2;
+  return { x: (box.width - size) / 2 / box.width, y: (centerY - size / 2) / box.height, width: size / box.width, height: size / box.height };
+}
+/** 圈的下緣（畫面座標），提示字寫在它下面 */
+function publishRegionBottom(preview: HTMLElement | null, region: NormalizedRect) {
+  if (!preview) return;
+  const box = preview.getBoundingClientRect();
+  if (box.height) document.documentElement.style.setProperty("--cm-rim-bottom", `${Math.round(box.top + (region.y + region.height) * box.height)}px`);
+}
 type DripperRegionDrag = { mode: "move" | "resize"; pointerId: number; startX: number; startY: number; startRegion: NormalizedRect };
 
 function executionNow() {
@@ -89,6 +109,8 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const cameraPreviewRef = useRef<HTMLDivElement>(null);
   const dripperRegionRef = useRef<NormalizedRect>({ ...DRIPPER_REGION });
+  /** 使用者自己拖過圈，就不再自動擺位置 */
+  const regionMovedRef = useRef(false);
   const regionDragRef = useRef<DripperRegionDrag | null>(null);
   const [haze, setHaze] = useState(false);
   const [dripperRegion, setDripperRegion] = useState<NormalizedRect>(() => ({ ...DRIPPER_REGION }));
@@ -145,8 +167,10 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
   function updateDripperRegion(next: NormalizedRect) {
     const bounds = cameraPreviewRef.current?.getBoundingClientRect();
     const region = circleRegion(next, bounds && bounds.width && bounds.height ? bounds.width / bounds.height : 1);
+    regionMovedRef.current = true;
     dripperRegionRef.current = region;
     setDripperRegion(region);
+    publishRegionBottom(cameraPreviewRef.current, region);
     updateAnalyzerRoi(region);
   }
 
@@ -300,9 +324,10 @@ export function GuidedBrewV1({ brew }: { brew: Brew }) {
     const syncRoi = () => {
       const bounds = preview.getBoundingClientRect();
       if (!bounds.width || !bounds.height) { updateAnalyzerRoi(); return; }
-      const region = circleRegion(dripperRegionRef.current, bounds.width / bounds.height);
+      const region = (!regionMovedRef.current && defaultDripperRegion(preview)) || circleRegion(dripperRegionRef.current, bounds.width / bounds.height);
       dripperRegionRef.current = region;
       setDripperRegion(region);
+      publishRegionBottom(preview, region);
       updateAnalyzerRoi(region);
     };
     const observer = new ResizeObserver(syncRoi);
