@@ -9,7 +9,7 @@ import { LocalSuggestedPlanRepository } from "@/repositories/local-suggested-pla
 import { guidedBrewCopy as copy } from "./guided-brew-copy";
 import styles from "./brew-return-dialog.module.css";
 
-export function BrewBackButton({ brewId, onLeaving }: { brewId: string; onLeaving?: () => void }) {
+export function BrewBackButton({ brewId, onLeaving, backTo }: { brewId: string; onLeaving?: () => void; backTo?: string }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const lock = useRef(false);
@@ -48,7 +48,7 @@ export function BrewBackButton({ brewId, onLeaving }: { brewId: string; onLeavin
       return;
     }
     if (brew.executionStatus === "not_started") onLeaving?.();
-    router.push(`/brew/${brewId}/prepare`);
+    router.push(backTo ?? `/brew/${brewId}/prepare`);
   }
 
   return <>

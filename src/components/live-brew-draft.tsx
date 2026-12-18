@@ -11,13 +11,15 @@ import { LocalLiveBrewRepository } from "@/repositories/local-live-brew-reposito
 import { BrewBackButton } from "./brew-back-button";
 import { LiveBrewWakeLock } from "./live-brew-wake-lock";
 import { BrewTimers } from "./brew-timers";
+import { FreeBrew } from "./free-brew";
+import { isFreeBrew } from "@/domain/free-brew";
 import { GuidedBrewV1 } from "./guided-brew-v1";
 import { LiveBrewHud, LivePauseSheet } from "./live-brew-hud";
 import { PourPathGuide } from "./pour-path-guide";
 import { brewSheetCopy as sheetCopy } from "./brew-sheet-copy";
 import { guidedBrewCopy } from "./guided-brew-copy";
 
-type ViewState = { status: "loading" } | { status: "found"; brew: Brew; overrun?: boolean; notice?: string; errorCode?: BrewDomainErrorCode } | { status: "missing"; message?: string } | { status: "error"; message: string };
+type ViewState = { status: "loading" } | { status: "free"; brew: Brew } | { status: "found"; brew: Brew; overrun?: boolean; notice?: string; errorCode?: BrewDomainErrorCode } | { status: "missing"; message?: string } | { status: "error"; message: string };
 const errorCopy: Partial<Record<BrewDomainErrorCode, string>> = {
   brew_not_found: "找不到這筆 Brew。它可能已被刪除或只存在於另一個瀏覽器。",
   invalid_execution_status: "這筆 Brew 目前不是可開始或推進的狀態。資料不會被重置。",
@@ -41,6 +43,13 @@ export function LiveBrewDraft({ brewId }: { brewId: string }) {
   useEffect(()=>{const timer=window.setInterval(()=>setClock(Date.now()),1000);return()=>window.clearInterval(timer);},[]);
   const reload = useCallback(() => {
     if (redirecting.current) return;
+    const own = new LocalBrewRepository().getById(brewId).value;
+    if (own && isFreeBrew(own)) {
+      if (own.executionStatus === "completed") router.replace(`/journal/${brewId}`);
+      else if (own.executionStatus === "in_progress" || own.executionStatus === "paused") setState({ status: "free", brew: own });
+      else router.replace("/brew/free");
+      return;
+    }
     const result = interruption.inspect(brewId, true);
     if (!result.ok) { setState({ status: "error", message: result.message }); return; }
     if (result.state === "expired") {
@@ -65,6 +74,7 @@ export function LiveBrewDraft({ brewId }: { brewId: string }) {
   }, [brewId, interruption, manualActive, reload]);
   function applyAction(action: (service: BrewService) => ReturnType<BrewService["startBrewSession"]>) { if (actionLock.current) return; actionLock.current = true; setActing(true); const result = action(new BrewService(new LocalBrewRepository())); if (result.ok) setState({ status: "found", brew: result.value, ...(result.resumed && { notice: "Brew 已在進行中；已依原始時間恢復，沒有重設 startedAt。" }) }); else if (result.code === "brew_not_found") setState({ status: "missing", message: errorCopy[result.code] }); else setState({ status: "found", brew: result.latest ?? (state.status === "found" ? state.brew : result.latest!), notice: errorCopy[result.code], errorCode: result.code }); actionLock.current = false; setActing(false); }
   if (state.status === "loading") return <main className="live-loading" aria-busy="true" />;
+  if (state.status === "free") return <FreeBrew resume={state.brew} />;
   if (state.status === "error") return <main className="state-page"><p role="alert">{state.message}</p><button className="primary-button" onClick={reload} type="button">{guidedBrewCopy.retryProgress}</button></main>;
   if (state.status === "missing") return <main className="state-page"><p className="eyebrow">Brew not found</p><h1>This draft is not available.</h1><p>{state.message ?? "It may have been removed, or this link belongs to another browser."}</p><div className="form-actions"><Link className="primary-button" href="/discover">Back to Discover</Link><Link className="secondary-button" href="/journal">Back to Journal</Link></div></main>;
   const { brew } = state; const snapshot = brew.recipeSnapshot; const steps = [...snapshot.steps].sort((a, b) => a.order - b.order); const current = steps[brew.currentStageOrder]; const allStagesDone = brew.currentStageOrder >= steps.length && steps.length > 0;;

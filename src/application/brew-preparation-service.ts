@@ -6,6 +6,7 @@ import { mapRecommendationToSuggestedAdjustment } from "@/domain/suggested-plan"
 import { applyBrewAdjustment, synchronizePreparation, isValidPreparation, type BrewPreparation } from "@/domain/brew-preparation";
 import type { BrewRepository } from "@/repositories/brew-repository";
 import { LocalBrewPreparationRepository } from "@/repositories/local-brew-preparation-repository";
+import { isFreeBrew } from "@/domain/free-brew";
 import { createUniqueId } from "./brew-factory";
 
 export class BrewPreparationService {
@@ -21,6 +22,7 @@ export class BrewPreparationService {
     if (!read.ok) return { ok: false as const, message: read.message };
     if (!read.value || read.value.executionStatus !== "completed") return { ok: false as const, message: "請從已完成的 Brew 開始。" };
     const brew = read.value;
+    if (isFreeBrew(brew)) return { ok: false as const, message: "這杯是自己沖的，沒有配方可以照。" };
     let value: BrewPreparation = { ...(brew.beanId && {beanId:brew.beanId}), snapshot: structuredClone(brew.recipeSnapshot), plan: structuredClone(brew.brewPlan), sourceBrewId: brew.id, appliedAdjustment: null };
     if (input.recommendationId) {
       const analysis = brew.analysis, recommendation = analysis?.result.recommendations.find(item => item.id === input.recommendationId);

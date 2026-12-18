@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Brew } from "@/domain";
 import { BrewService } from "@/application/brew-service";
+import { brewAgainHref, brewNumbers, isFreeBrew } from "@/domain/free-brew";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { BeanBag } from "./bean-bag";
 import { CoolLater } from "./cooled-tasting";
@@ -90,8 +91,8 @@ export function BrewTasting({ brewId, edit = false, live = false, paper: paperPr
   const paper = paperProp ?? !cupPhoto;
   const { brew } = state, plan = brew.brewPlan, snapshot = brew.recipeSnapshot;
   const bean = brew.recordDetails?.bean?.name ?? snapshot.bean?.name ?? plan.beanMetadata?.name ?? null;
-  const used = brew.actualTotalTimeSeconds;
-  const meta = [bean ? `${bean} × ${snapshot.title}` : snapshot.title, used == null ? "—" : fmtTime(used), `${fmtGrams(plan.coffeeDose.value)} g / ${fmtGrams(plan.waterTotal.value)} g`].join(" · ");
+  const used = brew.actualTotalTimeSeconds, free = isFreeBrew(brew), numbers = brewNumbers(brew);
+  const meta = [bean ? `${bean} × ${snapshot.title}` : snapshot.title, used == null ? "—" : fmtTime(used), free ? (numbers.dose !== null && numbers.water !== null ? `${fmtGrams(numbers.dose)} g / ${fmtGrams(numbers.water)} g` : null) : `${fmtGrams(plan.coffeeDose.value)} g / ${fmtGrams(plan.waterTotal.value)} g`].filter(Boolean).join(" · ");
 
   const toggleWord = (word: string) => setWords(current => current.includes(word) ? current.filter(item => item !== word) : [...current, word]);
   const toggleMic = () => {
@@ -130,7 +131,7 @@ export function BrewTasting({ brewId, edit = false, live = false, paper: paperPr
   const cupping = brew.flavorFeedback?.cupping;
   const next = nextTryFromFeedback(brew.flavorFeedback);
   const when = new Date(brew.completedAt ?? brew.updatedAt).toLocaleString("zh-TW", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
-  const again = `/brew/prepare?sourceBrewId=${encodeURIComponent(brew.id)}`;
+  const again = brewAgainHref(brew);
 
   const Shell = live ? "div" : "main";
   return <Shell className={live ? "cm-taste-live" : "cm-taste-page"}>
@@ -172,7 +173,7 @@ export function BrewTasting({ brewId, edit = false, live = false, paper: paperPr
             <div className="cm-taste-words" role="group" aria-label="這杯的感覺">
               {QUICK_TASTE_WORDS.map(({ word }) => <button type="button" key={word} aria-pressed={words.includes(word)} onClick={() => toggleWord(word)}>{word}<Underline /></button>)}
             </div>
-            {live && auth.status === "authenticated" && <div className="cm-taste-shr">
+            {live && !free && auth.status === "authenticated" && <div className="cm-taste-shr">
               <div><b>也放到「大家在沖」</b></div>
               <button type="button" className="cm-taste-sw" role="switch" aria-checked={wantShare || sharing.shared} aria-label="放到「大家在沖」" disabled={sharing.shared} onClick={() => setWantShare(!wantShare)} />
             </div>}
@@ -212,11 +213,12 @@ export function BrewTasting({ brewId, edit = false, live = false, paper: paperPr
             </div>
             <svg className="cm-pdl" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path style={{ ["--d" as string]: "5.6s" }} d="M2 6 C 60 3, 120 8, 180 5 S 270 4, 298 6" /></svg>
           </div>
-          <div className="cm-shr cm-rv" style={{ ["--d" as string]: "5.9s" }}>
+          {/* 自己沖的：粉和水都有填才做得出卡片；沒有配方可以掃 */}
+          {(!free || (numbers.dose !== null && numbers.water !== null)) && <div className="cm-shr cm-rv" style={{ ["--d" as string]: "5.9s" }}>
           <button type="button" onClick={() => setShare("cards")}><svg viewBox="0 0 40 40" aria-hidden="true"><path style={{ ["--l" as string]: 190 }} d="M9 11.5 C 16 10.8, 24 10.6, 31.6 10.9 C 31.9 18, 31.7 25, 31.5 32.2 C 24 32.6, 16 32.5, 8.8 32.3 C 8.4 25, 8.6 18, 9 11.5 M12.5 7.4 C 18 7.1, 24 7.2, 28.4 7.5 M13 26.5 C 17 22, 20 20.5, 22.5 23.5 C 24.5 21.5, 26.5 21.8, 28.6 25" /></svg>做成卡片</button>
-          <button type="button" onClick={() => setShare("qr")}><svg viewBox="0 0 40 40" aria-hidden="true"><path style={{ ["--l" as string]: 260 }} d="M7 7.3 C 10.5 7, 13.5 7.2, 16 7.1 C 16.2 10.2, 16 13.4, 16.1 16 C 13 16.2, 10 16, 7.2 16.1 C 7 13, 7.2 10, 7 7.3 M24 7.2 C 27 7, 30 7.3, 33 7.1 C 33.2 10.4, 32.9 13.2, 33.1 16 C 30 16.1, 27 15.9, 24.1 16.2 C 23.9 13, 24.2 10.2, 24 7.2 M7.1 24 C 10.2 24.2, 13 23.9, 16 24.1 C 16.2 27, 15.9 30.2, 16.1 33 C 13 33.1, 10 32.9, 7.2 33.1 C 7 30, 7.3 27, 7.1 24 M24 24.5 L 26 24.4 M30 24.2 L 33 24.4 M24.2 29 L 28.5 28.9 M31.5 29.2 L 33 29 M24 33 L 26.5 33.1 M29.5 33 L 33 32.9" /></svg>掃碼拿配方</button>
+          {!free && <button type="button" onClick={() => setShare("qr")}><svg viewBox="0 0 40 40" aria-hidden="true"><path style={{ ["--l" as string]: 260 }} d="M7 7.3 C 10.5 7, 13.5 7.2, 16 7.1 C 16.2 10.2, 16 13.4, 16.1 16 C 13 16.2, 10 16, 7.2 16.1 C 7 13, 7.2 10, 7 7.3 M24 7.2 C 27 7, 30 7.3, 33 7.1 C 33.2 10.4, 32.9 13.2, 33.1 16 C 30 16.1, 27 15.9, 24.1 16.2 C 23.9 13, 24.2 10.2, 24 7.2 M7.1 24 C 10.2 24.2, 13 23.9, 16 24.1 C 16.2 27, 15.9 30.2, 16.1 33 C 13 33.1, 10 32.9, 7.2 33.1 C 7 30, 7.3 27, 7.1 24 M24 24.5 L 26 24.4 M30 24.2 L 33 24.4 M24.2 29 L 28.5 28.9 M31.5 29.2 L 33 29 M24 33 L 26.5 33.1 M29.5 33 L 33 32.9" /></svg>掃碼拿配方</button>}
           <button type="button" onClick={async () => { const note = await shareCupLink(shareData()); if (note) setNotice(note); }}><svg viewBox="0 0 40 40" aria-hidden="true"><path style={{ ["--l" as string]: 140 }} d="M20 25 C 19.6 18, 20.3 11, 20 6 M13.5 12 C 16 9.6, 18 7.6, 20 5.6 C 22.2 7.8, 24.2 9.8, 26.5 12.2 M12 18.5 C 9.5 18.6, 8.6 19.4, 8.7 22 C 8.6 26.4, 8.8 30.2, 9 33.4 C 16 33.8, 24 33.6, 31.2 33.3 C 31.4 28.6, 31.3 23.8, 31 19.2 C 30.6 18.6, 29.6 18.4, 28 18.5" /></svg>傳給朋友</button>
-        </div>
+        </div>}
         {notice && <p className="cm-taste-notice cm-shr-note" role="status">{notice}</p>}
         </div>
         <Link data-no-vt href={`/journal?new=${encodeURIComponent(brew.id)}`} onClick={() => rememberFlyFrom(brew.id)} className="cm-taste-save cm-rv" style={{ ["--d" as string]: "7s" }}>收進日誌</Link>

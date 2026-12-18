@@ -1,4 +1,5 @@
 "use client";
+import { brewAgainHref, isFreeBrew } from "@/domain/free-brew";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -84,6 +85,7 @@ export function JournalHome() {
   const latest = cups[0];
 
   function nextLine(brew: Brew) {
+    if (isFreeBrew(brew)) return "再自己沖一杯。";
     const next = nextTryFromFeedback(brew.flavorFeedback);
     if (next.title !== "照這樣再沖一次") return `${next.title.replace(/^下次/, "")}，其餘不變。`;
     const done = new Date(at(brew)), yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
@@ -145,7 +147,7 @@ export function JournalHome() {
 
     {latest && <section className="cm-jr-next" aria-label="下一杯">
       <small>下一杯</small><p>{nextLine(latest)}</p><span>{cupTitle(latest)}</span>
-      <Link href={`/brew/prepare?sourceBrewId=${encodeURIComponent(latest.id)}`}>再沖一次</Link>
+      <Link href={brewAgainHref(latest)}>再沖一次</Link>
     </section>}
 
     {!!preparations.length && <section className="cm-jr-sec" aria-labelledby="cm-jr-prep-h">

@@ -290,3 +290,10 @@ body:has(.cm-prep :is(input, textarea):focus) .cm-navbar { opacity: 0; pointer-e
 @keyframes cmPrepReplyIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes cmPrepDraw { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .cm-prep .cm-prep-reply, .cm-prep .cm-prep-reply svg path { animation: none; } }
+
+/* 開始沖下面的「先沖，之後再補」（free-brew.tsx） */
+.cm-prep-free { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(var(--prep-tabbar) + 2px); min-height: 44px; padding: 0 var(--space-4); display: grid; place-items: center; white-space: nowrap; font-size: var(--text-body); color: var(--color-text); text-decoration: underline; text-underline-offset: 4px; }
+.cm-prep:has(.cm-prep-free) { padding-bottom: calc(var(--prep-tabbar) + 156px); }
+.cm-prep:has(.cm-prep-free) .cm-prep-cta { bottom: calc(var(--prep-tabbar) + 48px); }
+.cm-prep:has(.cm-prep-free) .cm-prep-fade { height: calc(var(--prep-tabbar) + 146px); }
+.cm-prep:has(:is(input, textarea):focus) .cm-prep-free { opacity: 0; pointer-events: none; }

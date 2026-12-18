@@ -4,6 +4,9 @@ import type { Brew } from "@/domain";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { getBrewVideo, pickVideoMimeType, pruneExpiredBrewVideos, saveBrewVideo } from "@/infrastructure/media/brew-video-store";
 
+export type BrewRecordingState = "recording" | "paused" | "off";
+/** 真的在錄才會說在錄：沖煮畫面用它顯示「錄影中」。 */
+export const BREW_RECORDING_EVENT = "cupmaster:brew-recording";
 const MAX_MS = 15 * 60_000;
 const BITRATE = 2_500_000; // 之後要拿錄影來畫注水路徑，畫質留高一點
 const keepable = (brew: Brew | null) => !!brew?.startedAt && (brew.executionStatus === "in_progress" || brew.executionStatus === "paused" || brew.executionStatus === "completed");
@@ -63,7 +66,12 @@ export function BrewVideoRecorder({ brewId }: { brewId: string }) {
       try { recorder.start(1000); } catch { recorder = null; unsupported = true; }
     };
 
-    const timer = window.setInterval(tick, 1000);
+    let told: BrewRecordingState = "off";
+    const tell = () => {
+      const state: BrewRecordingState = !recorder || closed || recorder.state === "inactive" ? "off" : recorder.state;
+      if (state !== told) { told = state; window.dispatchEvent(new CustomEvent(BREW_RECORDING_EVENT, { detail: state })); }
+    };
+    const timer = window.setInterval(() => { tick(); tell(); }, 1000);
     return () => { window.clearInterval(timer); close(true); };
   }, [brewId]);
   return null;

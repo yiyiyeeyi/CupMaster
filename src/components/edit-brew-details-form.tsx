@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Brew, BrewRecordDetailsInput } from "@/domain";
 import { brewRecordDetailsInputSchema } from "@/domain";
 import { BrewService, type BrewDomainErrorCode } from "@/application/brew-service";
+import { isFreeBrew } from "@/domain/free-brew";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import "./bean-editor.css";
 import { LineChevron } from "./line-chevron";
@@ -31,7 +32,7 @@ export function EditBrewDetailsForm({ brewId }: { brewId: string }) {
       if (result.brew.executionStatus !== "completed") { setState({ status: "blocked" }); return; }
       const d = result.value, s = result.brew.recipeSnapshot;
       setFields({ ...empty, beanName: d?.bean?.name ?? s.bean?.name ?? "", roaster: d?.bean?.roaster ?? "", origin: d?.bean?.origin ?? "", variety: d?.bean?.variety ?? "", process: d?.bean?.process ?? "", roastLevel: d?.bean?.roastLevel ?? "", roastDate: d?.bean?.roastDate ?? "", dripper: d?.equipment?.dripper ?? s.dripper.value, grinder: d?.equipment?.grinder ?? s.equipment?.grinder ?? "", grinderSetting: d?.equipment?.grinderSetting ?? s.equipment?.grinderSetting ?? "", kettle: d?.equipment?.kettle ?? "", filter: d?.equipment?.filter ?? "", actualDose: d?.actualDoseGrams?.toString() ?? "", actualWater: d?.actualWaterGrams?.toString() ?? "", actualTemperature: d?.actualTemperatureCelsius?.toString() ?? "", notes: d?.notes ?? "" });
-      setTargets({ actualDose: `配方 ${s.doseGrams.value}`, actualWater: `配方 ${s.totalWaterGrams.value}`, actualTemperature: `配方 ${s.temperatureCelsius.value}` });
+      setTargets(isFreeBrew(result.brew) ? { actualDose: "—", actualWater: "—", actualTemperature: "—" } : { actualDose: `配方 ${s.doseGrams.value}`, actualWater: `配方 ${s.totalWaterGrams.value}`, actualTemperature: `配方 ${s.temperatureCelsius.value}` });
       setState({ status: "ready", brew: result.brew });
     }, 0);
     return () => window.clearTimeout(timer);
@@ -60,7 +61,7 @@ export function EditBrewDetailsForm({ brewId }: { brewId: string }) {
     {top}
     <fieldset className="cm-bed is-page" onKeyDown={event => { if (event.key === "Enter" && event.target instanceof HTMLInputElement) { event.preventDefault(); submit(); } }}>
       <legend>編輯這一杯</legend>
-      <p className="cm-bed-hint">實際量到多少就填多少；沒量的空著，就照配方的數字。</p>
+      <p className="cm-bed-hint">{isFreeBrew(state.brew) ? "實際量到多少就填多少；沒量的空著就好。" : "實際量到多少就填多少；沒量的空著，就照配方的數字。"}</p>
       <div className="cm-bed-pairs cm-bed-3">{field("actualDose")}{field("actualWater")}{field("actualTemperature")}</div>
       {field("notes")}
       {field("beanName")}

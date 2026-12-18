@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Brew, Recipe } from "@/domain";
 import { BrewPreparationService } from "@/application/brew-preparation-service";
 import { switchPreparationRecipe, type PreparationSeed } from "@/application/quick-preparation";
+import { isFreeBrew } from "@/domain/free-brew";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { LocalBrewPreparationRepository } from "@/repositories/local-brew-preparation-repository";
 import { PreparationControls } from "./preparation-controls";
@@ -23,10 +24,11 @@ export function DraftPrepareForm({ brewId, recipes = [] }: { brewId: string; rec
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const read = service.loadDraft(brewId);
+      if (read.ok && isFreeBrew(read.brew)) { router.replace("/brew/free"); return; }
       setState(read.ok ? { status: "ready", brew: read.brew, seed: read.seed } : { status: "missing" });
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [brewId, service]);
+  }, [brewId, router, service]);
 
   if (state.status === "loading") return <main className="cm-draft"><p role="status" className="cm-draft-sub">正在讀取這杯…</p></main>;
   if (state.status === "missing") return <main className="cm-draft"><h1 className="cm-draft-title">找不到這杯</h1><Link className="cm-draft-link" href="/brew/prepare">回到準備 →</Link></main>;

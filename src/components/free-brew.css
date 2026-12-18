@@ -1,0 +1,29 @@
+/* 先沖，之後再補（free-brew.tsx）。沖煮畫面的骨架沿用 live-brew-hud.css。 */
+.cm-live .back-link { text-decoration: none; }
+.cm-free .cm-live-low .cm-live-ctl { margin-top: 24px; }
+.cm-free-rec i { background: #E5484D; opacity: 1; }
+.cm-free-ring { position: absolute; z-index: 1; left: 50%; top: calc(var(--sat) + 76px); width: min(78%, 46svh); transform: translateX(-50%); pointer-events: none; overflow: visible; }
+.cm-free-ring circle { fill: none; stroke: var(--color-on-photo); stroke-width: 1.4; stroke-dasharray: 5 6; opacity: .7; vector-effect: non-scaling-stroke; }
+
+/* 沖完補數字：起霧的畫面上，從下面上來一張白紙 */
+.cm-free-am { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; overscroll-behavior: contain; animation: cm-live-fade .8s var(--ease-out); }
+.cm-free-am-t { padding: calc(var(--sat) + 72px) var(--gutter) var(--space-6); color: var(--color-on-photo); }
+.cm-free-am-t small { display: block; font-size: var(--text-label); color: var(--color-on-photo-sub); }
+.cm-free-am-t b { font: 300 var(--text-num-lg)/1.1 var(--font-serif); font-variant-numeric: tabular-nums; }
+.cm-free-sheet { flex: none; background: var(--color-bg); color: var(--color-text); border-radius: 28px 28px 0 0; padding: 26px var(--gutter) calc(16px + env(safe-area-inset-bottom)); animation: cm-free-up .5s var(--ease-out); }
+.cm-free-sheet h2 { font: 400 28px/1.3 var(--font-serif); margin-bottom: 6px; }
+.cm-free-row { display: flex; align-items: center; min-height: 64px; border-bottom: 1px solid var(--color-border); }
+.cm-free-row label { flex: 1; font-size: var(--text-body); }
+.cm-free-row button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; padding: 0; border-radius: var(--radius-pill); background: rgba(30, 31, 34, .06); cursor: pointer; }
+.cm-free-row button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.cm-free-row .v { display: flex; align-items: baseline; justify-content: center; width: 104px; }
+.cm-free-row input { min-width: 0; min-height: 0; border: 0; background: none; box-shadow: none; color: inherit; padding: 8px 0; border-radius: 8px; }
+.cm-free-row .v input { width: 62px; text-align: right; font: 400 24px var(--font-serif); font-variant-numeric: tabular-nums; }
+.cm-free-row .v i { width: 18px; margin-left: 4px; font-style: normal; font-size: var(--text-label); color: var(--color-text-muted); }
+.cm-free-row .g { width: 60%; text-align: right; font: 400 var(--text-input) var(--font-ui); }
+.cm-free-row input::placeholder { color: var(--color-text-muted); opacity: 1; }
+.cm-free-sheet :is(input, button):focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.cm-live .cm-free-err { margin-top: 12px; font-size: var(--text-label); color: #A3312A; }
+.cm-live .cm-free-go { display: block; width: 100%; height: 56px; margin-top: 18px; border: 0; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-on-primary); font-size: 16px; font-weight: 500; cursor: pointer; }
+.cm-live .cm-free-later { display: block; width: 100%; height: 48px; border: 0; background: none; font-size: var(--text-body); color: var(--color-text-muted); cursor: pointer; }
+@keyframes cm-free-up { from { transform: translateY(60px); opacity: 0; } }

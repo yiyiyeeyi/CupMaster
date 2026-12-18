@@ -8,6 +8,7 @@ import { CupPicture } from "./cup-picture";
 import { BrewVideoPlayer } from "./brew-video-player";
 import { formatGrindSetting, grindSettingGrinderName } from "@/domain/grinders";
 import { journalTimeOfDay } from "@/domain/journal-week";
+import { brewNumbers, isFreeBrew } from "@/domain/free-brew";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { BeanBag } from "./bean-bag";
 import { useCupSharing } from "./share-cup-toggle";
@@ -47,16 +48,16 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
   const bean = d?.bean?.name ?? s.bean?.name ?? brew.brewPlan.beanMetadata?.name ?? null;
   const words = cupTasteWords(f), said = f?.freeformNotes?.trim();
   const done = new Date(brew.completedAt ?? brew.updatedAt);
-  const dose = d?.actualDoseGrams ?? s.doseGrams.value, water = d?.actualWaterGrams ?? s.totalWaterGrams.value;
-  const ratio = dose ? Number((water / dose).toFixed(1)) : null;
+  const free = isFreeBrew(brew), { dose, water, temperature: temp } = brewNumbers(brew);
+  const ratio = dose && water ? Number((water / dose).toFixed(1)) : null;
   const when = `${done.getMonth() + 1}.${String(done.getDate()).padStart(2, "0")} ${journalTimeOfDay(done)}`;
   const recipeHref = brew.sourceRecipeId.startsWith("shared-") ? `/cups/${encodeURIComponent(brew.sourceRecipeId.slice(7))}`
     : isUserRecipeId(brew.sourceRecipeId) ? `/me/recipes/${encodeURIComponent(brew.sourceRecipeId)}` : `/recipes/${encodeURIComponent(brew.sourceRecipeId)}`;
   const author = s.author ?? null;
   const g = d?.equipment?.grind ?? s.grind;
   const grind = g ? `${grindSettingGrinderName(g)} ${formatGrindSetting(g)}` : [d?.equipment?.grinder, d?.equipment?.grinderSetting].filter(Boolean).join(" ") || [s.equipment?.grinder, s.equipment?.grinderSetting].filter(Boolean).join(" ") || s.grindDescription?.value || null;
-  const temp = d?.actualTemperatureCelsius ?? s.temperatureCelsius.value, seconds = brew.actualTotalTimeSeconds ?? s.expectedTimeSeconds.value;
-  const steps = [...s.steps].sort((a, b) => a.order - b.order);
+  const seconds = brew.actualTotalTimeSeconds ?? (free ? null : s.expectedTimeSeconds.value);
+  const steps = free ? [] : [...s.steps].sort((a, b) => a.order - b.order);
   const pours = steps.map((step, index) => ({ id: step.id, grams: step.targetWaterGrams, start: steps.slice(0, index).reduce((sum, prev) => sum + (prev.durationSeconds ?? 0), 0) }));
   const clock = (value: number) => `${Math.floor(value / 60)}:${String(Math.round(value % 60)).padStart(2, "0")}`;
   const measured = [d?.actualDoseGrams != null && "粉", d?.actualWaterGrams != null && "水", d?.actualTemperatureCelsius != null && "水溫", brew.actualTotalTimeSeconds != null && "時間"].filter(Boolean);
@@ -90,25 +91,26 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
       {brew.beanId
         ? <Link className="cm-cup-lk" href={`/beans/${encodeURIComponent(brew.beanId)}`}><span className="im"><BeanBag beanId={brew.beanId} name={bean ?? ""} /></span><small>豆子</small><b>{bean ?? "這包豆子"}</b><Arrow /></Link>
         : <div className="cm-cup-lk"><span className="im"><BeanBag name="" /></span><small>豆子</small><b>{bean ?? "沒有記錄豆子"}</b></div>}
-      <Link className="cm-cup-lk" href={recipeHref}><span className="im tx">{ratio ? `1:${ratio}` : "—"}</span><small>配方{author ? ` · ${author}` : ""}</small><b>{s.title}</b><Arrow /></Link>
+      {!free && <Link className="cm-cup-lk" href={recipeHref}><span className="im tx">{ratio ? `1:${ratio}` : "—"}</span><small>配方{author ? ` · ${author}` : ""}</small><b>{s.title}</b><Arrow /></Link>}
     </section>
 
     <section className="cm-cup-sec" aria-labelledby="cm-cup-nums">
       <h2 id="cm-cup-nums">這杯的數字</h2>
       <dl className="cm-cup-nums">
-        <div><dt>粉</dt><dd>{dose}<i>g</i></dd></div>
-        <div><dt>水</dt><dd>{water}<i>g</i></dd></div>
-        <div><dt>水溫</dt><dd>{temp}<i>°</i></dd></div>
-        <div><dt>時間</dt><dd>{clock(seconds)}</dd></div>
+        <div><dt>粉</dt><dd>{dose ?? "—"}{dose !== null && <i>g</i>}</dd></div>
+        <div><dt>水</dt><dd>{water ?? "—"}{water !== null && <i>g</i>}</dd></div>
+        <div><dt>水溫</dt><dd>{temp ?? "—"}{temp !== null && <i>°</i>}</dd></div>
+        <div><dt>時間</dt><dd>{seconds === null ? "—" : clock(seconds)}</dd></div>
       </dl>
-      <p className="cm-cup-sub">{measured.length ? `${measured.join("、")}是你量的，其他照配方。` : ""}{grind ? ` 研磨 ${grind}。` : ""}{brewExtras(s) ? ` ${brewExtras(s)}。` : ""}</p>
+      <p className="cm-cup-sub">{!free && measured.length ? `${measured.join("、")}是你量的，其他照配方。` : ""}{grind ? ` 研磨 ${grind}。` : ""}{brewExtras(s) ? ` ${brewExtras(s)}。` : ""}</p>
       {pours.length > 0 && <div className="cm-cup-pl">{pours.map(pour => <span key={pour.id}><span>{clock(pour.start)}</span><i style={{ ["--w" as string]: `${Math.min(100, pour.grams / s.totalWaterGrams.value * 100)}%` }} /><b>{pour.grams} g</b></span>)}</div>}
+      {free && (dose === null || water === null || temp === null) && brew.recordStatus === "saved" && <Link className="cm-cup-say" href={`/journal/${encodeURIComponent(brew.id)}/edit`}>補這杯的數字<Arrow /></Link>}
       {d?.notes && <p className="cm-cup-sub">{d.notes}</p>}
     </section>
     {brew.recordStatus === "saved" && <Link className="cm-cup-say" href={`/brew/${encodeURIComponent(brew.id)}/complete?edit=1`}>{f ? "編輯感想" : "加一句感想"}<Arrow /></Link>}
     {(sharing.note || sharing.shared) && <p className="cm-cup-cnt" role="status">{sharing.note ?? "這杯也放到「大家在沖」了。"}</p>}
 
-    {brew.recordStatus === "saved" && <><div className="cm-cup-fade" aria-hidden="true" />
+    {brew.recordStatus === "saved" && !free && <><div className="cm-cup-fade" aria-hidden="true" />
       <button type="button" className="cm-cup-use" disabled={sharing.busy || !sharing.ready} onClick={() => void sharing.toggle()}>{sharing.shared ? "取消分享" : "分享這一杯"}</button></>}
   </main>;
 }

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { isFreeBrew } from "@/domain/free-brew";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { getBrewPhoto, grabVideoFrame, saveBrewPhoto } from "@/infrastructure/media/brew-photo-store";
 
@@ -15,7 +16,7 @@ export function BrewPhotoGrabber({ brewId }: { brewId: string }) {
       const read = repository.getById(brewId);
       const brew = read.ok ? read.value : null;
       if (!brew?.startedAt) return;
-      const bloomDone = brew.currentStageOrder >= 1 || brew.executionStatus === "completed";
+      const bloomDone = brew.currentStageOrder >= 1 || brew.executionStatus === "completed" || (isFreeBrew(brew) && Date.now() - Date.parse(brew.startedAt) > 40_000);
       if (!bloomDone) return;
       const video = document.querySelector<HTMLVideoElement>('video[aria-label="鏡頭預覽"]');
       if (!video || video.readyState < 2 || !video.videoWidth) { if (brew.executionStatus === "completed") done = true; return; }

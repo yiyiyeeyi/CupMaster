@@ -6,6 +6,7 @@ import { createBrewPlan, createQuickPrepareDefaults } from "./brew-factory";
 import type { BrewingHabits } from "@/domain/brewing-habits";
 import { applyBrewingHabits, type PreparationLocks } from "@/domain/brewing-habits-preparation";
 import { applyPrepareAmounts } from "@/domain/prepare-amount-application";
+import { isFreeBrew } from "@/domain/free-brew";
 import { amountRatio } from "@/domain/prepare-amounts";
 
 export interface PreparationSeed extends BrewPreparation { sourcePreparationId?: string; }
@@ -48,7 +49,7 @@ export function switchPreparationRecipe(seed: PreparationSeed, recipe: Recipe, h
 }
 /** A previous cup is reused as it was; habits only fill a fresh recipe-based start. */
 export function resolveQuickPreparation(brews: Brew[], recipes: Recipe[], habits?: BrewingHabits | null): PreparationSeed | null {
-  const last = brews.filter(brew => !brew.legacyPreparationId && ["completed", "abandoned"].includes(brew.executionStatus))
+  const last = brews.filter(brew => !brew.legacyPreparationId && !isFreeBrew(brew) && ["completed", "abandoned"].includes(brew.executionStatus))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id))[0];
   if (last) return { ...(last.beanId && {beanId:last.beanId}), snapshot: structuredClone(last.recipeSnapshot), plan: structuredClone(last.brewPlan), sourceBrewId: last.id, appliedAdjustment: null };
   const recipe = beginnerRecipe(recipes);

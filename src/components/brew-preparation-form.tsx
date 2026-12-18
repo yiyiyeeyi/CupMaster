@@ -85,6 +85,7 @@ export function BrewPreparationForm({ beanId, sourceBrewId, recommendationId, pr
         {switched && preparationId && <p className="cm-prep-hint" role="status">{startCopy.updatePreparation}</p>}
       </div>
       <div className="cm-prep-fade" aria-hidden="true" />
+      {fresh && <Link className="cm-prep-free" href="/brew/free">先沖，之後再補</Link>}
       <Button type="submit" size="lg" block className="cm-prep-cta">開始沖<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12M10.5 4.5 15 9l-4.5 4.5" /></svg></Button>
     </form>
   </main>;

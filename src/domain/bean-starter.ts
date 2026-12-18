@@ -2,6 +2,7 @@ import type { BeanRecord } from "./beans";
 import type { Brew, BrewRecipeSnapshot } from "./types";
 import { compareGrindSettings, formatGrindSetting, grinderDefinition, type GrindSetting } from "./grinders";
 import { cupHeadline } from "./quick-tasting";
+import { brewNumbers, isFreeBrew } from "./free-brew";
 import { cupTasteWords } from "./cup-tasting";
 
 /** 一杯的日期，原型的寫法：11.22 */
@@ -32,6 +33,8 @@ export function favouriteCup(brews: readonly Brew[]): Brew | null {
 /** 這杯跟上一杯差在哪：只說一件最先看得到的差別。 */
 export function cupChange(previous: Brew | null, brew: Brew): string {
   if (!previous) return "第一杯";
+  if (isFreeBrew(brew)) return "自己沖";
+  if (isFreeBrew(previous)) return `換成 ${brew.recipeSnapshot.title}`;
   const a = previous.recipeSnapshot, b = brew.recipeSnapshot;
   const dt = b.temperatureCelsius.value - a.temperatureCelsius.value;
   if (dt !== 0) return `水溫 ${dt > 0 ? "+" : "−"}${Math.abs(dt)}°C`;
@@ -58,8 +61,9 @@ export function cupTrail(brews: readonly Brew[]): TrailCup[] {
   const ordered = brews.filter(brew => brew.executionStatus === "completed").sort((x, y) => cupAt(x).localeCompare(cupAt(y)));
   const favourite = favouriteCup(ordered);
   return ordered.map((brew, index) => {
-    const s = brew.recipeSnapshot, ratio = ratioOf(s);
-    const params = [`${s.temperatureCelsius.value}°C`, ratio === null ? null : ratioText(ratio), s.grind ? formatGrindSetting(s.grind) : null].filter(Boolean).join(" · ");
+    const s = brew.recipeSnapshot, n = brewNumbers(brew), free = isFreeBrew(brew);
+    const ratio = !free ? ratioOf(s) : n.dose && n.water ? Math.round((n.water / n.dose) * 10) / 10 : null;
+    const params = [free ? (n.temperature === null ? null : `${n.temperature}°C`) : `${s.temperatureCelsius.value}°C`, ratio === null ? null : ratioText(ratio), s.grind ? formatGrindSetting(s.grind) : null].filter(Boolean).join(" · ");
     return { brew, day: cupDay(cupAt(brew)), change: cupChange(ordered[index - 1] ?? null, brew), feeling: trailFeeling(brew), params, favourite: brew === favourite };
   });
 }
@@ -99,7 +103,8 @@ function stepGrind(grind: GrindSetting | undefined, direction: -1 | 1): GrindSet
  * 什麼都看不出來就不給（回傳 null），不硬猜。
  */
 export function beanStarter(bean: Pick<BeanRecord, "roastLevel" | "process" | "altitude">, brews: readonly Brew[], current: BrewRecipeSnapshot, roastDays: number | null): BeanStarter | null {
-  const favourite = favouriteCup(brews);
+  // 自己沖的沒有配方可以套
+  const favourite = favouriteCup(brews.filter(brew => !isFreeBrew(brew)));
   if (favourite) {
     const s = favourite.recipeSnapshot, ratio = ratioOf(s), day = cupDay(cupAt(favourite));
     const said = favourite.flavorFeedback?.freeformNotes?.trim();
