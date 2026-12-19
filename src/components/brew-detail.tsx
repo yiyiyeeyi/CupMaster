@@ -9,6 +9,7 @@ import { BrewVideoPlayer } from "./brew-video-player";
 import { formatGrindSetting, grindSettingGrinderName } from "@/domain/grinders";
 import { journalTimeOfDay } from "@/domain/journal-week";
 import { brewNumbers, isFreeBrew } from "@/domain/free-brew";
+import { filterLabel } from "@/domain/free-brew-notes";
 import { LocalBrewRepository } from "@/repositories/local-brew-repository";
 import { BeanBag } from "./bean-bag";
 import { useCupSharing } from "./share-cup-toggle";
@@ -60,8 +61,8 @@ export function BrewDetail({ brewId, justCompleted = false }: { brewId: string; 
   const steps = free ? [] : [...s.steps].sort((a, b) => a.order - b.order);
   const pours = steps.map((step, index) => ({ id: step.id, grams: step.targetWaterGrams, start: steps.slice(0, index).reduce((sum, prev) => sum + (prev.durationSeconds ?? 0), 0) }));
   const clock = (value: number) => `${Math.floor(value / 60)}:${String(Math.round(value % 60)).padStart(2, "0")}`;
-  const written = free ? d?.pouring?.pours?.filter(pour => pour.toGrams !== null || pour.startSeconds !== null) ?? [] : [], most = Math.max(1, ...written.map(pour => pour.toGrams ?? 0));
-  const own = free ? [d?.pouring?.method, d?.equipment?.grindSize && `磨${d.equipment.grindSize}`, d?.equipment?.dripper].filter(Boolean).join(" · ") : "";
+  const written = free ? d?.pouring?.pours ?? [] : [], most = Math.max(1, ...written.map(pour => pour.toGrams ?? 0));
+  const own = free ? [d?.pouring?.method, d?.equipment?.grindSize && `磨${d.equipment.grindSize}`, d?.equipment?.dripper, d?.equipment?.filter && filterLabel(d.equipment.filter)].filter(Boolean).join(" · ") : "";
   const measured = [d?.actualDoseGrams != null && "粉", d?.actualWaterGrams != null && "水", d?.actualTemperatureCelsius != null && "水溫", brew.actualTotalTimeSeconds != null && "時間"].filter(Boolean);
 
   return <main className={`cm-cup${justCompleted ? " is-fresh" : ""}`}>

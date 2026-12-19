@@ -6,7 +6,7 @@ import { formatDuration, type Brew } from "@/domain";
 import { calculateActiveSeconds } from "@/domain/brew-timer";
 import { beanDisplayName } from "@/domain/beans";
 import { FREE_BREW_TITLE } from "@/domain/free-brew";
-import { blankPours, emptyFreeBrewNotes, freeBrewNotesFrom, lastCup, type FreeBrewNotes, type LastCup } from "@/domain/free-brew-notes";
+import { emptyFreeBrewNotes, freeBrewNotesFrom, lastCup, type FreeBrewNotes, withMethod, type LastCup } from "@/domain/free-brew-notes";
 import { parseSpokenBrew } from "@/domain/spoken-brew";
 import { BrewService } from "@/application/brew-service";
 import { finishFreeBrew, saveFreeBrewNotes, startFreeBrew } from "@/application/free-brew";
@@ -18,7 +18,7 @@ import { BrewBackButton } from "./brew-back-button";
 import { BrewPhotoGrabber } from "./brew-photo-grabber";
 import { BrewTasting } from "./brew-tasting";
 import { BREW_RECORDING_EVENT, BrewVideoRecorder, type BrewRecordingState } from "./brew-video-recorder";
-import { NotesPicker, NotesRows, NotesSentence, NotesSheet, type NotesBean, type NotesPanel } from "./free-brew-notes";
+import { NotesPen, NotesPicker, NotesSentence, type NotesBean, type NotesPanel } from "./free-brew-notes";
 import { LiveBrewWakeLock } from "./live-brew-wake-lock";
 import { LivePauseSheet } from "./live-brew-hud";
 import "./live-brew-hud.css";
@@ -27,7 +27,7 @@ import "./free-brew.css";
 const service = () => new BrewService(new LocalBrewRepository());
 const SAVE_FAILED = "沒有存成功，請再按一次。";
 
-/** 自己沖：沒有配方、不用對準濾杯。鏡頭滿版，可以直接按開始，也可以先點一句話裡的詞、用說的、或寫細一點；沖完同一張表再改。
+/** 自己沖：沒有配方、不用對準濾杯。鏡頭滿版，可以直接按開始，也可以先點一句話裡的詞、用說的、或寫筆記；沖完同一句話再改。
  *  `resume`：重新整理後接著沖的那一杯（那一頁已經放了錄影和取照片的元件）。 */
 /** `from`：從「沖煮」頁哪一杯進來的，淡色的字先用那一杯。 */
 export function FreeBrew({ resume, from }: { resume?: Brew; from?: string }) {
@@ -40,7 +40,7 @@ export function FreeBrew({ resume, from }: { resume?: Brew; from?: string }) {
   const video = useRef<HTMLVideoElement>(null), lock = useRef(false);
   const [notes, setNotes] = useState<FreeBrewNotes>(() => resume ? freeBrewNotesFrom(resume) : emptyFreeBrewNotes());
   const [last, setLast] = useState<LastCup>(() => lastCup([])), [beans, setBeans] = useState<NotesBean[]>([]);
-  const [panel, setPanel] = useState<NotesPanel | null>(null), [sheet, setSheet] = useState(false), [detailed, setDetailed] = useState(() => !!resume?.recordDetails?.pouring?.pours?.length || !!resume?.recordDetails?.notes);
+  const [panel, setPanel] = useState<NotesPanel | null>(null);
   const [listening, setListening] = useState(false), dictation = useRef<WebDictationAdapter | null>(null);
   const started = brew !== null, paused = brew?.executionStatus === "paused", done = brew?.executionStatus === "completed";
 
@@ -100,7 +100,7 @@ export function FreeBrew({ resume, from }: { resume?: Brew; from?: string }) {
   }
   function start() {
     // 聽寫只在開始前用：有些手機聽寫時會把錄影的聲音關掉
-    dictation.current?.dispose(); dictation.current = null; setListening(false); setPanel(null); setSheet(false);
+    dictation.current?.dispose(); dictation.current = null; setListening(false); setPanel(null);
     const next = run(() => startFreeBrew(new LocalBrewRepository(), {}, notes));
     // 重新整理時接得回同一杯
     if (next) window.history.replaceState(null, "", `/brew/${encodeURIComponent(next.id)}`);
@@ -116,7 +116,7 @@ export function FreeBrew({ resume, from }: { resume?: Brew; from?: string }) {
     if (listening) { dictation.current?.stop(); return; }
     dictation.current ??= new WebDictationAdapter(said => {
       const heard = parseSpokenBrew(said, beans);
-      if (Object.keys(heard).length) { setNotes(current => ({ ...current, ...heard })); setNotice(null); }
+      if (Object.keys(heard).length) { setNotes(current => ({ ...withMethod(current, heard.method ?? current.method), ...heard })); setNotice(null); }
       else setNotice(`聽到「${said.slice(0, 24)}」，沒有聽到豆子或數字。再說一次，或直接點字。`);
     }, () => {
       setListening(false);
@@ -153,8 +153,8 @@ export function FreeBrew({ resume, from }: { resume?: Brew; from?: string }) {
       <div className="cm-live-shade" aria-hidden="true" />
       <div className="cm-live-grain" aria-hidden="true" />
       <header className="cm-live-top">
-        {brew ? <BrewBackButton brewId={brew.id} backTo="/brew" onLeaving={() => camera.stop()} /> : panel ? <button type="button" className="back-link" aria-label="不改了" onClick={() => setPanel(null)}>←</button> : sheet ? <button type="button" className="back-link" aria-label="收起來" onClick={() => setSheet(false)}>←</button> : <Link href="/brew" className="back-link" aria-label="回沖煮">←</Link>}
-        {started && <span className="cm-live-ti">{FREE_BREW_TITLE}</span>}
+        {panel ? <button type="button" className="back-link" aria-label="收起來" onClick={() => setPanel(null)}>←</button> : brew ? <BrewBackButton brewId={brew.id} backTo="/brew" onLeaving={() => camera.stop()} /> : <Link href="/brew" className="back-link" aria-label="回沖煮">←</Link>}
+        {started && !done && <span className="cm-live-ti">{FREE_BREW_TITLE}</span>}
         {started && live && recording !== "off" && <span className="cm-live-chip cm-free-rec" role="status"><i />{recording === "paused" ? "錄影暫停" : "錄影中"}</span>}
       </header>
       {paper && !done && <div className="cm-live-msg" role="status">鏡頭沒有打開，這杯不會錄影<br /><button type="button" className="cm-live-link" onClick={() => void openCamera()}>再開一次鏡頭</button></div>}
@@ -164,33 +164,24 @@ export function FreeBrew({ resume, from }: { resume?: Brew; from?: string }) {
           {notes.method && <p className="cm-fn-now">{notes.method}</p>}
         </> : <>
           <NotesSentence notes={notes} last={last} onOpen={setPanel} />
-          <button type="button" className="cm-fn-more" onClick={() => { setDetailed(true); if (!notes.pours.length) setNotes({ ...notes, pours: blankPours(notes.method) }); setSheet(true); }}>寫細一點</button>
           {listening && <p className="cm-live-note" role="status">在聽…</p>}
         </>}
         {notice && <p className="cm-live-note" role="alert">{notice}</p>}
         <div className="cm-live-ctl">
-          {!started ? <><button type="button" className="cm-live-pill ic cm-fn-mic" data-on={listening ? "" : undefined} aria-pressed={listening} aria-label={listening ? "說完了" : "用說的"} onClick={toggleMic}><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="2.5" width="5" height="9" rx="2.5" /><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" /></svg></button><button type="button" className="cm-live-pill main" disabled={waiting} onClick={start}>{waiting ? "正在打開鏡頭…" : "開始"}</button></> : <>
+          {!started ? <><button type="button" className="cm-live-pill ic cm-fn-mic" data-on={listening ? "" : undefined} aria-pressed={listening} aria-label={listening ? "說完了" : "用說的"} onClick={toggleMic}><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="2.5" width="5" height="9" rx="2.5" /><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" /></svg></button><NotesPen onOpen={setPanel} /><button type="button" className="cm-live-pill main" disabled={waiting} onClick={start}>{waiting ? "正在打開鏡頭…" : "開始"}</button></> : <>
             <button type="button" className="cm-live-pill ic" aria-label="暫停" onClick={() => { if (brew) run(() => service().pauseBrewSession(brew.id)); }}><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 4v10M11.5 4v10" /></svg></button>
             <button type="button" className="cm-live-pill main" onClick={finish}>沖完了</button>
           </>}
         </div>
       </div>
       {paused && brew && <LivePauseSheet onResume={() => { run(() => service().resumeBrewSession(brew.id)); }} onFinish={finish} onDiscard={discard} />}
-      {!started && sheet && <NotesSheet title="這杯怎麼沖" onClose={() => setSheet(false)}>{close => <>
-        <NotesRows notes={notes} onChange={setNotes} onOpen={setPanel} detailed={detailed} onDetail={() => setDetailed(true)} />
-        <button type="button" className="cm-fn-go" onClick={close}>好</button>
-      </>}</NotesSheet>}
-      {done && step === "amounts" && <div className="cm-free-am">
-        <div className="cm-free-am-t"><small>沖了</small><b>{formatDuration(elapsed)}</b></div>
-        <section className="cm-free-sheet" aria-labelledby="cm-free-h">
-          <h2 id="cm-free-h">這杯用了多少？</h2>
-          <NotesRows notes={notes} onChange={setNotes} onOpen={setPanel} detailed={detailed} onDetail={() => setDetailed(true)} />
-          {notice && <p className="cm-free-err" role="alert">{notice}</p>}
-          <button type="button" className="cm-fn-go" onClick={save}>下一步：喝一口</button>
-          <button type="button" className="cm-fn-txt is-mid" onClick={save}>之後再補</button>
-        </section>
+      {done && step === "amounts" && <div className="cm-fn-after">
+        <p className="cm-fn-took">沖了 {formatDuration(elapsed)}</p>
+        <NotesSentence notes={notes} last={last} onOpen={setPanel} />
+        {notice && <p className="cm-live-note" role="alert">{notice}</p>}
+        <div className="cm-live-ctl"><NotesPen onOpen={setPanel} /><button type="button" className="cm-live-pill main" onClick={save}>下一步：喝一口</button></div>
       </div>}
-      {panel && (!started || (done && step === "amounts")) && <NotesPicker key={JSON.stringify(panel)} panel={panel} notes={notes} onChange={setNotes} last={last} beans={beans} detailed={detailed} paper={sheet || done} onClose={() => setPanel(null)} />}
+      {panel && (!started || (done && step === "amounts")) && <NotesPicker key={JSON.stringify(panel)} panel={panel} notes={notes} onChange={setNotes} last={last} beans={beans} onClose={() => setPanel(null)} />}
       {done && step === "taste" && <BrewTasting brewId={brew.id} live paper={paper} />}
     </section>
     <div className="cm-live-wake"><LiveBrewWakeLock preparing={!started} active={!done} /></div>
